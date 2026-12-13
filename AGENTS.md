@@ -38,9 +38,25 @@ dunst, the wob volume script and wofi.
 - Never run anything with sudo.
 
 ## How to work
-- Do one milestone from `docs/build-plan.md` at a time, then stop for
-  review.
-- Test by running `qs -p ~/.config/quickshell` alongside Waybar until the
-  switch-over milestone. Check both monitors.
+- Work goes in **waves** (see `docs/build-plan.md`, Execution waves). Agents
+  inside a wave run in parallel in their own git worktrees. Stop for the
+  user's review after each wave. `docs/progress.md` is the handoff log:
+  read it first, append to it last.
+- **File ownership:** an agent edits only the files its brief names. Shared
+  files (`shell.qml`, the panel host, `services/Panels.qml`) belong to the
+  foundation; later agents fill in their own stub files. `config/Theme.qml`
+  is append-only after wave 1: add new tokens at the end, never edit others.
+- Imports use Quickshell's module root: `import qs.config`,
+  `import qs.services`, `import qs.components`.
+- **Dev tools** (`tools/README.md`): `tools/lint.sh` before every commit;
+  `tools/run.sh` and `tools/snap.sh` to run and screenshot your worktree.
+  Test on the hidden headless monitors (`QS_SCREENS`, `QS_SCREEN_ROLES`).
+  End-of-wave checks run on the real DP-1 and HDMI-A-1, alongside Waybar.
+- Screenshots share one screen: always go through `tools/snap.sh`, which
+  takes a lock. Look at the PNG yourself before claiming a visual result.
+- Notification tests may stop dunst (`pkill -x dunst`) for the test and must
+  restart it afterwards (`dunst & disown`). Autostart stays unchanged.
+- Check Quickshell APIs in `/usr/lib/qt6/qml/Quickshell/**/*.qmltypes`
+  (exactly 0.3.2) before Context7 or the web.
 - Prefer small, plain QML over clever code. If something in the design is
   unclear or seems wrong, ask instead of guessing.

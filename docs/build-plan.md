@@ -16,6 +16,38 @@ time. Stop for review after each milestone. Follow [AGENTS.md](../AGENTS.md).
 - `mockups/` holds the design canvas sources. Do not ship it and do not edit
   it.
 
+## Execution waves
+
+The milestones below say *what* to build. The waves say *in what order*, and
+which pieces run in parallel. The user reviews after every wave. Each wave
+after wave 1 starts in a fresh session that reads `docs/progress.md` first.
+
+| Wave | Pieces (∥ = parallel, own worktree) | Model / effort | Milestone |
+|---|---|---|---|
+| 0 Tooling | git, `tools/`, mockup refs, lint hook, agent definitions | Sonnet 5.5 / medium (tools); orchestrator does the config | — |
+| 1 Foundation | 1a `config/Theme.qml` | Haiku 5.5 / low | 1 |
+| | 1b frame, reserved space, overlay host and shape, `AttachedPanel`, `Panels` + IPC, open/close/motion/click-outside, stubs for every service and module, `shell.qml` | Opus 5.5 / high | 1, 3 (infra) |
+| 2 Services | ∥ `Hypr` + `Focus` | Sonnet 5.5 / low | 2 |
+| | ∥ `Audio` + `Media` | Sonnet 5.5 / medium | 2 |
+| | ∥ `Network` + `Bluetooth` + `NightLight` + `KeepAwake` + `Brightness` (disabled) | Sonnet 5.5 / medium | 2, 4 |
+| | then `Notifs` | Sonnet 5.5 / high | 5 |
+| 3 Bar | ∥ bar left + centre, compact HDMI bar | Sonnet 5.5 / medium | 2 |
+| | ∥ bar right modules | Sonnet 5.5 / medium | 2 |
+| | ∥ `components/` + gallery | Haiku 5.5 / high | — |
+| 4a Panels | ∥ control center | Sonnet 5.5 / high | 4 |
+| | ∥ popouts: mixer, Wi-Fi, media card, tray menu | Sonnet 5.5 / medium | 3 |
+| | ∥ toasts | Sonnet 5.5 / medium | 5 |
+| 4b Panels | ∥ launcher | Sonnet 5.5 / medium | 7 |
+| | ∥ OSD | Sonnet 5.5 / low | 6 |
+| | ∥ power menu + calendar month grid | Haiku 5.5 / medium | 3 |
+| 5 Keyboard | selection, navigation, letter shortcuts, Alt hints (one agent) | Opus 5.5 / medium | 8 |
+| 6 Switch-over | orchestrator, with the user's go-ahead | — | 9 |
+
+Every wave ends with a fresh reviewer (Sonnet 5.5 / high) that gets the
+diff and `design.md`, a visual check on both real monitors, then the user's
+review. Merge conflicts: trivial ones (Theme additions) Haiku 5.5 / low,
+real ones Sonnet 5.5 / medium.
+
 ## Target layout
 
 ```

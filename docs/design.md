@@ -54,6 +54,21 @@ as a floating card.
   frame reserves 40 (or 34) px at the top and 6 px on the other edges.
   Panels and the OSD overlay windows and reserve nothing.
 
+### Rendering (decided 2026-12-13)
+
+One transparent overlay layer window per screen draws the frame, the bar
+background and every panel, popout, toast and the OSD as **one continuous
+shape**. A panel and the frame are never two separately drawn shapes, so the
+fillets have no seams and a panel can open by the frame visibly stretching
+out of its edge.
+- The overlay covers the whole screen. Its input mask covers only the frame,
+  the bar and whatever is open, so clicks everywhere else reach the windows
+  below.
+- Reserved space comes from separate, invisible exclusive-zone windows (top
+  40/34 px, 6 px on the other edges). The overlay itself reserves nothing.
+- Each module supplies the content and the size of its panel; one host per
+  screen owns the shape, the mask, the motion and keyboard focus.
+
 ### Where things live
 
 | Element | Position | Grows from |
@@ -391,8 +406,8 @@ change all these keys make.
 | Tray | `Quickshell.Services.SystemTray` |
 | Notifications | `Quickshell.Services.Notifications` (`NotificationServer`) |
 | DDC brightness | `focus-display`, for reading and setting, through commands that don't exist yet (see [Brightness](#brightness)) |
-| Network | `nmcli`, through `Process` |
-| Bluetooth | the Quickshell Bluetooth module, if 0.3.2 has it; otherwise `bluetoothctl` |
+| Network | `Quickshell.Networking` (built into 0.3.2). Every Wi-Fi control (the tile, the Wi-Fi list and the Wi-Fi state of the network icon) is hidden while no Wi-Fi device exists. This PC is wired only today. |
+| Bluetooth | `Quickshell.Bluetooth` (0.3.2 has it) |
 | Night light | `focus-display status --json` and `focus-display night-light on\|off\|toggle` (see [Night light](#night-light)). The shell never calls `hyprctl hyprsunset` |
 | Keep awake | an idle inhibitor (`Quickshell.Wayland` `IdleInhibitor`) |
 | Focus | `focus status --json` |
@@ -538,3 +553,9 @@ Quickshell 0.3.2 docs.
 - **Night light vs. bedtime lighting:** night light goes through the
   `focus` display companion (see [Night light](#night-light)).
 - **Workspace indicators:** Nerd Font icons from the Waybar icon map.
+- **Rendering:** one overlay window per screen draws the frame and all
+  panels as one shape (see [Rendering](#rendering-decided-2026-12-13)).
+- **Network and Wi-Fi:** `Quickshell.Networking` instead of `nmcli`. Wi-Fi
+  is built but hidden while there is no Wi-Fi device.
+- `focus-display status --json` may print extra fields (for example
+  `ddc_unavailable`). The shell ignores fields it doesn't use.

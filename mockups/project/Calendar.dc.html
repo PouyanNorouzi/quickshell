@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar · day and week</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#d4d4d8}a:hover{color:#fff}
+.s{background:rgba(24,25,28,.96);border:1px solid rgba(255,255,255,.1);color:#ececec;box-sizing:border-box}
+.m{color:#a1a1aa}
+.ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ev{position:absolute;left:2px;right:2px;border-radius:6px;font-size:10px;padding:3px 5px;box-sizing:border-box;overflow:hidden;line-height:1.25}
+.lk{background:#ececec;color:#18191c;font-weight:600}
+.pl{background:rgba(255,255,255,.12)}
+.ol{border:1px dashed rgba(255,255,255,.4)}
+.hl{position:absolute;left:0;right:0;height:1px;background:rgba(255,255,255,.06)}
+.kb{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.25);font-size:10px;color:#d4d4d8;padding:0 3px}
+.cap{position:absolute;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#e4e4e7;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px}
+</style>
+</helmet>
+<div style="width:1440px;height:810px;position:relative;overflow:hidden;background:#3b3d42;font-family:Inter,system-ui,sans-serif;color:#ececec">
+  <div style="position:absolute;left:12px;top:56px;width:1416px;height:742px;border-radius:12px;background:rgba(255,255,255,.04)"></div>
+
+  <!-- bar context: clock + next-event chip -->
+  <div class="s" style="position:absolute;left:560px;top:8px;height:36px;border-radius:18px;display:flex;align-items:center;gap:12px;padding:0 6px 0 16px;font-size:13px">
+    <span style="font-family:'JetBrains Mono',monospace;font-weight:600">14:32</span><span class="m">Sat 5 Dec</span>
+    <span style="height:26px;border-radius:13px;background:rgba(255,255,255,.1);display:flex;align-items:center;gap:6px;padding:0 10px;font-size:12px">Next: <b>Gym</b> 18:00 <span class="m">· in 3h 28m</span></span>
+  </div>
+
+  <!-- CALENDAR POPOUT -->
+  <div class="s" style="position:absolute;left:220px;top:54px;width:1000px;height:640px;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <b style="font-size:16px">Week 49 · 30 Nov – 6 Dec</b>
+      <div style="margin-left:auto;display:flex;gap:4px;background:rgba(255,255,255,.06);border-radius:10px;padding:3px;font-size:12px">
+        <button style="border:0;border-radius:8px;padding:5px 10px;background:transparent;color:#a1a1aa;font:inherit">Day <span class="kb">D</span></button>
+        <button style="border:0;border-radius:8px;padding:5px 10px;background:#ececec;color:#18191c;font:inherit;font-weight:600">Week <span class="kb" style="border-color:rgba(0,0,0,.3);color:#18191c">W</span></button>
+      </div>
+      <span class="m" style="font-size:12px;display:flex;gap:6px;align-items:center"><span class="kb">←</span><span class="kb">→</span> week <span class="kb">T</span> today</span>
+    </div>
+
+    <div style="display:flex;gap:16px;flex:1;min-height:0">
+      <!-- TODAY column -->
+      <div style="width:250px;display:flex;flex-direction:column;gap:10px">
+        <div style="border-radius:14px;border:1px solid rgba(255,255,255,.18);padding:10px 12px;font-size:12px;display:flex;gap:8px;align-items:center">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <div><b>Focus locked</b><div class="m">Deep work · until 15:30</div></div>
+        </div>
+        <span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a1a1aa;font-weight:600">Today</span>
+        <div style="display:flex;flex-direction:column;gap:2px;font-size:12px">
+          <div style="display:flex;gap:10px;padding:7px 8px;border-radius:8px;opacity:.5"><span class="m" style="width:40px">09:00</span>Email</div>
+          <div style="display:flex;gap:10px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.1)"><span style="width:40px">13:00</span><div><b>Deep work</b><div class="m">until 15:30 · 58 min left</div></div></div>
+          <div style="display:flex;gap:10px;padding:7px 8px;border-radius:8px"><span class="m" style="width:40px">18:00</span>Gym</div>
+          <div style="display:flex;gap:10px;padding:7px 8px;border-radius:8px"><span class="m" style="width:40px">22:30</span>Wind-down</div>
+        </div>
+        <span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a1a1aa;font-weight:600;margin-top:6px">December</span>
+        <div class="m" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;font-size:11px">
+          <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+          <span style="background:rgba(255,255,255,.08);border-radius:4px">30</span><span style="background:rgba(255,255,255,.08)">1</span><span style="background:rgba(255,255,255,.08)">2</span><span style="background:rgba(255,255,255,.08)">3</span><span style="background:rgba(255,255,255,.08)">4</span><span style="background:#ececec;color:#18191c;border-radius:4px">5</span><span style="background:rgba(255,255,255,.08);border-radius:4px">6</span>
+          <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span>
+          <span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span>
+          <span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span>
+        </div>
+      </div>
+
+      <!-- WEEK grid: 08..24 over 440px => 27.5px/h -->
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px;min-width:0">
+        <div style="display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr));font-size:11px;text-align:center" class="m">
+          <span></span><span>Mon 30</span><span>Tue 1</span><span>Wed 2</span><span>Thu 3</span><span>Fri 4</span><span style="color:#ececec;font-weight:700">Sat 5</span><span>Sun 6</span>
+        </div>
+        <div style="position:relative;display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr));height:440px">
+          <div class="hl" style="top:0"></div><div class="hl" style="top:110px"></div><div class="hl" style="top:220px"></div><div class="hl" style="top:330px"></div><div class="hl" style="top:440px"></div>
+          <div class="m" style="position:relative;font-size:10px;font-family:'JetBrains Mono',monospace"><span style="position:absolute;top:-6px">08</span><span style="position:absolute;top:104px">12</span><span style="position:absolute;top:214px">16</span><span style="position:absolute;top:324px">20</span></div>
+          <div style="position:relative"><div class="ev lk" style="top:28px;height:82px">Deep work</div><div class="ev pl" style="top:165px;height:28px">Standup</div><div class="ev ol" style="top:398px;height:42px">Wind-down</div></div>
+          <div style="position:relative"><div class="ev pl" style="top:41px;height:28px">Lecture</div><div class="ev ol" style="top:398px;height:42px">Wind-down</div></div>
+          <div style="position:relative"><div class="ev lk" style="top:28px;height:110px">Deep work</div><div class="ev pl" style="top:275px;height:28px">Gym</div><div class="ev ol" style="top:398px;height:42px">Wind-down</div></div>
+          <div style="position:relative"><div class="ev pl" style="top:69px;height:41px">Lecture</div><div class="ev lk" style="top:165px;height:82px">Deep work</div><div class="ev ol" style="top:398px;height:42px">Wind-down</div></div>
+          <div style="position:relative"><div class="ev lk" style="top:28px;height:82px">Deep work</div><div class="ev ol" style="top:398px;height:42px">Wind-down</div></div>
+          <div style="position:relative;background:rgba(255,255,255,.04);border-radius:6px"><div class="ev pl" style="top:28px;height:28px;opacity:.5">Email</div><div class="ev lk" style="top:138px;height:69px">Deep work</div><div class="ev pl" style="top:275px;height:28px">Gym</div><div class="ev ol" style="top:398px;height:42px">Wind-down</div>
+            <div style="position:absolute;left:-2px;right:-2px;top:179px;height:2px;background:#fff"></div></div>
+          <div style="position:relative"><div class="ev pl" style="top:83px;height:55px">Family lunch</div><div class="ev ol" style="top:398px;height:42px">Wind-down</div></div>
+        </div>
+        <div class="m" style="display:flex;gap:16px;font-size:11px;align-items:center">
+          <span style="display:flex;gap:6px;align-items:center"><span style="width:12px;height:10px;border-radius:3px;background:#ececec"></span>Focus block (locks)</span>
+          <span style="display:flex;gap:6px;align-items:center"><span style="width:12px;height:10px;border-radius:3px;background:rgba(255,255,255,.2)"></span>Event</span>
+          <span style="display:flex;gap:6px;align-items:center"><span style="width:12px;height:10px;border-radius:3px;border:1px dashed rgba(255,255,255,.5)"></span>Bedtime lighting</span>
+          <span style="margin-left:auto">Read-only · synced 2 min ago</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- upcoming-event toast -->
+  <div class="s" style="position:absolute;right:16px;top:54px;width:180px;border-radius:16px;padding:12px;font-size:12px;display:flex;flex-direction:column;gap:4px">
+    <span class="m" style="font-size:11px">In 10 minutes</span><b>Gym</b><span class="m">18:00 – 19:00</span>
+  </div>
+
+  <div class="cap" style="left:220px;top:710px">One popout from the clock · Day (D) / Week (W) · fits any direction</div>
+  <div class="cap" style="left:960px;top:16px">Next-event chip in the bar</div>
+  <div class="cap" style="right:16px;top:180px">Reminder before events</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":810}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

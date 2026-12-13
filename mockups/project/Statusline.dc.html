@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>H · Keyboard statusline</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#d4d4d8}a:hover{color:#fff}
+.p{background:#141517;color:#ececec;box-sizing:border-box;border:1px solid rgba(255,255,255,.12)}
+.m{color:#a1a1aa}
+.seg{height:28px;display:flex;align-items:center;padding:0 12px;white-space:pre}
+.inv{background:#ececec;color:#141517;font-weight:700}
+.mid{background:#2a2b2f}
+.k{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:3px;background:#ececec;color:#141517;font-weight:700;margin-right:8px;padding:0 3px}
+.row{display:flex;align-items:center;height:26px;white-space:pre}
+.cap{position:absolute;font-family:Inter,system-ui,sans-serif;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#e4e4e7;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px}
+</style>
+</helmet>
+<div style="width:1440px;height:810px;position:relative;overflow:hidden;background:#3b3d42;font-family:'JetBrains Mono',monospace;font-size:13px;color:#ececec">
+  <div style="position:absolute;left:8px;top:8px;width:700px;height:730px;border-radius:4px;background:rgba(255,255,255,.05)"></div>
+  <div style="position:absolute;left:716px;top:8px;width:716px;height:730px;border-radius:4px;background:rgba(255,255,255,.05)"></div>
+
+  <!-- launcher completions (wildmenu) rise above the statusline -->
+  <div class="p" style="position:absolute;left:0;bottom:56px;width:520px;border-width:1px 1px 0 0;padding:6px 0">
+    <div class="row" style="padding:0 12px" ><span class="m">  app   </span>Firewall settings</div>
+    <div class="row" style="padding:0 12px"><span class="m">  app   </span>Firefox — Focus profile</div>
+    <div class="row inv" style="padding:0 12px">▸ app   Firefox</div>
+    <div class="row" style="padding:0 12px"><span class="m">  win   </span>firefox — Quickshell docs  <span class="m">ws 2</span></div>
+    <div class="row" style="padding:0 12px"><span class="m">  run   </span>firefox --private-window</div>
+  </div>
+
+  <!-- which-key control center -->
+  <div class="p" style="position:absolute;left:620px;bottom:56px;width:500px;padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+    <div class="m">SUPER+C  control</div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px">
+      <div class="row"><span class="k">w</span>wifi       <b>on</b></div>
+      <div class="row"><span class="k">b</span>bluetooth  <span class="m">off</span></div>
+      <div class="row"><span class="k">d</span>dnd        <span class="m">off</span></div>
+      <div class="row"><span class="k">n</span>night      <b>on</b></div>
+      <div class="row"><span class="k">a</span>awake      <span class="m">off</span></div>
+      <div class="row"><span class="k">m</span>mic        <b>live</b></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <div class="row"><span class="k">v</span>volume   ██████▏░░░  62   <span class="m">j/k</span></div>
+      <div class="row"><span class="k">1</span>DP-1     ████▌░░░░░  45   <span class="m">j/k</span></div>
+      <div class="row"><span class="k">2</span>HDMI     ███░░░░░░░  30   <span class="m">j/k</span></div>
+    </div>
+    <div class="row m"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;fill:none;stroke:#ececec;stroke-width:1.8;margin:0 9px 0 2px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>focus locked · Deep work until 15:30 <span style="margin-left:8px">(read-only)</span></div>
+  </div>
+
+  <!-- notification as a message with key hints -->
+  <div class="p" style="position:absolute;right:0;bottom:56px;width:300px;border-width:1px 0 0 1px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">
+    <div><b>firefox</b> <span class="m">14:32</span></div>
+    <div>Download complete</div>
+    <div class="m">quickshell-0.3.2.tar.gz</div>
+    <div><span class="k">o</span>open  <span class="k">f</span>folder  <span class="k">x</span>dismiss</div>
+  </div>
+
+  <!-- STATUSLINE -->
+  <div class="p" style="position:absolute;left:0;right:0;bottom:28px;height:28px;border:0;display:flex">
+    <div class="seg inv">WS 1</div>
+    <div class="seg mid"> 2  3  4  5 </div>
+    <div class="seg">kitty  ~/.config/quickshell</div>
+    <div style="flex:1"></div>
+    <div class="seg m">♪ Nils Frahm — Says</div>
+    <div class="seg mid">focus: Deep work → 15:30</div>
+    <div class="seg">vol ██████▏░░░ 62</div>
+    <div class="seg mid">wifi ●</div>
+    <div class="seg mid">3 msg</div>
+    <div class="seg inv">Sat 05 · 14:32</div>
+  </div>
+  <!-- command line: the launcher lives here -->
+  <div style="position:absolute;left:0;right:0;bottom:0;height:28px;background:#0e0f10;display:flex;align-items:center;padding:0 12px;gap:2px">
+    <span>:fire</span><span style="width:8px;height:16px;background:#ececec;display:inline-block"></span>
+    <span class="m" style="margin-left:auto">tab complete · &gt; run · = calc · : emoji · / windows</span>
+  </div>
+
+  <div class="cap" style="left:20px;top:20px">Keyboard-first: bottom statusline + command line</div>
+  <div class="cap" style="left:20px;bottom:230px">Launcher = typing in the command line</div>
+  <div class="cap" style="left:620px;bottom:318px">Control center = which-key panel, one key per action</div>
+  <div class="cap" style="right:20px;bottom:212px">Notification with key hints</div>
+  <div class="cap" style="left:700px;top:20px">OSD = the vol segment fills, no popup</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":810}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

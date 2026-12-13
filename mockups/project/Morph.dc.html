@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>1 · Pills that join their panel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#d4d4d8}a:hover{color:#fff}
+.f{background:#18191c;color:#ececec;box-sizing:border-box}
+.m{color:#a1a1aa}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ws{width:24px;height:24px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#a1a1aa}
+.on{background:#ececec;color:#18191c}
+.tg{height:52px;border-radius:14px;background:rgba(255,255,255,.06);display:flex;align-items:center;gap:10px;padding:0 12px;font-size:13px;border:0;color:#ececec;font-family:inherit;text-align:left}
+.tg.act{background:#ececec;color:#18191c}
+.tr{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12);position:relative}
+.tr span{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#ececec}
+.fl{position:absolute;width:20px;height:20px}
+.cap{position:absolute;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#e4e4e7;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px}
+</style>
+</helmet>
+<div style="width:1440px;height:810px;position:relative;overflow:hidden;background:#3b3d42;font-family:Inter,system-ui,sans-serif;color:#ececec">
+  <div style="position:absolute;left:40px;top:70px;width:600px;height:700px;border-radius:12px;background:rgba(255,255,255,.05)"></div>
+  <div style="position:absolute;left:660px;top:70px;width:740px;height:700px;border-radius:12px;background:rgba(255,255,255,.05)"></div>
+
+  <!-- workspaces pill: at rest -->
+  <div class="f" style="position:absolute;left:12px;top:8px;height:36px;border-radius:18px;display:flex;align-items:center;gap:4px;padding:0 6px">
+    <div class="ws on">1</div><div class="ws">2</div><div class="ws">3</div><div class="ws">4</div><div class="ws">5</div>
+    <div style="width:1px;height:16px;background:rgba(255,255,255,.15);margin:0 6px"></div>
+    <span class="m" style="font-size:13px;padding-right:8px">kitty — ~/.config/quickshell</span>
+  </div>
+
+  <!-- clock pill: morphed into a notification -->
+  <div class="f" style="position:absolute;left:600px;top:8px;width:240px;height:36px;border-radius:18px 18px 0 0;display:flex;align-items:center;justify-content:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600">
+    <span>14:32</span>
+    <span style="display:flex;align-items:center;gap:6px;font-family:Inter,sans-serif;font-weight:500"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>until 3:30</span>
+  </div>
+  <div class="f" style="position:absolute;left:545px;top:44px;width:350px;border-radius:22px;padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;gap:10px;align-items:center;font-size:12px"><div style="width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.18)"></div><b>Firefox</b><span class="m">now</span></div>
+    <div style="font-size:13px"><b>Download complete</b><div class="m" style="margin-top:2px">quickshell-0.3.2.tar.gz · 4.1 MB</div></div>
+    <div style="display:flex;gap:8px"><button class="tg" style="height:32px;flex:1;justify-content:center">Open</button><button class="tg" style="height:32px;flex:1;justify-content:center">Show in folder</button></div>
+  </div>
+  <div class="fl" style="left:580px;top:24px;background:radial-gradient(circle at 0 0,transparent 20px,#18191c 20.5px)"></div>
+  <div class="fl" style="left:840px;top:24px;background:radial-gradient(circle at 100% 0,transparent 20px,#18191c 20.5px)"></div>
+
+  <!-- media pill: at rest -->
+  <div class="f" style="position:absolute;left:974px;top:8px;height:36px;border-radius:18px;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:13px">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg><span>Nils Frahm — Says</span>
+  </div>
+
+  <!-- status pill: morphed into the control center -->
+  <div class="f" style="position:absolute;right:12px;top:8px;width:220px;height:36px;border-radius:18px 18px 0 0;display:flex;align-items:center;justify-content:center;gap:16px">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/></svg>
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/></svg>
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
+  </div>
+  <div class="fl" style="right:232px;top:24px;background:radial-gradient(circle at 0 0,transparent 20px,#18191c 20.5px)"></div>
+  <div class="f" style="position:absolute;right:12px;top:44px;width:380px;border-radius:22px 0 22px 22px;padding:8px 16px 16px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+      <button class="tg act">Wi-Fi</button><button class="tg">Bluetooth</button><button class="tg">Do not disturb</button><button class="tg act">Night light</button><button class="tg">Keep awake</button><button class="tg">Mute mic</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;font-size:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span class="m" style="width:48px">Volume</span><div class="tr"><span style="width:62%"></span></div><span class="m" style="width:24px;text-align:right">62</span></div>
+      <div style="display:flex;align-items:center;gap:10px"><span class="m" style="width:48px">Mic</span><div class="tr"><span style="width:80%"></span></div><span class="m" style="width:24px;text-align:right">80</span></div>
+      <div style="display:flex;align-items:center;gap:10px"><span class="m" style="width:48px">DP-1</span><div class="tr"><span style="width:45%"></span></div><span class="m" style="width:24px;text-align:right">45</span></div>
+      <div style="display:flex;align-items:center;gap:10px"><span class="m" style="width:48px">HDMI</span><div class="tr"><span style="width:30%"></span></div><span class="m" style="width:24px;text-align:right">30</span></div>
+    </div>
+    <div style="border-radius:14px;border:1px solid rgba(255,255,255,.16);padding:10px 12px;font-size:12px"><b>Focus locked</b> · Deep work<div class="m">until 3:30 PM · calendar live</div></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px"><span style="font-weight:600">Notifications</span><span class="m">Clear all</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+      <div style="border-radius:12px;background:rgba(255,255,255,.06);padding:10px 12px"><b>Discord</b> <span class="m">· 4m</span><div class="m">Sam: pushed the fix, can you check?</div></div>
+      <div style="border-radius:12px;background:rgba(255,255,255,.06);padding:10px 12px"><b>Thunderbird</b> <span class="m">· 1h</span><div class="m">2 new messages</div></div>
+    </div>
+  </div>
+
+  <!-- step strip: how a pill opens -->
+  <div style="position:absolute;left:60px;top:470px;display:flex;align-items:flex-start;gap:36px">
+    <div style="display:flex;flex-direction:column;gap:8px;align-items:center"><div class="f" style="width:120px;height:30px;border-radius:15px"></div><span class="m" style="font-size:11px">1 · at rest</span></div>
+    <div style="display:flex;flex-direction:column;gap:8px;align-items:center"><div style="position:relative;width:180px;height:70px"><div class="f" style="position:absolute;left:30px;top:0;width:120px;height:30px;border-radius:15px 15px 0 0"></div><div class="f" style="position:absolute;left:30px;top:30px;width:120px;height:30px;border-radius:0 0 15px 15px"></div></div><span class="m" style="font-size:11px">2 · grows down</span></div>
+    <div style="display:flex;flex-direction:column;gap:8px;align-items:center"><div style="position:relative;width:180px;height:110px"><div class="f" style="position:absolute;left:30px;top:0;width:120px;height:30px;border-radius:15px 15px 0 0"></div><div class="fl" style="left:10px;top:10px;background:radial-gradient(circle at 0 0,transparent 20px,#18191c 20.5px)"></div><div class="fl" style="left:150px;top:10px;background:radial-gradient(circle at 100% 0,transparent 20px,#18191c 20.5px)"></div><div class="f" style="position:absolute;left:0;top:30px;width:180px;height:80px;border-radius:18px"></div></div><span class="m" style="font-size:11px">3 · widens into the panel</span></div>
+  </div>
+
+  <!-- launcher stays a floating card -->
+  <div class="f" style="position:absolute;left:300px;top:250px;width:500px;border-radius:24px;padding:12px;display:flex;flex-direction:column;gap:6px;border:1px solid rgba(255,255,255,.1)">
+    <div style="height:42px;border-radius:14px;background:rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:14px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>fire</div>
+    <div style="height:40px;border-radius:12px;background:rgba(255,255,255,.1);display:flex;align-items:center;gap:12px;padding:0 12px;font-size:13px"><b>Firefox</b><span class="m">Web browser</span></div>
+  </div>
+
+  <!-- OSD: volume pill grows a small tongue -->
+  <div class="f" style="position:absolute;left:570px;bottom:36px;width:300px;height:48px;border-radius:24px;display:flex;align-items:center;gap:12px;padding:0 18px;border:1px solid rgba(255,255,255,.1)">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/></svg><div class="tr"><span style="width:62%"></span></div><span style="font-size:12px;font-family:'JetBrains Mono',monospace">62</span>
+  </div>
+
+  <div class="cap" style="left:12px;top:54px">Pills at rest look like A</div>
+  <div class="cap" style="left:545px;top:200px">Clock pill opened → notification</div>
+  <div class="cap" style="right:12px;top:580px">Status pill opened → control center</div>
+  <div class="cap" style="left:60px;top:440px">How a pill opens</div>
+  <div class="cap" style="left:300px;top:220px">Launcher (no pill, floats)</div>
+  <div class="cap" style="left:570px;bottom:92px">OSD</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":810}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>6 · Oxblood + brass</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#d4d4d8}a:hover{color:#fff}
+.f{background:#1b1113;color:#f3e8e6;box-sizing:border-box}
+.m{color:#bea7a6}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ws{width:22px;height:6px;border-radius:3px;background:rgba(255,255,255,.2)}
+.on{width:36px;background:#d8b46a}
+.tg{height:52px;border-radius:12px;background:#28191c;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:13px;border:0;color:#f3e8e6;font-family:inherit;text-align:left}
+.tg.act{background:#d8b46a;color:#1b1113}
+.tr{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12);position:relative}
+.tr span{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#d8b46a}
+.cap{position:absolute;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#e4e4e7;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px}
+.fl{position:absolute;width:20px;height:20px}
+</style>
+</helmet>
+<div style="width:1440px;height:810px;position:relative;overflow:hidden;background:#1b1113;font-family:Inter,system-ui,sans-serif;color:#f3e8e6">
+  <!-- screen inside the frame -->
+  <div style="position:absolute;left:8px;right:8px;top:40px;bottom:8px;border-radius:20px;background:#2f3338;overflow:hidden">
+    <div style="position:absolute;left:24px;top:24px;width:600px;height:690px;border-radius:12px;background:rgba(255,255,255,.05)"></div>
+    <div style="position:absolute;left:644px;top:24px;width:732px;height:690px;border-radius:12px;background:rgba(255,255,255,.05)"></div>
+  </div>
+
+  <!-- BAR fused into frame -->
+  <div style="position:absolute;left:0;right:0;top:0;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 22px">
+    <div style="display:flex;align-items:center;gap:6px">
+      <div class="ws on"></div><div class="ws"></div><div class="ws"></div><div class="ws"></div><div class="ws"></div>
+      <span class="m" style="font-size:13px;margin-left:14px">kitty — ~/.config/quickshell</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600"><span>14:32</span><span class="m" style="font-weight:500">Sat 5 Dec</span><span style="display:flex;align-items:center;gap:6px;font-family:Inter,sans-serif;font-weight:500;margin-left:6px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Deep work until 3:30 PM</span></div>
+    <div style="display:flex;align-items:center;gap:16px">
+      <span style="font-size:13px" class="m">Nils Frahm — Says</span>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
+    </div>
+  </div>
+
+  <!-- CALENDAR grows out of the clock -->
+  <div class="f" style="position:absolute;left:560px;top:40px;width:240px;border-radius:0 0 20px 20px;padding:10px 16px 16px;font-size:11px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:8px"><span>December 2026</span><span class="m">‹ ›</span></div>
+    <div class="m" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center">
+      <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+      <span></span><span>1</span><span>2</span><span>3</span><span>4</span><span style="background:#d8b46a;color:#1b1113;border-radius:6px">5</span><span>6</span>
+      <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span>
+      <span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span>
+    </div>
+  </div>
+  <div class="fl" style="left:540px;top:40px;background:radial-gradient(circle at 0 100%,transparent 20px,#1b1113 20.5px)"></div>
+  <div class="fl" style="left:800px;top:40px;background:radial-gradient(circle at 100% 100%,transparent 20px,#1b1113 20.5px)"></div>
+
+  <!-- CONTROL CENTER grows out of the bar, right side, fused with frame edge -->
+  <div class="f" style="position:absolute;right:0;top:40px;width:376px;border-radius:0 0 0 24px;padding:8px 24px 20px 16px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+      <button class="tg act"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/></svg>Wi-Fi</button>
+      <button class="tg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg>Bluetooth</button>
+      <button class="tg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/></svg>Do not disturb</button>
+      <button class="tg act"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg>Night light</button>
+      <button class="tg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2"/></svg>Keep awake</button>
+      <button class="tg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M4 4l16 16"/></svg>Mute mic</button>
+    </div>
+    <div style="border-radius:14px;border:1px solid rgba(255,255,255,.16);padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:12px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div style="flex:1"><b>Focus locked</b> · Deep work<div class="m">until 3:30 PM · calendar live</div></div><span class="m" style="font-size:11px">focusd</span></div>
+    <div style="display:flex;flex-direction:column;gap:12px;font-size:12px">
+      <div style="display:flex;align-items:center;gap:10px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/></svg><div class="tr"><span style="width:62%"></span></div><span class="m" style="width:34px;text-align:right">62</span></div>
+      <div style="display:flex;align-items:center;gap:10px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/></svg><div class="tr"><span style="width:80%"></span></div><span class="m" style="width:34px;text-align:right">80</span></div>
+      <div style="display:flex;align-items:center;gap:10px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg><div class="tr"><span style="width:45%"></span></div><span class="m" style="width:34px;text-align:right">DP-1</span></div>
+      <div style="display:flex;align-items:center;gap:10px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg><div class="tr"><span style="width:30%"></span></div><span class="m" style="width:34px;text-align:right">HDMI</span></div>
+    </div>
+    <div style="border-radius:14px;background:#28191c;padding:12px;display:flex;gap:12px;align-items:center">
+      <div style="width:48px;height:48px;border-radius:10px;background:rgba(255,255,255,.14)"></div>
+      <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">Says</div><div class="m" style="font-size:12px">Nils Frahm · Spaces</div>
+        <div class="tr" style="margin-top:8px;flex:none;height:4px"><span style="width:40%"></span></div></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px"><span style="font-weight:600">Notifications</span><span class="m">Clear all</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+      <div style="border-radius:12px;background:#28191c;padding:10px 12px"><b>Discord</b> <span class="m">· 4m</span><div class="m">Sam: pushed the fix, can you check?</div></div>
+      <div style="border-radius:12px;background:#28191c;padding:10px 12px"><b>Thunderbird</b> <span class="m">· 1h</span><div class="m">2 new messages</div></div>
+    </div>
+  </div>
+  <div class="fl" style="right:376px;top:40px;background:radial-gradient(circle at 0 100%,transparent 20px,#1b1113 20.5px)"></div>
+
+  <!-- TOAST slides out of the right edge -->
+  <div class="f" style="position:absolute;right:0;top:676px;width:340px;border-radius:20px 0 0 20px;padding:14px 22px 14px 16px;display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;gap:10px;align-items:center;font-size:12px"><div style="width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.18)"></div><b>Firefox</b><span class="m">now</span></div>
+    <div style="font-size:13px"><b>Download complete</b> <span class="m">· quickshell-0.3.2.tar.gz</span></div>
+    <div style="display:flex;gap:8px"><button class="tg" style="height:30px;flex:1;justify-content:center">Open</button><button class="tg" style="height:30px;flex:1;justify-content:center">Show in folder</button></div>
+  </div>
+
+  <!-- OSD grows out of the left edge, vertical -->
+  <div class="f" style="position:absolute;left:0;top:300px;width:52px;height:220px;border-radius:0 26px 26px 0;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 0 16px 6px">
+    <span style="font-size:11px;font-family:'JetBrains Mono',monospace">62</span>
+    <div style="flex:1;width:6px;border-radius:3px;background:rgba(255,255,255,.12);position:relative"><span style="position:absolute;left:0;right:0;bottom:0;height:62%;border-radius:3px;background:#d8b46a"></span></div>
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
+  </div>
+
+  <!-- LAUNCHER grows up from the bottom edge -->
+  <div class="f" style="position:absolute;left:330px;bottom:0;width:560px;border-radius:24px 24px 0 0;padding:14px 14px 22px;display:flex;flex-direction:column;gap:6px">
+    <div style="height:44px;display:flex;align-items:center;gap:12px;padding:0 12px;font-size:13px"><div style="width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.12)"></div>Firewall settings<span class="m">System</span></div>
+    <div style="height:44px;display:flex;align-items:center;gap:12px;padding:0 12px;font-size:13px"><div style="width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.12)"></div>Firefox — Focus profile<span class="m">Web browser</span></div>
+    <div style="height:44px;border-radius:12px;background:rgba(255,255,255,.1);display:flex;align-items:center;gap:12px;padding:0 12px;font-size:13px"><div style="width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.22)"></div><b>Firefox</b><span class="m">Web browser</span></div>
+    <div style="height:44px;border-radius:14px;background:rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:14px">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>fire</span><span class="m" style="margin-left:auto;font-size:11px">&gt; cmd · = calc · : emoji</span></div>
+  </div>
+  <div class="fl" style="left:310px;bottom:0;background:radial-gradient(circle at 0 0,transparent 20px,#1b1113 20.5px)"></div>
+  <div class="fl" style="left:890px;bottom:0;background:radial-gradient(circle at 100% 0,transparent 20px,#1b1113 20.5px)"></div>
+
+  <div style="position:absolute;left:80px;top:70px;width:420px;border-radius:18px;background:#1b1113;border:1px solid rgba(255,255,255,.12);padding:16px;display:flex;flex-direction:column;gap:14px;color:#f3e8e6"><b style="font-size:15px">6 · Oxblood + brass</b><div style="display:flex;gap:12px;flex-wrap:wrap"><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start"><div style="width:40px;height:28px;border-radius:7px;background:#1b1113;border:1px solid rgba(255,255,255,.15)"></div><span style="font-size:10px;color:#f3e8e6">Frame</span><span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:#bea7a6">#1b1113</span></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start"><div style="width:40px;height:28px;border-radius:7px;background:#28191c;border:1px solid rgba(255,255,255,.15)"></div><span style="font-size:10px;color:#f3e8e6">Panel</span><span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:#bea7a6">#28191c</span></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start"><div style="width:40px;height:28px;border-radius:7px;background:#f3e8e6;border:1px solid rgba(255,255,255,.15)"></div><span style="font-size:10px;color:#f3e8e6">Text</span><span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:#bea7a6">#f3e8e6</span></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start"><div style="width:40px;height:28px;border-radius:7px;background:#bea7a6;border:1px solid rgba(255,255,255,.15)"></div><span style="font-size:10px;color:#f3e8e6">Muted</span><span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:#bea7a6">#bea7a6</span></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start"><div style="width:40px;height:28px;border-radius:7px;background:#d8b46a;border:1px solid rgba(255,255,255,.15)"></div><span style="font-size:10px;color:#f3e8e6">Accent</span><span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:#bea7a6">#d8b46a</span></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start"><div style="width:40px;height:28px;border-radius:7px;background:#ffb26b;border:1px solid rgba(255,255,255,.15)"></div><span style="font-size:10px;color:#f3e8e6">Warning</span><span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:#bea7a6">#ffb26b</span></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start"><div style="width:40px;height:28px;border-radius:7px;background:#ff7088;border:1px solid rgba(255,255,255,.15)"></div><span style="font-size:10px;color:#f3e8e6">Alert</span><span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:#bea7a6">#ff7088</span></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px"><span style="border-radius:999px;padding:5px 10px;background:#d8b46a;color:#1b1113;font-weight:600">Focus locked</span><span style="border-radius:999px;padding:5px 10px;border:1px solid #ff7088;color:#ff7088;font-weight:600">● Mic live</span><span style="border-radius:999px;padding:5px 10px;border:1px solid #ffb26b;color:#ffb26b;font-weight:600">Network down</span><span style="border-radius:999px;padding:5px 10px;color:#bea7a6">Muted text</span></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":810}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

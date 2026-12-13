@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>2 · Frame with corner hubs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#d4d4d8}a:hover{color:#fff}
+.f{background:#18191c;color:#ececec;box-sizing:border-box}
+.m{color:#a1a1aa}
+.ic{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.d{width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.3)}
+.tg{height:50px;border-radius:14px;background:rgba(255,255,255,.06);display:flex;align-items:center;gap:10px;padding:0 12px;font-size:13px;border:0;color:#ececec;font-family:inherit;text-align:left}
+.tg.act{background:#ececec;color:#18191c}
+.tr{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12);position:relative}
+.tr span{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#ececec}
+.fl{position:absolute;width:20px;height:20px}
+.cap{position:absolute;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#e4e4e7;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px}
+</style>
+</helmet>
+<div style="width:1440px;height:810px;position:relative;overflow:hidden;background:#18191c;font-family:Inter,system-ui,sans-serif;color:#ececec">
+  <!-- screen inside a 6px frame -->
+  <div style="position:absolute;left:6px;right:6px;top:6px;bottom:6px;border-radius:18px;background:#3b3d42;overflow:hidden">
+    <div style="position:absolute;left:24px;top:24px;width:670px;height:750px;border-radius:12px;background:rgba(255,255,255,.05)"></div>
+    <div style="position:absolute;left:710px;top:24px;width:694px;height:750px;border-radius:12px;background:rgba(255,255,255,.05)"></div>
+  </div>
+
+  <!-- TL hub: workspaces + focus -->
+  <div class="f" style="position:absolute;left:0;top:0;width:84px;height:84px;border-radius:0 0 84px 0;padding:14px 0 0 16px;display:flex;flex-direction:column;gap:5px">
+    <span style="font-size:20px;font-weight:700;line-height:1">1</span>
+    <div style="display:flex;gap:3px"><div class="d" style="background:#ececec;width:10px"></div><div class="d"></div><div class="d"></div></div>
+    <svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+  </div>
+
+  <!-- OSD grows out of the left frame edge -->
+  <div class="f" style="position:absolute;left:0;top:170px;width:50px;height:200px;border-radius:0 25px 25px 0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 0 14px 4px">
+    <span style="font-size:11px;font-family:'JetBrains Mono',monospace">62</span>
+    <div style="flex:1;width:6px;border-radius:3px;background:rgba(255,255,255,.12);position:relative"><span style="position:absolute;left:0;right:0;bottom:0;height:62%;border-radius:3px;background:#ececec"></span></div>
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/></svg>
+  </div>
+  <div class="fl" style="left:6px;top:150px;background:radial-gradient(circle at 100% 0,transparent 20px,#18191c 20.5px)"></div>
+  <div class="fl" style="left:6px;top:370px;background:radial-gradient(circle at 100% 100%,transparent 20px,#18191c 20.5px)"></div>
+
+  <!-- TR hub opened: control center pours down the right edge -->
+  <div class="f" style="position:absolute;right:0;top:0;width:390px;height:520px;border-radius:0 0 0 30px;padding:18px 22px 20px 20px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:flex-end;gap:14px">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+      <button class="tg act">Wi-Fi</button><button class="tg">Bluetooth</button><button class="tg">Do not disturb</button><button class="tg act">Night light</button><button class="tg">Keep awake</button><button class="tg">Mute mic</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;font-size:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span class="m" style="width:48px">Volume</span><div class="tr"><span style="width:62%"></span></div></div>
+      <div style="display:flex;align-items:center;gap:10px"><span class="m" style="width:48px">Mic</span><div class="tr"><span style="width:80%"></span></div></div>
+      <div style="display:flex;align-items:center;gap:10px"><span class="m" style="width:48px">DP-1</span><div class="tr"><span style="width:45%"></span></div></div>
+      <div style="display:flex;align-items:center;gap:10px"><span class="m" style="width:48px">HDMI</span><div class="tr"><span style="width:30%"></span></div></div>
+    </div>
+    <div style="border-radius:14px;border:1px solid rgba(255,255,255,.16);padding:10px 12px;font-size:12px"><b>Focus locked</b> · Deep work<div class="m">until 3:30 PM · calendar live</div></div>
+    <div style="border-radius:14px;background:rgba(255,255,255,.06);padding:10px;display:flex;gap:10px;align-items:center">
+      <div style="width:40px;height:40px;border-radius:9px;background:rgba(255,255,255,.14)"></div>
+      <div style="font-size:12px"><b>Says</b><div class="m">Nils Frahm</div></div>
+    </div>
+  </div>
+  <div class="fl" style="right:390px;top:6px;background:radial-gradient(circle at 0 100%,transparent 20px,#18191c 20.5px)"></div>
+  <div class="fl" style="right:6px;top:520px;background:radial-gradient(circle at 0 100%,transparent 20px,#18191c 20.5px)"></div>
+
+  <!-- BL hub opened: launcher rises from the corner -->
+  <div class="f" style="position:absolute;left:0;bottom:0;width:480px;height:230px;border-radius:0 30px 0 0;padding:18px 18px 22px 22px;display:flex;flex-direction:column;gap:6px">
+    <div style="height:40px;display:flex;align-items:center;gap:12px;padding:0 12px;font-size:13px">Firewall settings<span class="m">System</span></div>
+    <div style="height:40px;display:flex;align-items:center;gap:12px;padding:0 12px;font-size:13px">Firefox — Focus profile</div>
+    <div style="height:40px;border-radius:10px;background:rgba(255,255,255,.1);display:flex;align-items:center;gap:12px;padding:0 12px;font-size:13px"><b>Firefox</b><span class="m">Web browser</span></div>
+    <div style="height:44px;border-radius:12px;background:rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:14px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>fire</div>
+  </div>
+  <div class="fl" style="left:6px;top:560px;background:radial-gradient(circle at 100% 0,transparent 20px,#18191c 20.5px)"></div>
+  <div class="fl" style="left:480px;bottom:6px;background:radial-gradient(circle at 100% 0,transparent 20px,#18191c 20.5px)"></div>
+
+  <!-- BR hub: clock; a notification slides left along the bottom edge -->
+  <div class="f" style="position:absolute;right:84px;bottom:0;width:420px;height:92px;border-radius:22px 0 0 0;padding:14px 20px 10px 18px;display:flex;flex-direction:column;gap:6px">
+    <div style="font-size:12px;display:flex;gap:8px;align-items:center"><b>Firefox</b><span class="m">now</span><span style="margin-left:auto" class="m">Open · Show in folder</span></div>
+    <div style="font-size:13px"><b>Download complete</b> <span class="m">· quickshell-0.3.2.tar.gz</span></div>
+  </div>
+  <div class="fl" style="right:504px;bottom:6px;background:radial-gradient(circle at 0 0,transparent 20px,#18191c 20.5px)"></div>
+  <div class="f" style="position:absolute;right:0;bottom:0;width:92px;height:92px;border-radius:0;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;padding:0 14px 12px 0;gap:1px">
+    <span style="display:flex;align-items:center;gap:4px;font-size:10px" class="m"><svg class="ic" style="width:11px;height:11px" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/></svg>3</span>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:600">14:32</span>
+    <span class="m" style="font-size:10px">Sat 5</span>
+  </div>
+
+  <div class="cap" style="left:96px;top:20px">6px frame · corners swell into hubs · no top bar</div>
+  <div class="cap" style="left:60px;top:260px">OSD from the edge</div>
+  <div class="cap" style="right:24px;top:560px">Status hub → control center down the edge</div>
+  <div class="cap" style="left:24px;bottom:270px">Launcher hub → rises from the corner</div>
+  <div class="cap" style="right:24px;bottom:104px">Clock hub · notification slides along the bottom edge</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":810}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

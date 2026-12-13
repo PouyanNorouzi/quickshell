@@ -1,0 +1,395 @@
+{
+"v": 3,
+"createdOnFiles": {
+"v": 1,
+"at": "2026-12-05T12:00:00Z"
+},
+"title": "Quickshell layout directions",
+"launch": {
+"view": "canvas",
+"page": "violet"
+},
+"pages": [
+{
+"id": "violet",
+"name": "Palette 8 variants"
+},
+{
+"id": "palettes",
+"name": "Palettes (B)"
+},
+{
+"id": "shortlist",
+"name": "Shortlist"
+},
+{
+"id": "later",
+"name": "Later"
+},
+{
+"id": "eliminated",
+"name": "Eliminated"
+}
+],
+"boards": {
+"Main.dc.html": {
+"x": 0,
+"y": 0,
+"w": 1440,
+"h": 810,
+"title": "A · Floating pills",
+"page": "shortlist"
+},
+"Frame.dc.html": {
+"x": 1520,
+"y": 0,
+"w": 1440,
+"h": 810,
+"title": "B · Attached frame",
+"page": "shortlist"
+},
+"Corners.dc.html": {
+"x": 0,
+"y": 930,
+"w": 1440,
+"h": 810,
+"title": "F · Corner hubs (compact)",
+"page": "shortlist"
+},
+"Calendar.dc.html": {
+"x": 0,
+"y": 0,
+"w": 1440,
+"h": 810,
+"title": "Calendar popup · idea kept, design later (too big)",
+"page": "later"
+},
+"Island.dc.html": {
+"x": 0,
+"y": 0,
+"w": 1440,
+"h": 810,
+"title": "C · Dynamic island",
+"page": "eliminated"
+},
+"Timeline.dc.html": {
+"x": 1520,
+"y": 0,
+"w": 1440,
+"h": 810,
+"title": "E · Day timeline bar",
+"page": "eliminated"
+},
+"Deck.dc.html": {
+"x": 0,
+"y": 930,
+"w": 1440,
+"h": 810,
+"title": "G · Second screen as command deck",
+"page": "eliminated"
+},
+"Sidebar.dc.html": {
+"x": 1520,
+"y": 930,
+"w": 1440,
+"h": 810,
+"title": "D · Vertical side bar",
+"page": "eliminated"
+},
+"Command.dc.html": {
+"x": 0,
+"y": 1860,
+"w": 1440,
+"h": 810,
+"title": "H · Keyboard command center (misread: not a direction)",
+"page": "eliminated"
+},
+"Morph.dc.html": {
+"x": 0,
+"y": 1860,
+"w": 1440,
+"h": 810,
+"title": "Combo 1 · Pills that join their panel (A + B)",
+"page": "shortlist"
+},
+"HubFrame.dc.html": {
+"x": 1520,
+"y": 1860,
+"w": 1440,
+"h": 810,
+"title": "Combo 2 · Frame with corner hubs (B + F)",
+"page": "shortlist"
+},
+"PalPlum.dc.html": {
+"x": 0,
+"y": 0,
+"w": 1440,
+"h": 810,
+"title": "1 · Plum, refined",
+"page": "palettes"
+},
+"PalEmber.dc.html": {
+"x": 1520,
+"y": 0,
+"w": 1440,
+"h": 810,
+"title": "2 · Graphite + ember",
+"page": "palettes"
+},
+"PalLagoon.dc.html": {
+"x": 0,
+"y": 930,
+"w": 1440,
+"h": 810,
+"title": "3 · Deep lagoon",
+"page": "palettes"
+},
+"PalMidnight.dc.html": {
+"x": 1520,
+"y": 930,
+"w": 1440,
+"h": 810,
+"title": "4 · Midnight + ice",
+"page": "palettes"
+},
+"PalMoss.dc.html": {
+"x": 0,
+"y": 1860,
+"w": 1440,
+"h": 810,
+"title": "5 · Moss",
+"page": "palettes"
+},
+"PalOxblood.dc.html": {
+"x": 1520,
+"y": 1860,
+"w": 1440,
+"h": 810,
+"title": "6 · Oxblood + brass",
+"page": "palettes"
+},
+"PalEspresso.dc.html": {
+"x": 0,
+"y": 2790,
+"w": 1440,
+"h": 810,
+"title": "7 · Espresso + terracotta",
+"page": "palettes"
+},
+"PalOled.dc.html": {
+"x": 1520,
+"y": 2790,
+"w": 1440,
+"h": 810,
+"title": "8 · True black + violet",
+"page": "palettes"
+},
+"PalVermilion.dc.html": {
+"x": 0,
+"y": 3720,
+"w": 1440,
+"h": 810,
+"title": "9 · Ink + vermilion",
+"page": "palettes"
+},
+"PalCoral.dc.html": {
+"x": 1520,
+"y": 3720,
+"w": 1440,
+"h": 810,
+"title": "10 · Deep sea + coral",
+"page": "palettes"
+},
+"PalPeach.dc.html": {
+"x": 0,
+"y": 4650,
+"w": 1440,
+"h": 810,
+"title": "11 · Eggplant + peach",
+"page": "palettes"
+},
+"PalSage.dc.html": {
+"x": 1520,
+"y": 4650,
+"w": 1440,
+"h": 810,
+"title": "12 · Charcoal + sage",
+"page": "palettes"
+},
+"PalFjord.dc.html": {
+"x": 0,
+"y": 5580,
+"w": 1440,
+"h": 810,
+"title": "13 · Fjord",
+"page": "palettes"
+},
+"PalRust.dc.html": {
+"x": 1520,
+"y": 5580,
+"w": 1440,
+"h": 810,
+"title": "14 · Rust",
+"page": "palettes"
+},
+"PalIndigo.dc.html": {
+"x": 0,
+"y": 6510,
+"w": 1440,
+"h": 810,
+"title": "15 · Indigo + gold",
+"page": "palettes"
+},
+"PalMono.dc.html": {
+"x": 1520,
+"y": 6510,
+"w": 1440,
+"h": 810,
+"title": "16 · Mono",
+"page": "palettes"
+},
+"PalMagenta.dc.html": {
+"x": 0,
+"y": 7440,
+"w": 1440,
+"h": 810,
+"title": "17 · Neon magenta",
+"page": "palettes"
+},
+"PalOlive.dc.html": {
+"x": 1520,
+"y": 7440,
+"w": 1440,
+"h": 810,
+"title": "18 · Olive + mustard",
+"page": "palettes"
+},
+"Pal8a.dc.html": {
+"x": 0,
+"y": 0,
+"w": 1440,
+"h": 810,
+"title": "8a · Soft black #131316",
+"page": "violet"
+},
+"Pal8b.dc.html": {
+"x": 1520,
+"y": 0,
+"w": 1440,
+"h": 810,
+"title": "8b · Charcoal #18181d",
+"page": "violet"
+},
+"Pal8c.dc.html": {
+"x": 0,
+"y": 930,
+"w": 1440,
+"h": 810,
+"title": "8c · Graphite #1e1e24",
+"page": "violet"
+},
+"Pal8d.dc.html": {
+"x": 1520,
+"y": 930,
+"w": 1440,
+"h": 810,
+"title": "8d · Violet-tinted #19171f",
+"page": "violet"
+}
+},
+"order": [
+"Main.dc.html",
+"Frame.dc.html",
+"Corners.dc.html",
+"Calendar.dc.html",
+"Island.dc.html",
+"Timeline.dc.html",
+"Deck.dc.html",
+"Sidebar.dc.html",
+"Command.dc.html",
+"Morph.dc.html",
+"HubFrame.dc.html",
+"PalPlum.dc.html",
+"PalEmber.dc.html",
+"PalLagoon.dc.html",
+"PalMidnight.dc.html",
+"PalMoss.dc.html",
+"PalOxblood.dc.html",
+"PalEspresso.dc.html",
+"PalOled.dc.html",
+"PalVermilion.dc.html",
+"PalCoral.dc.html",
+"PalPeach.dc.html",
+"PalSage.dc.html",
+"PalFjord.dc.html",
+"PalRust.dc.html",
+"PalIndigo.dc.html",
+"PalMono.dc.html",
+"PalMagenta.dc.html",
+"PalOlive.dc.html",
+"Pal8a.dc.html",
+"Pal8b.dc.html",
+"Pal8c.dc.html",
+"Pal8d.dc.html"
+],
+"notes": {
+"title": {
+"x": 0,
+"y": -340,
+"text": "Shortlist — structure only, palette later",
+"kind": "title1",
+"maxW": 2960,
+"page": "shortlist"
+},
+"howto": {
+"x": 0,
+"y": -230,
+"w": 900,
+"text": "Each frame is DP-1 (2560×1440, scaled). Neutral greys on purpose: judge shape, placement and how panels attach, not colour.",
+"size": "m",
+"page": "shortlist"
+},
+"reqs": {
+"x": 1520,
+"y": 930,
+"w": 620,
+"text": "Applies to whichever direction wins:\n\n• Keyboard shortcuts to open the control center and move around inside it (arrows, Enter to toggle, Esc to close).\n• Calendar popup from the clock with day and week views; a smaller design comes later.\n• Focus shows focusd status only, never a toggle.",
+"size": "m",
+"fill": "blue",
+"page": "shortlist"
+},
+"titleLater": {
+"x": 0,
+"y": -340,
+"text": "Later",
+"kind": "title1",
+"maxW": 1440,
+"page": "later"
+},
+"title2": {
+"x": 0,
+"y": -340,
+"text": "Eliminated",
+"kind": "title1",
+"maxW": 2960,
+"page": "eliminated"
+},
+"titlePal": {
+"x": 0,
+"y": -300,
+"text": "Palettes on B — attached frame",
+"kind": "title1",
+"maxW": 2960,
+"page": "palettes"
+},
+"titleViolet": {
+"x": 0,
+"y": -300,
+"text": "Palette 8 (black + violet) — lighter blacks",
+"kind": "title1",
+"maxW": 2960,
+"page": "violet"
+}
+},
+"designSystems": []
+}

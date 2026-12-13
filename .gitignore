@@ -1,0 +1,4 @@
+.qmlls.ini.claude/worktrees/
+.claude/settings.local.json
+/tmp/
+*.log

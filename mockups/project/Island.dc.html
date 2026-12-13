@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>C · Dynamic island</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#d4d4d8}a:hover{color:#fff}
+.k{background:#0e0e10;color:#ececec;box-sizing:border-box}
+.s{background:rgba(24,25,28,.94);border:1px solid rgba(255,255,255,.1);color:#ececec;box-sizing:border-box}
+.m{color:#a1a1aa}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.d{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.35)}
+.tg{height:52px;border-radius:14px;background:rgba(255,255,255,.06);display:flex;align-items:center;gap:10px;padding:0 12px;font-size:13px;border:0;color:#ececec;font-family:inherit;text-align:left}
+.tg.act{background:#ececec;color:#18191c}
+.tr{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14);position:relative}
+.tr span{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#ececec}
+.cap{position:absolute;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#e4e4e7;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px}
+</style>
+</helmet>
+<div style="width:1440px;height:810px;position:relative;overflow:hidden;background:#3b3d42;font-family:Inter,system-ui,sans-serif;color:#ececec">
+  <div style="position:absolute;left:40px;top:60px;width:600px;height:710px;border-radius:12px;background:rgba(255,255,255,.05)"></div>
+  <div style="position:absolute;left:660px;top:60px;width:740px;height:710px;border-radius:12px;background:rgba(255,255,255,.05)"></div>
+
+  <!-- minimal corners -->
+  <div class="k" style="position:absolute;left:12px;top:10px;height:30px;border-radius:15px;display:flex;align-items:center;gap:8px;padding:0 12px">
+    <div class="d" style="width:20px;background:#ececec"></div><div class="d"></div><div class="d"></div><div class="d"></div><div class="d"></div>
+  </div>
+  <div class="k" style="position:absolute;right:12px;top:10px;height:30px;border-radius:15px;display:flex;align-items:center;gap:14px;padding:0 14px">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/></svg>
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
+  </div>
+
+  <!-- ISLAND expanded with a notification -->
+  <div class="k" style="position:absolute;left:490px;top:8px;width:460px;border-radius:26px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;gap:12px;align-items:center">
+      <div style="width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.18)"></div>
+      <div style="flex:1;font-size:13px"><b>Download complete</b><div class="m" style="font-size:12px">Firefox · quickshell-0.3.2.tar.gz</div></div>
+      <span class="m" style="font-size:11px">now</span>
+    </div>
+    <div style="display:flex;gap:8px"><button class="tg" style="height:32px;flex:1;justify-content:center">Open</button><button class="tg" style="height:32px;flex:1;justify-content:center">Show in folder</button></div>
+  </div>
+
+  <!-- LAUNCHER = island stretched down -->
+  <div class="k" style="position:absolute;left:150px;top:300px;width:540px;border-radius:28px;padding:12px;display:flex;flex-direction:column;gap:6px">
+    <div style="height:44px;border-radius:16px;background:rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;padding:0 14px;font-size:14px">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>fire</span><span class="m" style="margin-left:auto;font-size:11px">&gt; cmd · = calc · : emoji</span></div>
+    <div style="height:44px;border-radius:12px;background:rgba(255,255,255,.1);display:flex;align-items:center;gap:12px;padding:0 12px;font-size:13px"><div style="width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.22)"></div><b>Firefox</b><span class="m">Web browser</span></div>
+    <div style="height:44px;display:flex;align-items:center;gap:12px;padding:0 12px;font-size:13px"><div style="width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.12)"></div>Firefox — Focus profile<span class="m">Web browser</span></div>
+    <div style="height:44px;display:flex;align-items:center;gap:12px;padding:0 12px;font-size:13px"><div style="width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.12)"></div>Firewall settings<span class="m">System</span></div>
+  </div>
+
+  <!-- CONTROL CENTER drops from the right pill -->
+  <div class="s" style="position:absolute;right:12px;top:50px;width:360px;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+      <button class="tg act"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/></svg>Wi-Fi</button>
+      <button class="tg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg>Bluetooth</button>
+      <button class="tg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/></svg>Do not disturb</button>
+      <button class="tg act"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg>Night light</button>
+      <button class="tg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2"/></svg>Keep awake</button>
+      <button class="tg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M4 4l16 16"/></svg>Mute mic</button>
+    </div>
+    <div style="border-radius:14px;border:1px solid rgba(255,255,255,.16);padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:12px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div style="flex:1"><b>Focus locked</b> · Deep work<div class="m">until 3:30 PM · calendar live</div></div><span class="m" style="font-size:11px">focusd</span></div>
+    <div style="display:flex;flex-direction:column;gap:12px;font-size:12px">
+      <div style="display:flex;align-items:center;gap:10px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/></svg><div class="tr"><span style="width:62%"></span></div><span class="m" style="width:34px;text-align:right">62</span></div>
+      <div style="display:flex;align-items:center;gap:10px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/></svg><div class="tr"><span style="width:80%"></span></div><span class="m" style="width:34px;text-align:right">80</span></div>
+      <div style="display:flex;align-items:center;gap:10px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg><div class="tr"><span style="width:45%"></span></div><span class="m" style="width:34px;text-align:right">DP-1</span></div>
+      <div style="display:flex;align-items:center;gap:10px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg><div class="tr"><span style="width:30%"></span></div><span class="m" style="width:34px;text-align:right">HDMI</span></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px"><span style="font-weight:600">Notifications</span><span class="m">Clear all</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+      <div style="border-radius:12px;background:rgba(255,255,255,.06);padding:10px 12px"><b>Discord</b> <span class="m">· 4m</span><div class="m">Sam: pushed the fix, can you check?</div></div>
+      <div style="border-radius:12px;background:rgba(255,255,255,.06);padding:10px 12px"><b>Thunderbird</b> <span class="m">· 1h</span><div class="m">2 new messages</div></div>
+    </div>
+  </div>
+
+  <!-- ISLAND STATES strip -->
+  <div style="position:absolute;left:40px;bottom:36px;display:flex;align-items:center;gap:20px">
+    <div class="k" style="height:34px;border-radius:17px;display:flex;align-items:center;gap:10px;padding:0 16px;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600"><span>14:32</span><span class="m" style="font-weight:500">Sat 5 Dec</span></div>
+    <div class="k" style="height:34px;border-radius:17px;display:flex;align-items:center;gap:10px;padding:0 8px 0 6px;font-size:13px"><div style="width:24px;height:24px;border-radius:12px;background:rgba(255,255,255,.2)"></div><span>Says</span><span class="m">Nils Frahm</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="margin:0 6px"><path d="M8 5v14M16 5v14"/></svg></div>
+    <div class="k" style="height:34px;width:240px;border-radius:17px;display:flex;align-items:center;gap:10px;padding:0 14px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><div class="tr"><span style="width:62%"></span></div><span style="font-size:12px;font-family:'JetBrains Mono',monospace">62</span></div>
+    <div class="k" style="height:34px;border-radius:17px;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:13px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Deep work until 3:30 PM</div>
+  </div>
+
+  <div class="cap" style="left:490px;top:124px">Island · showing a notification</div>
+  <div class="cap" style="left:150px;top:268px">Island stretched into launcher</div>
+  <div class="cap" style="left:40px;bottom:82px">Other island states: idle clock · media · volume OSD · focus status</div>
+  <div class="cap" style="right:24px;bottom:16px">Control center · from the right pill</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":810}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

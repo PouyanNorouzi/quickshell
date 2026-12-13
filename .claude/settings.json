@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grim *)",
+      "Bash(magick *)",
+      "Bash(hyprctl monitors*)",
+      "Bash(hyprctl workspaces*)",
+      "Bash(hyprctl activeworkspace*)",
+      "Bash(hyprctl clients*)",
+      "Bash(tools/*)",
+      "Bash(./tools/*)",
+      "Bash(qs ipc *)",
+      "Bash(qs log*)",
+      "Bash(notify-send *)",
+      "Bash(wpctl get-volume *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/qml-check.sh",
+            "timeout": 60,
+            "statusMessage": "Linting QML..."
+          }
+        ]
+      }
+    ]
+  }
+}

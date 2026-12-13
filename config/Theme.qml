@@ -4,7 +4,8 @@ import QtQuick
 import Quickshell
 
 // Single source of design tokens. Values come from docs/design.md.
-// Append new tokens at the end only.
+// Append new tokens at the end only. Token groups are typed inline
+// components (not plain QtObject) so qmllint can check member names.
 Singleton {
     // Colours
     readonly property color frame: "#18181d"
@@ -22,7 +23,8 @@ Singleton {
     readonly property color transparent: "transparent"
 
     // Fonts: families, sizes (px) and weights
-    readonly property QtObject font: QtObject {
+    readonly property FontTokens font: FontTokens {}
+    component FontTokens: QtObject {
         readonly property string ui: "Adwaita Sans"
         readonly property string mono: "JetBrainsMono Nerd Font"
         readonly property string icon: "Symbols Nerd Font"
@@ -42,7 +44,8 @@ Singleton {
     }
 
     // Sizes (px)
-    readonly property QtObject size: QtObject {
+    readonly property SizeTokens size: SizeTokens {}
+    component SizeTokens: QtObject {
         readonly property int frame: 6
         readonly property int barMain: 40
         readonly property int barCompact: 34
@@ -62,7 +65,8 @@ Singleton {
     }
 
     // Animation durations (ms) and easing
-    readonly property QtObject anim: QtObject {
+    readonly property AnimTokens anim: AnimTokens {}
+    component AnimTokens: QtObject {
         readonly property int panelOpen: 180
         readonly property int panelClose: 140
         readonly property int toast: 200

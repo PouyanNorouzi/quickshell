@@ -113,7 +113,7 @@ Dark only. Do not add a light theme or derive colours from the wallpaper
 | `text` | `#eaeaee` | primary text and icons |
 | `muted` | `#9e9eaa` | secondary text, inactive workspaces, timestamps |
 | `accent` | `#9d8cff` | active workspace, toggles that are on, slider fills, selected row, today in the calendar |
-| `onAccent` | `#18181d` | text and icons on an accent fill |
+| `onAccent` (`Theme.textOnAccent`) | `#18181d` | text and icons on an accent fill |
 | `warning` | `#ffc46b` | degraded states: no network, focusd degraded, low battery |
 | `alert` | `#ff7a93` | needs attention: mic in use, screen share, urgent notification, critical battery |
 
@@ -127,6 +127,8 @@ Rules:
 - Use the accent sparingly. At most one accent-filled control per row of toggles.
 - Warning and alert are for state. Never use them for decoration.
 - All colours live in one `Theme` singleton. No colour literals anywhere else.
+- In code the `onAccent` role is `Theme.textOnAccent`: a QML property can't
+  start with `on` + a capital letter (it would be read as a signal handler).
 
 ## Typography
 

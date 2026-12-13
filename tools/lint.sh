@@ -32,13 +32,13 @@ fi
 # Categories that fail the run.
 FAIL_IDS='import|unresolved-type|missing-type|unqualified|missing-property|syntax|unresolved-alias|incompatible-type|read-only-property|required|signal-handler-parameters|property-override|duplicated-name|inheritance-cycle|alias-cycle|missing-enum-entry|duplicate-property-binding|compiler|unresolved-type|top-level-component'
 
-# Mirror: <mirror>/qs/<dir>/Foo.qml (symlinks) + qmldir per dir, so `import qs.dir` works.
+# Mirror: <mirror>/qs/<dir>/Foo.qml (copies, not symlinks: qmllint follows links to the real dir and misses the qmldir) + qmldir per dir, so `import qs.dir` works.
 mirror="$(mktemp -d "$RUNDIR/qs-lint.XXXXXX")"
 trap 'rm -rf "$mirror"' EXIT
 while IFS= read -r f; do
     rel="${f#"$tree"/}"; d="$(dirname "$rel")"; b="$(basename "$rel")"
     [ "$d" = "." ] && md="$mirror/qs" || md="$mirror/qs/$d"
-    mkdir -p "$md"; ln -sf "$f" "$md/$b"
+    mkdir -p "$md"; cp "$f" "$md/$b"
     mod="qs"; [ "$d" = "." ] || mod="qs.${d//\//.}"
     [ -f "$md/qmldir" ] || echo "module $mod" > "$md/qmldir"
     case "$b" in [A-Z]*.qml)
@@ -63,6 +63,14 @@ for f in "${files[@]}"; do
         ln="$(diff <(printf '%s\n' "$out") "$f" | sed -n '/^[0-9]/{s/[^0-9].*//;p;q}' || true)"
         echo "$(show "$f"):$ln: format differs (run tools/lint.sh --fix)"; rc=1
     fi
+done
+
+# 1b. property names like `onAccent` are parsed as signal handlers and fail at
+# load time, but qmllint does not flag them.
+for f in "${files[@]}"; do
+    while IFS=: read -r ln _; do
+        echo "$(show "$f"):$ln: property name starts with 'on' + capital (parsed as a signal handler); rename it [on-property]"; rc=1
+    done < <(grep -nE '^\s*((readonly|required|default)\s+)*property\s+\S+\s+on[A-Z]' "$f" || true)
 done
 
 # 2. lint (the mirror paths, so singletons and sibling types resolve like in Quickshell)

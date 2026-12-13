@@ -16,7 +16,7 @@ Item {
 
     Text {
         id: icon
-        text: Notifs.dnd ? "\u{F009B}" : "\u{F009A}"
+        text: Notifs.dnd ? Theme.icons.bellOff : Theme.icons.bell
         color: Theme.text
         font.family: Theme.font.icon
         font.pixelSize: Theme.font.iconSize

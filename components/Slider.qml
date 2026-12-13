@@ -20,12 +20,12 @@ Item {
     signal moved(real value)
 
     implicitWidth: Theme.size.controlCenterWidth
-    implicitHeight: Theme.size.barCompact
+    implicitHeight: Theme.controlSize.sliderHeight
 
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
-        height: Theme.size.spacing
+        height: Theme.controlSize.sliderTrack
         color: Theme.track
         border.width: root.selected ? Theme.size.selectionOutline : 0
         border.color: Theme.text

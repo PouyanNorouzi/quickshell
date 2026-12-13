@@ -26,7 +26,7 @@ Item {
     signal activated
 
     implicitWidth: Theme.size.controlCenterWidth / 2
-    implicitHeight: Theme.size.barMain
+    implicitHeight: Theme.controlSize.tileHeight
 
     Rectangle {
         anchors.fill: parent

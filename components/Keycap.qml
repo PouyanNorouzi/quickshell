@@ -11,8 +11,8 @@ Item {
     property bool shown: false
 
     visible: shown
-    implicitWidth: label.implicitWidth + Theme.size.spacing
-    implicitHeight: label.implicitHeight
+    implicitWidth: Theme.controlSize.keycap
+    implicitHeight: Theme.controlSize.keycap
 
     Rectangle {
         anchors.fill: parent

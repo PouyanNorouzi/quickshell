@@ -16,7 +16,7 @@ Item {
 
     Text {
         id: icon
-        text: Network.wifiConnected ? "\u{F05A9}" : "\u{F0200}"
+        text: !Network.connected ? Theme.icons.disconnected : Network.wifiConnected ? Theme.icons.wifiStrength[Math.round(Network.strength / 100 * (Theme.icons.wifiStrength.length - 1))] : Theme.icons.wired
         color: Network.connected ? Theme.text : Theme.warning
         font.family: Theme.font.icon
         font.pixelSize: Theme.font.iconSize

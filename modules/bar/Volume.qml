@@ -16,7 +16,7 @@ Item {
 
     Text {
         id: icon
-        text: "\u{F057E}"
+        text: Audio.muted ? Theme.icons.volumeMuted : Theme.icons.volumeHigh
         color: Audio.muted ? Theme.warning : Theme.text
         font.family: Theme.font.icon
         font.pixelSize: Theme.font.iconSize

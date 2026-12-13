@@ -15,7 +15,7 @@ Item {
 
     Text {
         id: icon
-        text: "\u{F0425}"
+        text: Theme.icons.power
         color: Theme.text
         font.family: Theme.font.icon
         font.pixelSize: Theme.font.iconSize

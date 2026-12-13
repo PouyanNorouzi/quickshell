@@ -19,14 +19,14 @@ Item {
         spacing: Theme.size.spacing
 
         Text {
-            text: "--:--"
+            text: ""
             color: Theme.text
             font.family: Theme.font.mono
             font.pixelSize: Theme.font.bar
             font.weight: Theme.font.semibold
         }
         Text {
-            text: "Date"
+            text: ""
             color: Theme.muted
             font.family: Theme.font.ui
             font.pixelSize: Theme.font.bar

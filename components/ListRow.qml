@@ -26,7 +26,7 @@ Item {
     signal dismissRequested
 
     implicitWidth: Theme.surface.popoutWidth
-    implicitHeight: Theme.size.barMain
+    implicitHeight: Theme.controlSize.rowHeight
 
     Rectangle {
         anchors.fill: parent

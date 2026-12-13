@@ -16,7 +16,7 @@ Item {
 
     Text {
         id: label
-        text: Hypr.activeTitle === "" ? "Window title" : Hypr.activeTitle
+        text: Hypr.activeTitle
         color: Theme.muted
         font.family: Theme.font.ui
         font.pixelSize: Theme.font.bar

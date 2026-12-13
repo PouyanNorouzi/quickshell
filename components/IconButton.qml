@@ -17,8 +17,8 @@ Item {
 
     signal clicked
 
-    implicitWidth: Theme.size.barCompact
-    implicitHeight: Theme.size.barCompact
+    implicitWidth: Theme.controlSize.iconButton
+    implicitHeight: Theme.controlSize.iconButton
 
     Rectangle {
         anchors.fill: parent

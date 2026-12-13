@@ -102,4 +102,53 @@ Singleton {
 
     // Panel content fades in over this many ms after the shape has grown.
     readonly property int contentFade: 90
+
+    // Appended by wave 1b fix round: Nerd Font glyphs (Symbols Nerd Font,
+    // Material Design range; names checked against the installed font).
+    readonly property IconTokens icons: IconTokens {}
+    component IconTokens: QtObject {
+        readonly property string volumeHigh: "\u{F057E}"    // md-volume_high
+        readonly property string volumeMedium: "\u{F0580}"  // md-volume_medium
+        readonly property string volumeLow: "\u{F057F}"     // md-volume_low
+        readonly property string volumeMuted: "\u{F0581}"   // md-volume_off
+        readonly property string brightness: "\u{F00DF}"    // md-brightness_6
+        readonly property string wired: "\u{F0200}"         // md-ethernet
+        readonly property string disconnected: "\u{F0C9B}"  // md-network_off
+        // Wi-Fi by strength: 0 bars .. 4 bars.
+        readonly property var wifiStrength: ["\u{F092F}", "\u{F091F}", "\u{F0922}", "\u{F0925}", "\u{F0928}"] // md-wifi_strength_outline, _1.._4
+        readonly property string wifiOff: "\u{F092D}"       // md-wifi_strength_off
+        readonly property string bell: "\u{F009A}"          // md-bell
+        readonly property string bellOff: "\u{F009B}"       // md-bell_off
+        readonly property string power: "\u{F0425}"         // md-power
+        readonly property string lock: "\u{F033E}"          // md-lock
+        readonly property string logout: "\u{F0343}"        // md-logout
+        readonly property string suspend: "\u{F04B2}"       // md-sleep
+        readonly property string reboot: "\u{F0709}"        // md-restart
+        readonly property string mic: "\u{F036C}"           // md-microphone
+        readonly property string micOff: "\u{F036D}"        // md-microphone_off
+        readonly property string bluetooth: "\u{F00AF}"     // md-bluetooth
+        readonly property string bluetoothOff: "\u{F00B2}"  // md-bluetooth_off
+        readonly property string nightLight: "\u{F0594}"    // md-weather_night
+        readonly property string keepAwake: "\u{F0176}"     // md-coffee
+        readonly property string dnd: "\u{F009B}"           // md-bell_off
+        readonly property string search: "\u{F0349}"        // md-magnify
+        readonly property string previous: "\u{F04AE}"      // md-skip_previous
+        readonly property string play: "\u{F040A}"          // md-play
+        readonly property string pause: "\u{F03E4}"         // md-pause
+        readonly property string next: "\u{F04AD}"          // md-skip_next
+        readonly property string trayFallback: "\u{F08C6}"  // md-application
+        readonly property string chevronLeft: "\u{F0141}"   // md-chevron_left
+        readonly property string chevronRight: "\u{F0142}"  // md-chevron_right
+    }
+
+    // Appended by wave 1b fix round: sizes (px) for components/.
+    readonly property ControlSizeTokens controlSize: ControlSizeTokens {}
+    component ControlSizeTokens: QtObject {
+        readonly property int tileHeight: 52
+        readonly property int sliderHeight: 28
+        readonly property int sliderTrack: 4
+        readonly property int rowHeight: 50
+        readonly property int iconButton: 32
+        readonly property int keycap: 16
+    }
 }

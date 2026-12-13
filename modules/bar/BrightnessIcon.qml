@@ -19,7 +19,7 @@ Item {
 
     Text {
         id: icon
-        text: "\u{F00DF}"
+        text: Theme.icons.brightness
         color: Brightness.available ? Theme.text : Theme.muted
         font.family: Theme.font.icon
         font.pixelSize: Theme.font.iconSize

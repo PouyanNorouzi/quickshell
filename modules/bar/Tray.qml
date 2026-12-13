@@ -17,7 +17,7 @@ Item {
 
     Text {
         id: icon
-        text: "\u{F01D8}"
+        text: Theme.icons.trayFallback
         color: Theme.muted
         font.family: Theme.font.icon
         font.pixelSize: Theme.font.iconSize

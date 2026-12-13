@@ -1,0 +1,228 @@
+# Contracts
+
+What each file promises to the others. Wave 2+ agents fill in their own stub
+files and keep these APIs. If an API must change, or you need something from
+a file you don't own, report it instead of editing that file. The design is
+in [design.md](design.md); this file only says how the pieces connect.
+
+Foundation files (do not edit in later waves): `shell.qml`,
+`modules/frame/*`, `services/Panels.qml`, `services/Screens.qml`.
+`config/Theme.qml` is append-only.
+
+## How the shell is put together
+
+```
+shell.qml                  Variants over Screens.list -> one ScreenShell per screen
+modules/frame/ScreenShell  4 x ReservedSpace (exclusive zones) + Overlay
+modules/frame/Overlay      full-screen transparent layer: FrameShape, bar,
+                           one AttachedPanel per surface, mask, focus, Esc
+modules/frame/AttachedPanel  one surface: shape + fillets + motion + content
+modules/frame/Fillet       concave corner piece (also the frame's inner corners)
+```
+
+- Everything is drawn in one window per screen (`qs-frame`, layer Top) in
+  `Theme.frame`, so the frame and every surface are one continuous shape.
+- Reserved space: four invisible `qs-reserve` windows on the Bottom layer,
+  empty input mask. Hyprland reserves 40/34 px top and 6 px elsewhere.
+- Layer choice: Top, like Waybar. A fullscreen window covers the frame, the
+  panels, the toasts and the OSD.
+
+### Surfaces the host already has
+
+Every surface is declared in `Overlay.qml`. Modules only supply content.
+
+| Surface | Module | Edge / place | Open when | Motion |
+|---|---|---|---|---|
+| control center | `controlcenter/ControlCenter` | top-right corner (merges into the right edge) | `Panels.current === "controlcenter"` on this screen | grow |
+| calendar | `calendar/Calendar` | top, centred | `"calendar"` | grow |
+| power menu | `power/PowerMenu` | top, centred | `"power"` | grow |
+| launcher | `launcher/Launcher` | bottom, centred | `"launcher"` | grow |
+| mixer, Wi-Fi, media card, tray menu | `popouts/{Mixer,WifiList,MediaCard,TrayMenu}` | top, centred on `Panels.anchorX` | `"mixer"`, `"wifi"`, `"media"`, `"tray"` | grow |
+| toasts | `notifications/Toasts` | right edge, bottom end | module's `wantShown`, focused screen only | slide (Theme.anim.toast) |
+| OSD | `osd/Osd` | left edge, vertically centred | module's `wantShown`, focused screen only | slide (Theme.anim.osdSlide) |
+
+- One panel at a time (control center, calendar, power, launcher, popouts).
+  Toasts and the OSD coexist with it.
+- Placement: a surface keeps `innerRadius + fillet` (40 px) away from the
+  frame's inner corners, so popouts near the screen edge are clamped
+  inward. Toasts end 40 px above the bottom frame edge.
+- Surfaces on the same edge must not overlap. If the control center grows
+  tall enough to reach the toasts, the toast surface is drawn on top.
+
+### Module contract (what a surface's content must look like)
+
+```qml
+Item {
+    required property ShellScreen screen   // set by the host
+    implicitWidth: ...                     // full open size; the host
+    implicitHeight: ...                    // animates towards it
+    // optional:
+    property bool needsKeyboard: true      // overlay takes keyboard focus (launcher; Wi-Fi password)
+    readonly property bool wantShown: ...  // toasts and OSD only: host shows the surface while true
+}
+```
+
+- The content is created when the panel opens and destroyed once it has
+  closed, so state resets on every open (toasts and OSD stay loaded on the
+  focused screen). Opening must be cheap.
+- Size changes while open apply immediately (no animation from the host).
+  Animate your own implicit size if you want it smooth.
+- `grow` surfaces: content is hidden while the shape grows, then fades in
+  over `Theme.contentFade`. `slide`: content moves with the leading edge.
+- Clicks inside the surface never close it. The surface eats clicks that
+  your content does not handle.
+- Keyboard: the host gives the open panel's Loader active focus. Put
+  `focus: true` on the item that should receive keys (e.g. the search
+  field). Esc bubbles up to the host and closes the panel; accept it
+  yourself first if Esc should do something else (e.g. cancel a confirm).
+- Never run commands in a module. Call service functions.
+
+### Input mask and click outside
+
+- No panel open: the mask is the frame strips (incl. the bar) plus shown
+  toasts/OSD. Clicks anywhere else reach the windows below.
+- A panel open (on any screen): the mask covers the whole screen on every
+  screen. A press outside the panel closes it and is consumed (it does not
+  reach the window under it, so it cannot trigger anything there). Bar
+  clicks still work (e.g. clicking another bar module switches panels).
+- Fillets and the frame's inner corners are not in the mask; they are tiny
+  and the window below gets those clicks.
+
+### Keyboard focus
+
+| Situation | Overlay `keyboardFocus` |
+|---|---|
+| no panel open on this screen | None |
+| opened by keybind (IPC) or module `needsKeyboard` | Exclusive |
+| opened by mouse | OnDemand (focus after the user clicks into the panel; Esc works from then on) |
+
+## Panels (`services/Panels.qml`)
+
+Properties (read-only for UI): `current` (panel name or ""), `screen`,
+`anchorX`, `byKeyboard`, `section` ("", "notifications", "brightness"),
+`payload` (e.g. the SystemTrayItem of the open tray menu), `anyOpen`.
+Dev: `debugEdges`, `demo`.
+
+Panel names: `controlcenter`, `calendar`, `power`, `launcher`, `mixer`,
+`wifi`, `media`, `tray`.
+
+Functions:
+- `isOpen(name, screen): bool`
+- `open(name, screen, opts)`, `toggle(name, screen, opts)`, `close()`;
+  `opts = { keyboard, x, section, payload }`. Opening another panel closes
+  the open one. `toggle` closes if that panel (same payload) is open on
+  that screen.
+- `togglePopout(name, screen, item, payload)`: from a bar module; the
+  popout centres under `item`.
+- `toggleFromKeyboard(name, section)`, `openFromKeyboard(name, section)`:
+  on `Screens.focused`, with keyboard focus.
+
+Bar widgets: mouse = the widget's own `screen`. Examples:
+`Panels.toggle("calendar", root.screen, {})`,
+`Panels.togglePopout("mixer", root.screen, root, null)`,
+`Panels.toggle("controlcenter", root.screen, { section: "notifications" })`.
+
+IPC (`qs ipc call <target> <fn>`):
+
+| Target | Functions |
+|---|---|
+| `launcher`, `controlcenter`, `calendar`, `power` | `toggle`, `open`, `close` |
+| `notifications` | `toggle` (closes only if already at notifications), `open`, `close` |
+| `dnd` | `toggle`, `enable`, `disable` (call Notifs) |
+| `debug` (dev) | `edges <list>` (`top,corner,right,bottom,left`, `all`, `none`), `demo <bool>` (show toast + OSD stubs), `click <panel> <x>` (open like a mouse click at x on the first shell screen), `state` (JSON) |
+
+## Screens (`services/Screens.qml`)
+
+- `list`: screens that get a shell (honours `QS_SCREENS`).
+- `focused`: shell screen of Hyprland's focused monitor (by name, then by
+  role, else the first).
+- `roleOf(screen)`: real monitor name it acts as (`QS_SCREEN_ROLES`), else
+  its own name. `isCompact(screen)`: role is `HDMI-A-1`.
+- Services that work per monitor (Brightness, Hypr workspaces) take the
+  role name, never the raw screen name.
+
+## Services
+
+All are singletons in `services/`. The stub files carry a comment per
+member; this is the summary.
+
+- **Hypr**: `activeTitle`, `activeAppId`, `activeIcon`, `focusedMonitor`;
+  `workspacesOn(monitor)` -> `[{ id, name, icon, active, focused, urgent,
+  hasWindows }]` (1–5 plus higher with windows, per monitor);
+  `activate(id)`.
+- **Focus** (read-only, never a toggle): `text`, `cls` (`locked` / `open` /
+  `unavailable`), `tooltip`, `title`, `degraded`, `locked`, `visible`.
+- **Audio**: `ready`, `volume`, `muted`, `micVolume`, `micMuted`, `sink`,
+  `source`, `sinks`, `sources`, `streams`; privacy `micInUse`, `micApps`,
+  `screenShared`, `screenApps`; signal `adjusted(kind)` (`"volume"` /
+  `"mic"`, not on startup); `setVolume`, `changeVolume(delta)`,
+  `toggleMute`, `setMicVolume`, `toggleMicMute`, `setDefaultSink`,
+  `setDefaultSource`, `setStreamVolume(node, v)`, `toggleStreamMute(node)`.
+- **Media**: `available`, `player`, `title`, `artist`, `album`, `artUrl`,
+  `playing`, `position`, `length` (s), `canPlay`, `canNext`,
+  `canPrevious`; `playPause`, `next`, `previous`.
+- **Brightness** (disabled until focus-display has commands): `available`
+  (false), `monitors`, `levels`, `level(monitor)` (-1 unknown),
+  `setLevel(monitor, v)`, `step(monitor, delta)`; signal
+  `adjusted(monitor, value)`.
+- **Network**: `connected`, `wired`, `hasWifi`, `wifiEnabled`,
+  `wifiConnected`, `ssid`, `strength`, `networks` (`[{ name, strength,
+  secured, connected, known, network }]`), `scanning`; `setWifiEnabled`,
+  `toggleWifi`, `scan`, `connectTo(entry, password)`, `disconnectWifi`.
+  Hide every Wi-Fi control while `hasWifi` is false.
+- **Bluetooth**: `available`, `enabled`, `connectedCount`,
+  `connectedName`; `setEnabled`, `toggle`.
+- **NightLight**: `available`, `state` (`off` / `manual` / `wind_down` /
+  `bedtime`), `phase`, `temperature`, `active`, `readOnly`, `hint`,
+  `busy`; `setOn(bool)` (no-op while `readOnly`).
+- **KeepAwake**: `active`; `setActive`, `toggle`. The overlay owns the
+  `IdleInhibitor` (it needs a window) and binds it to `active`.
+- **Notifs**: `history` (newest first), `toasts` (oldest first, max
+  `Theme.size.maxToasts`), `unread`, `dnd`; signal `received(entry)`;
+  `toggleDnd`, `setDnd`, `dismiss(entry)`, `clear`, `invoke(entry,
+  identifier)` (`"default"` for a click on the entry), `expireToast(entry)`,
+  `markAllRead`. Entry = QtObject `{ notification, time, read }`.
+- **Session**: `actions` (`[{ id, label, command, confirm }]`, the power
+  menu in order); `run(id)`.
+- **Apps**: `search(text)` -> DesktopEntry list, best first;
+  `launch(entry)` (through `uwsm-app --`, records recents).
+
+## Bar (`modules/bar/`)
+
+- `Bar` (full) and `CompactBar` get `screen` and `role`; the host sizes
+  them to the bar strip (40 / 34 px).
+- Full bar: left `Workspaces`, `WindowTitle`; centre `Clock`,
+  `FocusStatus`; right `Privacy`, `MediaTitle`, `Volume`,
+  `BrightnessIcon`, `NetworkIcon`, `Tray`, `NotifBell`, `PowerButton`.
+  Compact: `Workspaces`; `Clock`, `FocusStatus`; `BrightnessIcon`.
+- Every widget: `required property ShellScreen screen`. `Workspaces` and
+  `BrightnessIcon` also `required property string monitor` (the role).
+- Each stub already wires its click to `Panels` as the design says; keep
+  those calls.
+
+## Components (`components/`)
+
+API only for now; wave 3 builds the visuals. All have `selected` (keyboard
+selection, 2 px `Theme.text` outline) and use the built-in `enabled`.
+
+- **Tile**: `icon`, `label`, `sublabel`, `checked`, `readOnly`,
+  `shortcut`, `showHint`; signal `activated`.
+- **Slider**: `value` (0..1), `icon`, `valueText`; signal `moved(value)`.
+- **IconButton**: `icon`, `checked`, `tooltip`; signal `clicked`.
+- **ListRow**: `icon`, `image`, `title`, `subtitle`, `trailing`,
+  `highlighted`, `dismissable`; signals `activated`, `dismissRequested`.
+- **Keycap**: `letter`, `shown`.
+
+## Theme additions (wave 1b)
+
+- `Theme.surface.{popoutWidth, calendarWidth, powerMenuWidth, toastWidth,
+  placeholderHeight}` and `Theme.contentFade`.
+- Lint: `Theme.font`, `Theme.size` and `Theme.anim` are typed as plain
+  `QtObject`, so qmllint reports `Member "x" not found on type "QObject"`
+  for every use. Correct code; see `docs/progress.md` for the fix that is
+  waiting for approval. New groups are typed inline components (see
+  `Theme.surface`) so lint checks them.
+- `import Quickshell.Hyprland` fails in qmllint (the umbrella module's
+  qmltypes is empty). Import `Quickshell.Hyprland._Ipc` (exports
+  `Hyprland`, `HyprlandMonitor`, ...) or `Quickshell.Hyprland._FocusGrab`
+  instead; both work at runtime.

@@ -29,6 +29,16 @@ description: How to build, lint, run and visually verify code in this Quickshell
 - Keys: `tools/keys.sh` (wtype). Panels: `qs ipc --pid <PID> call <target> <fn>`.
 
 ## Gotchas
+- `/usr/bin/qmllint` and `/usr/bin/qmlformat` are **Qt5** and silently pass
+  everything. Use `tools/lint.sh` (it uses `/usr/lib/qt6/bin/`).
+- qmllint cannot resolve Quickshell value-type groups written as
+  `margins { top: 5 }`; write `margins.top: 5` (lint.sh filters that form).
+- Singletons must live in a subdirectory (`config/`, `services/`), never at
+  the repo root, or lint reports false singleton errors.
+- Hyprland dispatch with the Lua config takes Lua, e.g.
+  `hyprctl dispatch 'hl.dsp.focus({monitor="DP-1"})'`; `hyprctl keyword` fails.
+- Headless monitors each grab a free empty workspace while they exist; a
+  workspace list on them will show it.
 - Screenshots share one screen: only through `tools/snap.sh` (it locks).
 - Never leave instances or headless monitors running; the tools clean up.
 - Read-only things: focus status, the night light tile during

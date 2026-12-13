@@ -4,7 +4,7 @@ Handoff log between sessions. Newest entry last. Each wave session reads
 this first and appends a short entry at the end: what merged, what was
 decided, what is left, anything surprising.
 
-## 2026-12-13 — Wave 0 (tooling), in progress
+## 2026-12-13 — Wave 0 (tooling)
 
 Decisions made with the user:
 - Rendering: one overlay window per screen draws frame + all panels as one
@@ -21,3 +21,13 @@ Verified: `hyprctl output create headless <name>` + `hyprctl eval
 'hl.monitor({...})'` (not `hyprctl keyword`, which the Lua config rejects)
 give a hidden 2560×1440 test monitor that `grim -o` can capture.
 `hyprctl output remove <name>` restores everything.
+
+Tooling merged (`tools/`, `refs/`, see `tools/README.md`). Verified by the
+orchestrator: lint catches unknown properties and unknown Theme members;
+`snap.sh` + `pixel.sh` matched `#9d8cff` exactly; nothing left running.
+- `import qs.config` style works in 0.3.2 with no qmldir files.
+- `/usr/bin/qmllint` is Qt5 and useless; tools use `/usr/lib/qt6/bin/`.
+- Mockup renders in `refs/` (native canvas 1440×810, plus ×1.78 scaled to
+  2560×1440). Palette in `refs/palette.txt` matches design.md.
+- Pending: `.claude/settings.json` (lint hook + allowlist) needs the user's
+  approval; agents run `tools/lint.sh` manually until then.

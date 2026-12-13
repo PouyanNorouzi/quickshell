@@ -81,4 +81,21 @@ Singleton {
     readonly property var workspaceIcons: ["\u{F1183}", "\u{F0239}", "\u{F0174}", "\u{F0219}", "\u{F04C7}", "\u{F01EE}", "\u{F066F}", "\u{F04D3}", "\u{F0379}", "\u{F024B}"]
     readonly property string workspaceIconOther: "•"
     readonly property string workspaceIconUrgent: "\u{F0028}"
+
+    // Appended by wave 1b (foundation): surface sizes (px) the host and the
+    // panel stubs use. Modules may replace a placeholder size with their own
+    // implicit size; append new tokens below rather than editing these.
+    // Typed as an inline component (not plain QtObject) so qmllint can check
+    // member names such as Theme.surface.popoutWidth.
+    readonly property SurfaceTokens surface: SurfaceTokens {}
+    component SurfaceTokens: QtObject {
+        readonly property int popoutWidth: 320
+        readonly property int calendarWidth: 280
+        readonly property int powerMenuWidth: 240
+        readonly property int toastWidth: 360
+        readonly property int placeholderHeight: 240
+    }
+
+    // Panel content fades in over this many ms after the shape has grown.
+    readonly property int contentFade: 90
 }

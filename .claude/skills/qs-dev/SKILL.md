@@ -1,0 +1,35 @@
+---
+name: qs-dev
+description: How to build, lint, run and visually verify code in this Quickshell shell repo. Load before writing or testing any QML here.
+---
+
+# Working on the Quickshell shell
+
+## Loop for every change
+1. Look up APIs: `grep -n 'name: "Foo"' -A40 /usr/lib/qt6/qml/Quickshell/**/*.qmltypes`
+   (exactly 0.3.2). Context7 `/websites/quickshell` is a fallback and may
+   describe a newer version.
+2. Write the smallest plain QML that does the job. Imports: `import qs.config`,
+   `import qs.services`, `import qs.components`, `import qs.modules.<x>`.
+3. `tools/lint.sh <files>` (a hook also runs it after each edit).
+4. `tools/run.sh <your worktree>`: starts your tree on the hidden headless
+   monitor and fails on QML warnings, ReferenceErrors and binding loops.
+5. Visible change? `tools/snap.sh --tree <worktree> --headless main --ipc "<target> <fn>" --out <png>`,
+   then Read the PNG. Use `tools/pixel.sh` to assert colours from Theme and
+   `tools/zoom.sh` to inspect fillets and edges. Compare with `refs/`.
+6. Compact bar / HDMI: `--headless compact`.
+
+## Events to trigger
+- Workspaces: `hyprctl dispatch workspace N` (switch back afterwards).
+- Volume/mute: `wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+` / `5%-`,
+  `wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle` (always undo).
+- Notifications: `notify-send -u low|normal|critical`, `-A act=Label`,
+  `-i <icon>`, `-h int:value:40`. dunst owns the D-Bus name: `pkill -x dunst`
+  first, `dunst & disown` afterwards.
+- Keys: `tools/keys.sh` (wtype). Panels: `qs ipc --pid <PID> call <target> <fn>`.
+
+## Gotchas
+- Screenshots share one screen: only through `tools/snap.sh` (it locks).
+- Never leave instances or headless monitors running; the tools clean up.
+- Read-only things: focus status, the night light tile during
+  wind_down/bedtime, brightness until focus-display supports it.

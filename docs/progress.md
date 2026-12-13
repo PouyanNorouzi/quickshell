@@ -29,5 +29,8 @@ orchestrator: lint catches unknown properties and unknown Theme members;
 - `/usr/bin/qmllint` is Qt5 and useless; tools use `/usr/lib/qt6/bin/`.
 - Mockup renders in `refs/` (native canvas 1440×810, plus ×1.78 scaled to
   2560×1440). Palette in `refs/palette.txt` matches design.md.
-- Pending: `.claude/settings.json` (lint hook + allowlist) needs the user's
-  approval; agents run `tools/lint.sh` manually until then.
+- `.claude/settings.json`: a PostToolUse hook runs `tools/lint.sh --fix` on
+  every edited `.qml` (auto-formats, feeds lint errors back), plus an
+  allowlist for the dev commands. Verified live.
+- Next: wave 1 (1a Theme with Haiku 5.5 / low, then 1b foundation with
+  Opus 5.5 / high), in this session.

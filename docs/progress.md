@@ -34,3 +34,15 @@ orchestrator: lint catches unknown properties and unknown Theme members;
   allowlist for the dev commands. Verified live.
 - Next: wave 1 (1a Theme with Haiku 5.5 / low, then 1b foundation with
   Opus 5.5 / high), in this session.
+
+## 2026-12-13 — Wave 1 (foundation), in progress
+
+- 1a merged: `config/Theme.qml` (Haiku 5.5 / low). Names differ from the
+  brief in two places, both forced by QML: `font.iconSize` /
+  `font.osdIconSize` (the family is `font.icon`), and `textOnAccent`
+  (`onAccent` is parsed as a signal handler).
+- Lint fixes: the mirror copies files (symlinks hid the qmldir, causing a
+  false singleton warning), and a new `on-property` check catches
+  `property ... onFoo` names, which qmllint misses.
+- 1b running: Opus 5.5 / high builds the frame, the overlay host, Panels +
+  IPC, all stubs and `docs/contracts.md`.

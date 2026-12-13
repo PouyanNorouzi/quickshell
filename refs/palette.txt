@@ -1,0 +1,30 @@
+# Hex values found in mockups/project/Pal8b.dc.html (count  hex). Cross-check with docs/design.md.
+15  #18181d
+13  #eaeaee
+11  #9e9eaa
+8  #9d8cff
+6  #232329
+4  #ffc46b
+4  #ff7a93
+1  #fff
+1  #e4e4e7
+1  #d4d4d8
+1  #2f3338
+
+# rgba() values
+7 rgba(255,255,255,.15)
+5 rgba(255,255,255,.12)
+2 rgba(255,255,255,.05)
+1 rgba(255,255,255,.22)
+1 rgba(255,255,255,.2)
+1 rgba(255,255,255,.18)
+1 rgba(255,255,255,.16)
+1 rgba(255,255,255,.14)
+1 rgba(255,255,255,.1)
+1 rgba(255,255,255,.08)
+1 rgba(0,0,0,.6)
+
+# Named roles (all match docs/design.md section "palette"):
+# frame #18181d  panel #232329  text #eaeaee  muted #9e9eaa  accent #9d8cff  onAccent #18181d
+# warning #ffc46b  alert #ff7a93
+# Extras only in the mockup: #2f3338 = fake wallpaper stand-in, #fff/#e4e4e7/#d4d4d8 = hover/caption text.

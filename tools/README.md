@@ -1,0 +1,60 @@
+# tools/ - dev tooling for the Quickshell shell
+
+Plain bash, `set -euo pipefail`; every script prints usage with `-h`. All take paths relative to cwd.
+Always `/usr/lib/qt6/bin/qmllint|qmlformat` (the ones in /usr/bin are Qt5 and useless); the scripts do this.
+
+## lint.sh
+`tools/lint.sh [--fix] [--tree DIR] [files...]` - qmlformat diff check + qmllint (Qt 6.12). Output `file:line: msg`.
+Exit 1 on format diffs and real lint problems (import, unresolved-type, unqualified, missing-property, syntax...).
+`--fix` rewrites files with qmlformat. `LINT_ALL=1` also shows non-failing categories as `note`.
+`import qs.config` style works: lint builds a temp mirror of the tree (`qs/<dir>/` with symlinks and a
+generated qmldir per directory, `pragma Singleton` files become `singleton`) and passes it with `-I`.
+Known gaps (filtered/ignored): `uncreatable-type` (PanelWindow) is ignored; lines starting with
+`anchor.`/`margins.` (Quickshell value-type groups) are ignored. Singletons directly in the repo root give
+false "not declared as singleton" warnings - put singletons in subdirs (config/, services/).
+Format config: `.qmlformat.ini` (4 spaces).
+
+## headless.sh
+`tools/headless.sh up [main|compact|both]` / `down` - virtual monitors `QS-TEST-MAIN` (2560x1440 @ x=6000)
+and `QS-TEST-COMPACT` (1920x1080 @ x=9000). Idempotent; prints `created NAME` / `exists NAME`.
+Each grabs a free empty workspace while it exists. Focus and cursor are restored after creation.
+
+## run.sh
+`tools/run.sh tools/fixtures [--headless main|compact|both] [--real] [--seconds N] [--keep]`
+Starts `qs -p <tree>` (QS_SCREENS / QS_SCREEN_ROLES set), waits N s (3), prints only WARN/ERROR/ReferenceError/
+TypeError/binding-loop lines, exit 1 if any or qs died. `--keep` leaves qs + monitors up and prints `PID=` and
+`LOG=`; then use `qs ipc --pid PID call target fn`, `kill PID`, `tools/headless.sh down`. Takes the screen lock
+while running (not after `--keep` returns).
+
+## snap.sh
+```
+tools/snap.sh --tree . --out /tmp/a.png --ipc "bar open" --ipc "test setColor #ff0000" \
+    --cmd "sleep 1" --wait 400 --crop 800x80+0+0 [--headless main|compact] [--real DP-1]
+```
+Under `flock $XDG_RUNTIME_DIR/qs-dev-screen.lock`: start, wait loaded, run `--ipc`/`--cmd` in order with
+`--wait` ms between (default 500), grim the monitor, crop, stop qs, remove monitors it created.
+Exit 2 = image written but QML warnings printed. `--real` also shows Waybar over the top ~40 px of DP-1.
+
+## pixel.sh / zoom.sh / sidebyside.sh
+```
+tools/pixel.sh shot.png 100 10 '#18181d' [2]        # OK/FAIL actual vs expected, exit 1 on mismatch
+tools/zoom.sh shot.png 40x40+0+30 10 /tmp/z.png     # nearest-neighbour magnify (fillets, AA)
+tools/sidebyside.sh refs/pal8b-2560x1440.png shot.png /tmp/cmp.png
+```
+
+## keys.sh
+`tools/keys.sh -k Escape` - wrapper for `wtype` (types into the focused window). If wtype is missing it
+says so and exits 127 (install: `sudo pacman -S wtype`, the user does that).
+
+## refs/ and fixtures
+`refs/` holds mockup renders and `palette.txt`. Re-render (mockups are static HTML in a custom `<x-dc>` tag, no
+runtime needed; copy to scratch because `support.js` is absent and Google Fonts is offline):
+`google-chrome-stable --headless=new --no-sandbox --user-data-dir=$(mktemp -d) --hide-scrollbars
+--force-device-scale-factor=1.7777778 --window-size=1440,810 --screenshot=out.png file://<copy>.dc.html`
+`tools/fixtures/` is a tiny shell (frame-coloured strip, IpcHandler `test setColor <color>`, honours
+QS_SCREENS) used to test the scripts. Contracts for the real shell: env `QS_SCREENS` (comma list, windows only on
+those screens) and `QS_SCREEN_ROLES` (`QS-TEST-MAIN=DP-1,...`).
+
+## Editor / qmlls
+Quickshell writes `<config>/.qmlls.ini` (symlink into `/run/user/1000/quickshell/vfs/<hash>/`) only if the file
+already exists (`touch .qmlls.ini`) and an instance is running; it is gitignored. The lint script does not use it.

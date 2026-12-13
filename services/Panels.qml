@@ -65,9 +65,10 @@ Singleton {
         current = "";
     }
 
+    // Closes the panel if it is open on `screen` (same payload), else opens it.
     function toggle(name: string, screen: ShellScreen, opts): void {
         const o = opts ?? {};
-        if (isOpen(name, screen) && root.payload === (o.payload ?? null) && section === (o.section ?? ""))
+        if (isOpen(name, screen) && root.payload === (o.payload ?? null))
             close();
         else
             open(name, screen, o);
@@ -141,8 +142,13 @@ Singleton {
     IpcHandler {
         target: "notifications"
 
+        // Closes only if already showing the notifications; otherwise opens
+        // the control center there (or scrolls an open one there).
         function toggle(): void {
-            root.toggleFromKeyboard("controlcenter", "notifications");
+            if (root.isOpen("controlcenter", Screens.focused) && root.section === "notifications")
+                root.close();
+            else
+                root.openFromKeyboard("controlcenter", "notifications");
         }
         function open(): void {
             root.openFromKeyboard("controlcenter", "notifications");

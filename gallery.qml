@@ -138,6 +138,13 @@ ShellRoot {
                     }
                     Slider {
                         icon: Theme.icons.brightness
+                        value: 0.56
+                        valueText: "56"
+                        label: "HDMI"
+                        selected: true
+                    }
+                    Slider {
+                        icon: Theme.icons.brightness
                         value: 0.4
                         valueText: "DP-1"
                         enabled: false

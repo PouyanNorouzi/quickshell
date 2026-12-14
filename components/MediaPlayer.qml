@@ -22,6 +22,9 @@ Item {
     // Artist and album on one line, like the mockup ("Nils Frahm · Spaces").
     readonly property string byline: [Media.artist, Media.album].filter(t => t !== "").join(" · ")
 
+    // The buttons, left to right, for the owner's KeyNav.
+    readonly property list<Item> navItems: [previousButton, playButton, nextButton]
+
     implicitWidth: Theme.surface.popoutWidth
     implicitHeight: content.implicitHeight + 2 * Theme.size.padding
 
@@ -134,12 +137,14 @@ Item {
             spacing: Theme.size.spacing
 
             IconButton {
+                id: previousButton
                 icon: Theme.icons.previous
                 tooltip: "Previous"
                 enabled: Media.canPrevious
                 onClicked: Media.previous()
             }
             IconButton {
+                id: playButton
                 icon: Media.playing ? Theme.icons.pause : Theme.icons.play
                 tooltip: Media.playing ? "Pause" : "Play"
                 checked: Media.playing
@@ -147,6 +152,7 @@ Item {
                 onClicked: Media.playPause()
             }
             IconButton {
+                id: nextButton
                 icon: Theme.icons.next
                 tooltip: "Next"
                 enabled: Media.canNext

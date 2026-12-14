@@ -24,6 +24,8 @@ Item {
     property int current: 0
     // id of the confirm action waiting for a second Enter ("" = none).
     property string armedId: ""
+    // The armed row was armed by a click (its hint then says "Click again").
+    property bool armedByClick: false
 
     readonly property var actions: Session.actions
     readonly property int count: actions.length
@@ -35,6 +37,7 @@ Item {
                 index: index,
                 current: index === root.current,
                 armed: action.id === root.armedId,
+                armedByClick: root.armedByClick,
                 pick: root.pick
             }))
 
@@ -49,17 +52,17 @@ Item {
     // and then run a confirm row. The key is still consumed.
     Keys.onReturnPressed: event => {
         if (!event.isAutoRepeat)
-            root.activate(root.current);
+            root.activate(root.current, false);
         event.accepted = true;
     }
     Keys.onEnterPressed: event => {
         if (!event.isAutoRepeat)
-            root.activate(root.current);
+            root.activate(root.current, false);
         event.accepted = true;
     }
     Keys.onSpacePressed: event => {
         if (!event.isAutoRepeat)
-            root.activate(root.current);
+            root.activate(root.current, false);
         event.accepted = true;
     }
 
@@ -84,12 +87,13 @@ Item {
     }
 
     // Enter or click on row `index`: arm a confirm action, or run it.
-    function activate(index: int): void {
+    function activate(index: int, byClick: bool): void {
         if (index < 0 || index >= root.count)
             return;
         const action = root.actions[index];
         if (action.confirm && root.armedId !== action.id) {
             root.current = index;
+            root.armedByClick = byClick;
             root.armedId = action.id;
             return;
         }
@@ -105,7 +109,7 @@ Item {
             root.current = index;
             root.armedId = "";
         }
-        root.activate(index);
+        root.activate(index, true);
     }
 
     // Esc: returns true when it disarmed a row.
@@ -147,6 +151,7 @@ Item {
                     action: modelData.action
                     current: modelData.current
                     armed: modelData.armed
+                    armedByClick: modelData.armedByClick
                     onPicked: modelData.pick(modelData.index)
                 }
             }
@@ -163,8 +168,15 @@ Item {
             return JSON.stringify({
                 current: root.current,
                 currentId: root.count > 0 ? root.actions[root.current].id : "",
-                armed: root.armedId
+                armed: root.armedId,
+                armedByClick: root.armedByClick
             });
+        }
+
+        // Like a click on row `index` (arms a confirm row "by click").
+        function click(index: int): string {
+            root.pick(index);
+            return "ok";
         }
 
         // name: up | down | enter | space | esc
@@ -174,7 +186,7 @@ Item {
             else if (name === "down")
                 root.move(1);
             else if (name === "enter" || name === "space")
-                root.activate(root.current);
+                root.activate(root.current, false);
             else if (name === "esc")
                 return root.cancel() ? "disarmed" : "bubble";
             return "ok";

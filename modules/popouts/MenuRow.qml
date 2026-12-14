@@ -17,6 +17,15 @@ Item {
 
     signal activated
 
+    // Keyboard selection (KeyNav): 2 px text outline.
+    property bool selected: false
+    // The entry opens a submenu (→ drills in).
+    property bool hasSubmenu: false
+    function keyActivate(): void {
+        if (root.enabled)
+            root.activated();
+    }
+
     // Drop mnemonic underscores: "_File" -> "File", "a__b" -> "a_b".
     function mnemonicFree(t: string): string {
         return t.replace(/__|_/g, m => m === "__" ? "_" : "");
@@ -29,6 +38,13 @@ Item {
         radius: Theme.cardRadius
         color: Theme.hover
         visible: area.containsMouse && root.enabled
+    }
+    Rectangle {
+        anchors.fill: parent
+        radius: Theme.cardRadius
+        color: Theme.transparent
+        border.width: root.selected ? Theme.size.selectionOutline : 0
+        border.color: Theme.text
     }
     Row {
         anchors.left: parent.left

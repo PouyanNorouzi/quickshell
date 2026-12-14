@@ -335,4 +335,20 @@ Singleton {
         // Fallback icon name for entries without a usable icon.
         readonly property string fallbackIcon: "application-x-executable"
     }
+
+    // Appended by wave 5 (keyboard)
+    readonly property KeyNavTokens keyNav: KeyNavTokens {}
+    component KeyNavTokens: QtObject {
+        // Slider step for ←/→ and Shift+←/→ (0..1).
+        readonly property real sliderStep: 0.05
+        readonly property real sliderFineStep: 0.01
+        // Space kept above/below the selection when the list scrolls to it (px).
+        readonly property int revealMargin: 8
+        // Outline around a text button ("Clear all") when selected: margin
+        // outside the text (px).
+        readonly property int textButtonPad: 4
+        // Power menu: what the armed row says, by the way it was armed.
+        readonly property string confirmByKey: "Press Enter again to confirm"
+        readonly property string confirmByClick: "Click again to confirm"
+    }
 }

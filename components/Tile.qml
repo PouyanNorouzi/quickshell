@@ -25,6 +25,12 @@ Item {
     // Click or Enter/Space; not emitted while disabled or readOnly.
     signal activated
 
+    // Enter/Space or the letter shortcut (KeyNav, the control center).
+    function keyActivate(): void {
+        if (root.interactive)
+            root.activated();
+    }
+
     readonly property bool lit: root.checked && root.enabled
     readonly property bool interactive: root.enabled && !root.readOnly
     readonly property color fg: !root.enabled ? Theme.muted : root.lit ? Theme.textOnAccent : Theme.text

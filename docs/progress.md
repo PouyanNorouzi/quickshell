@@ -663,3 +663,30 @@ until that qs exits.
   icons for both); dev `svc-osd` moved into `OsdState` (one handler, no
   more "registered but will not be used"). Not run: a toast coming back
   after the control center closes, a submenu level with icons.
+
+## 2026-12-14 — Wave 6 (switch-over)
+
+Housekeeping: wave 5 choices 1-8 approved by the user; the merged wave 5
+and follow-up worktrees and branches were removed.
+
+Brightness IPC (builder, Sonnet 5.5 / low): `qs ipc call brightness
+up|down` steps the focused monitor (`Screens.roleOf(Screens.focused)`) by
+`Theme.bar.brightnessStep` (10 %, same as the bar scroll) through
+`Brightness.step`, so the OSD shows at once; in `services/Panels.qml`.
+Headless tests against a fake companion: right output and percent,
+three quick calls coalesced to one, OSD shown, no-op when the companion
+is unreachable. Reviewed and merged by the orchestrator; lint clean (69
+files), run clean on both headless roles.
+
+Facts found for the switch-over:
+- Waybar and wob start as systemd user units (`waybar.service`,
+  `wob.service`, `wob.socket`, all enabled, WantedBy
+  graphical-session.target), not from `hyprland.lua`. dunst starts from
+  `hyprland.lua` and is also D-Bus activatable
+  (`org.knopwob.dunst.service`, `SystemdService=dunst.service`).
+- `wpctl-volume-wob.sh` is bound only in the unused legacy
+  `~/.config/hypr/hyprland.conf` and in the Waybar config (rollback);
+  `hyprland.lua` volume keys already call `wpctl` directly.
+- Hyprland autoreloads `hyprland.lua` on write (`misc:disable_autoreload`
+  false), so the edit is staged in the session scratchpad until the user
+  has seen the diff.

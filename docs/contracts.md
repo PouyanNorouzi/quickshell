@@ -99,7 +99,7 @@ Item {
   reach the window under it, so it cannot trigger anything there). Bar
   clicks still work (e.g. clicking another bar module switches panels).
 - Fillets and the frame's inner corners are not in the mask; they are tiny
-  and the window below gets those clicks.
+  and the window below gets those clicks. This is accepted on purpose.
 
 ### Keyboard focus
 
@@ -126,7 +126,11 @@ Functions:
 - `open(name, screen, opts)`, `toggle(name, screen, opts)`, `close()`;
   `opts = { keyboard, x, section, payload }`. Opening another panel closes
   the open one. `toggle` closes if that panel (same payload) is open on
-  that screen.
+  that screen. It ignores `section` on purpose: Super+A or a bell click
+  closes the control center whatever section it shows. Only the
+  `notifications` IPC target compares the section (it scrolls an open
+  control center to the notifications, and closes it only if already
+  there).
 - `togglePopout(name, screen, item, payload)`: from a bar module; the
   popout centres under `item`.
 - `toggleFromKeyboard(name, section)`, `openFromKeyboard(name, section)`:
@@ -158,8 +162,13 @@ all" ...` (the tools pass the environment through). Off by default.
   role, else the first).
 - `roleOf(screen)`: real monitor name it acts as (`QS_SCREEN_ROLES`), else
   its own name. `isCompact(screen)`: role is `HDMI-A-1`.
+- `hasFullscreen(screen)`: its active workspace has a fullscreen window.
 - Services that work per monitor (Brightness, Hypr workspaces) take the
   role name, never the raw screen name.
+- UI decides "which screen" with `Screens.focused` (keyboard, toasts,
+  OSD) or its own `screen` (mouse), never with `Hypr.focusedMonitor`
+  directly: `Screens.focused` maps headless test screens through
+  `QS_SCREEN_ROLES` and falls back to a screen that has a shell.
 
 ## Services
 
@@ -229,11 +238,21 @@ member; this is the summary.
   `BrightnessIcon` also `required property string monitor` (the role).
 - Each stub already wires its click to `Panels` as the design says; keep
   those calls.
+- Tooltips and hover popups (privacy apps, focus tooltip, window title)
+  are drawn by the bar widget itself inside the bar, e.g. a small item
+  or PopupWindow owned by the widget. There are no host surfaces for
+  them and none will be added; ask before you need one.
 
 ## Components (`components/`)
 
 API only for now; wave 3 builds the visuals. All have `selected` (keyboard
 selection, 2 px `Theme.text` outline) and use the built-in `enabled`.
+Sizes come from `Theme.controlSize`, glyphs from `Theme.icons`.
+
+Keyboard navigation inside panels (the selection outline moving with
+arrows/Tab, Enter/Space, ←/→ on sliders, letter shortcuts) is built in
+wave 5. Until then components only expose `selected` and draw the
+outline when it is true; panels don't manage selection yet.
 
 - **Tile**: `icon`, `label`, `sublabel`, `checked`, `readOnly`,
   `shortcut`, `showHint`; signal `activated`.

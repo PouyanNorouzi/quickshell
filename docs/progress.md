@@ -481,3 +481,8 @@ brightness change, its 1.2 s hide and slide, and over a real fullscreen
 game; the calendar across midnight; the real look on DP-1 and HDMI-A-1.
 No power action is ever run as a test. Merged builder worktrees are kept
 until the user's review.
+
+User review of wave 4b (2026-12-14): all choices above approved. The OSD
+builder's agent task was still listed as running in the background after
+its fix round (no qs process left); stopped by the orchestrator. Live
+checks still waiting for the user's go-ahead.

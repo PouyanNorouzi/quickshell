@@ -84,19 +84,19 @@ PanelWindow {
             item: osd.hitArea
         }
         Region {
-            item: debugTop.hitArea
+            item: (debugSurfaces.item as DebugSurfaces)?.hitTop ?? null
         }
         Region {
-            item: debugCorner.hitArea
+            item: (debugSurfaces.item as DebugSurfaces)?.hitCorner ?? null
         }
         Region {
-            item: debugRight.hitArea
+            item: (debugSurfaces.item as DebugSurfaces)?.hitRight ?? null
         }
         Region {
-            item: debugBottom.hitArea
+            item: (debugSurfaces.item as DebugSurfaces)?.hitBottom ?? null
         }
         Region {
-            item: debugLeft.hitArea
+            item: (debugSurfaces.item as DebugSurfaces)?.hitLeft ?? null
         }
     }
 
@@ -281,75 +281,13 @@ PanelWindow {
             }
         }
 
-        // Dev only: test surfaces on each edge (`qs ipc call debug edges all`).
-        AttachedPanel {
-            id: debugTop
-            edge: "top"
-            takesFocus: false
-            barHeight: root.barHeight
-            open: Panels.debugEdges.includes("top")
-            content: Component {
-                DebugSurface {
-                    label: "top"
-                    surfaceWidth: Theme.surface.calendarWidth
-                    surfaceHeight: Theme.surface.placeholderHeight
-                }
-            }
-        }
-        AttachedPanel {
-            id: debugCorner
-            edge: "topRight"
-            takesFocus: false
-            barHeight: root.barHeight
-            open: Panels.debugEdges.includes("corner")
-            content: Component {
-                DebugSurface {
-                    label: "corner"
-                    surfaceWidth: Theme.size.controlCenterWidth
-                    surfaceHeight: Theme.surface.placeholderHeight
-                }
-            }
-        }
-        AttachedPanel {
-            id: debugRight
-            edge: "right"
-            takesFocus: false
-            barHeight: root.barHeight
-            open: Panels.debugEdges.includes("right")
-            content: Component {
-                DebugSurface {
-                    label: "right"
-                    surfaceWidth: Theme.surface.toastWidth
-                    surfaceHeight: Theme.surface.placeholderHeight
-                }
-            }
-        }
-        AttachedPanel {
-            id: debugBottom
-            edge: "bottom"
-            takesFocus: false
-            barHeight: root.barHeight
-            open: Panels.debugEdges.includes("bottom")
-            content: Component {
-                DebugSurface {
-                    label: "bottom"
-                    surfaceWidth: Theme.size.launcherWidth
-                    surfaceHeight: Theme.surface.placeholderHeight
-                }
-            }
-        }
-        AttachedPanel {
-            id: debugLeft
-            edge: "left"
-            takesFocus: false
-            barHeight: root.barHeight
-            open: Panels.debugEdges.includes("left")
-            content: Component {
-                DebugSurface {
-                    label: "left"
-                    surfaceWidth: Theme.size.osdWidth
-                    surfaceHeight: Theme.size.osdHeight
-                }
+        // Dev only (QS_DEBUG=1): test surfaces on each edge.
+        Loader {
+            id: debugSurfaces
+            anchors.fill: parent
+            active: Panels.debugEnabled
+            sourceComponent: DebugSurfaces {
+                barHeight: root.barHeight
             }
         }
 

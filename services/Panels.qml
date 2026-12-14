@@ -31,6 +31,9 @@ Singleton {
     property var payload: null
     readonly property bool anyOpen: current !== ""
 
+    // Dev only, off unless the env var QS_DEBUG=1: the `debug` IPC target and
+    // the debug surfaces exist only then.
+    readonly property bool debugEnabled: Quickshell.env("QS_DEBUG") === "1"
     // Dev only: debug surfaces on the frame edges ("top", "corner", "right",
     // "bottom", "left") and demo mode (toasts + OSD stubs shown).
     property var debugEdges: []
@@ -210,12 +213,13 @@ Singleton {
         }
     }
 
-    // Dev only. `qs ipc call debug edges top,corner` shows test surfaces;
+    // Dev only (QS_DEBUG=1). `qs ipc call debug edges top,corner` shows test surfaces;
     // `debug edges all`, `debug edges none`; `debug demo true` shows the
     // toast and OSD stubs; `debug click mixer 1800` opens a popout as if
     // clicked at x=1800 on the first shell screen; `debug state` prints state.
     IpcHandler {
         target: "debug"
+        enabled: root.debugEnabled
 
         function edges(list: string): void {
             if (list === "all")

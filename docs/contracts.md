@@ -18,6 +18,7 @@ modules/frame/Overlay      full-screen transparent layer: FrameShape, bar,
                            one AttachedPanel per surface, mask, focus, Esc
 modules/frame/AttachedPanel  one surface: shape + fillets + motion + content
 modules/frame/Fillet       concave corner piece (also the frame's inner corners)
+modules/frame/DebugSurfaces  dev-only test surfaces (QS_DEBUG=1)
 ```
 
 - Everything is drawn in one window per screen (`qs-frame`, layer Top) in
@@ -113,7 +114,7 @@ Item {
 Properties (read-only for UI): `current` (panel name or ""), `screen`,
 `anchorX`, `byKeyboard`, `section` ("", "notifications", "brightness"),
 `payload` (e.g. the SystemTrayItem of the open tray menu), `anyOpen`.
-Dev: `debugEdges`, `demo`.
+Dev: `debugEnabled` (QS_DEBUG=1), `debugEdges`, `demo`.
 
 Panel names: `controlcenter`, `calendar`, `power`, `launcher`, `mixer`,
 `wifi`, `media`, `tray`.
@@ -141,7 +142,12 @@ IPC (`qs ipc call <target> <fn>`):
 | `launcher`, `controlcenter`, `calendar`, `power` | `toggle`, `open`, `close` |
 | `notifications` | `toggle` (closes only if already at notifications), `open`, `close` |
 | `dnd` | `toggle`, `enable`, `disable` (call Notifs) |
-| `debug` (dev) | `edges <list>` (`top,corner,right,bottom,left`, `all`, `none`), `demo <bool>` (show toast + OSD stubs), `click <panel> <x>` (open like a mouse click at x on the first shell screen), `state` (JSON) |
+| `debug` (dev, only with `QS_DEBUG=1`) | `edges <list>` (`top,corner,right,bottom,left`, `all`, `none`), `demo <bool>` (show toast + OSD stubs), `click <panel> <x>` (open like a mouse click at x on the first shell screen), `state` (JSON) |
+
+Debug mode: the `debug` IPC target and the five test surfaces
+(`modules/frame/DebugSurfaces.qml`) exist only when the shell runs with
+`QS_DEBUG=1`, e.g. `QS_DEBUG=1 tools/snap.sh --tree . --ipc "debug edges
+all" ...` (the tools pass the environment through). Off by default.
 
 ## Screens (`services/Screens.qml`)
 

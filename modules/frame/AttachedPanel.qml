@@ -9,6 +9,12 @@ import qs.config
 // The item fills the whole overlay so it can work in screen coordinates; only
 // `hitArea` (the visible surface) takes input. The module's content decides
 // the surface size through its implicitWidth/implicitHeight.
+//
+// `standalone` is the same surface without the frame: used for toasts and the
+// OSD over a fullscreen window, in a small window of their own (see
+// FullscreenSurface). It is a rigid rounded card in the frame colour, no
+// fillets, that slides in from the screen edge to the place where the
+// attached surface would end up.
 FocusScope {
     id: root
 
@@ -32,6 +38,15 @@ FocusScope {
     property string motion: "grow"
     property int openDuration: Theme.anim.panelOpen
     property int closeDuration: Theme.anim.panelClose
+    // Draw as a standalone rounded card instead of a surface attached to the
+    // frame (only for the "left" and "right" edges).
+    property bool standalone: false
+    // Animate size changes of the content while open. A module that animates
+    // its own height (the toast stack) turns this off.
+    property bool animateResize: true
+    // Switched off: nothing is loaded and nothing is shown (the surface is
+    // being drawn somewhere else).
+    property bool suspended: false
     // Keep the content loaded while closed (toasts and OSD decide themselves
     // when to show). Otherwise it is created on open and destroyed once closed.
     property bool keepLoaded: false
@@ -92,7 +107,7 @@ FocusScope {
     property real sizeW: open ? targetW : latchedW
     property real sizeH: open ? targetH : latchedH
     Behavior on sizeW {
-        enabled: root.progress >= 1
+        enabled: root.progress >= 1 && root.animateResize
 
         NumberAnimation {
             duration: root.openDuration
@@ -100,7 +115,7 @@ FocusScope {
         }
     }
     Behavior on sizeH {
-        enabled: root.progress >= 1
+        enabled: root.progress >= 1 && root.animateResize
 
         NumberAnimation {
             duration: root.openDuration
@@ -172,12 +187,20 @@ FocusScope {
     // Content offset inside `area`: "grow" keeps the content where it ends up
     // (revealed by the growing shape); "slide" moves it with the leading edge.
     readonly property bool contentAtFar: (edge === "bottom" || edge === "right") === (motion === "grow")
-    readonly property real contentX: vertical ? 0 : (contentAtFar ? extent - fullW : 0)
-    readonly property real contentY: vertical ? (contentAtFar ? extent - fullH : 0) : 0
+    readonly property real contentX: standalone ? 0 : vertical ? 0 : (contentAtFar ? extent - fullW : 0)
+    readonly property real contentY: standalone ? 0 : vertical ? (contentAtFar ? extent - fullH : 0) : 0
+
+    // Standalone: the whole card (rigid; it may stick out of the window while
+    // it slides) and the part of it that is inside the window.
+    readonly property rect card: edge === "left" ? Qt.rect(frameSize + extent - fullW, area.y, fullW, fullH) : Qt.rect(width - frameSize - extent, area.y, fullW, fullH)
+    readonly property rect visibleRect: standalone ? Qt.rect(Math.max(0, card.x), card.y, Math.min(width, card.x + card.width) - Math.max(0, card.x), card.height) : area
+    readonly property int cardRadius: Math.min(Theme.size.panelRadius, Math.floor(fullW / 2), Math.floor(fullH / 2))
 
     focus: open && takesFocus
 
     function animate(): void {
+        if (suspended)
+            return;
         anim.stop();
         anim.from = progress;
         anim.to = open ? 1 : 0;
@@ -187,6 +210,14 @@ FocusScope {
     }
 
     onOpenChanged: animate()
+    onSuspendedChanged: {
+        if (suspended) {
+            anim.stop();
+            progress = 0;
+        } else if (open) {
+            animate();
+        }
+    }
     Component.onCompleted: if (open)
         animate()
 
@@ -199,7 +230,7 @@ FocusScope {
     // Background: extends under the frame on the frame side(s) so it joins
     // the frame without a seam.
     Rectangle {
-        visible: root.shown
+        visible: root.shown && !root.standalone
         color: Theme.frame
         antialiasing: true
         x: root.edge === "left" ? 0 : root.area.x
@@ -218,9 +249,24 @@ FocusScope {
         bottomRightRadius: root.edge === "top" || root.edge === "left" ? root.radius : 0
     }
 
+    // Standalone: a rounded card with a faint outline, so it reads on any
+    // window behind it.
+    Rectangle {
+        visible: root.shown && root.standalone
+        color: Theme.frame
+        antialiasing: true
+        x: root.card.x
+        y: root.card.y
+        width: root.card.width
+        height: root.card.height
+        radius: root.cardRadius
+        border.width: Theme.toast.cardBorder
+        border.color: Theme.outline
+    }
+
     // The two fillets where the surface meets the frame.
     Fillet {
-        visible: root.shown && radius > 0
+        visible: root.shown && radius > 0 && !root.standalone
         radius: root.filletRadius
         corner: {
             switch (root.edge) {
@@ -253,7 +299,7 @@ FocusScope {
         }
     }
     Fillet {
-        visible: root.shown && radius > 0
+        visible: root.shown && radius > 0 && !root.standalone
         radius: root.filletRadius
         corner: {
             switch (root.edge) {
@@ -292,18 +338,18 @@ FocusScope {
     // click-outside catcher underneath.
     MouseArea {
         id: hit
-        x: root.area.x
-        y: root.area.y
-        width: root.shown ? root.area.width : 0
-        height: root.shown ? root.area.height : 0
+        x: root.visibleRect.x
+        y: root.visibleRect.y
+        width: root.shown ? root.visibleRect.width : 0
+        height: root.shown ? root.visibleRect.height : 0
         acceptedButtons: Qt.AllButtons
     }
 
     Item {
-        x: root.area.x
-        y: root.area.y
-        width: root.area.width
-        height: root.area.height
+        x: root.standalone ? root.card.x : root.area.x
+        y: root.standalone ? root.card.y : root.area.y
+        width: root.standalone ? root.card.width : root.area.width
+        height: root.standalone ? root.card.height : root.area.height
         clip: true
         visible: root.shown
 
@@ -314,7 +360,7 @@ FocusScope {
             width: root.fullW
             height: root.fullH
             focus: true
-            active: root.keepLoaded || root.open || root.progress > 0
+            active: !root.suspended && (root.keepLoaded || root.open || root.progress > 0)
             sourceComponent: root.content
             opacity: root.motion === "slide" || (root.open && root.progress >= 1) ? 1 : 0
 

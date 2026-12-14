@@ -55,7 +55,7 @@ dunst, the wob volume script and wofi.
 - Screenshots share one screen: always go through `tools/snap.sh`, which
   takes a lock. Look at the PNG yourself before claiming a visual result.
 - Notification tests may stop dunst (`pkill -x dunst`) for the test and must
-  restart it afterwards (`dunst & disown`). Autostart stays unchanged.
+  restart it afterwards (`setsid dunst >/dev/null 2>&1 9>&- & disown`). Autostart stays unchanged.
 - Check Quickshell APIs in `/usr/lib/qt6/qml/Quickshell/**/*.qmltypes`
   (exactly 0.3.2) before Context7 or the web.
 - Prefer small, plain QML over clever code. If something in the design is

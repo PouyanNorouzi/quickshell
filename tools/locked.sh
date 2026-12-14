@@ -12,4 +12,6 @@ if [ $# -eq 0 ] || [ "$1" = -h ]; then
     exit 0
 fi
 take_screen_lock
-QS_DEV_LOCK_HELD=1 "$@"
+# fd 9 (the lock) stays with this shell only: a daemon the session starts
+# (e.g. dunst restarted after a notification test) must not inherit it.
+QS_DEV_LOCK_HELD=1 "$@" 9>&-

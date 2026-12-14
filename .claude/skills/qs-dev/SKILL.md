@@ -25,7 +25,9 @@ description: How to build, lint, run and visually verify code in this Quickshell
   `wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle` (always undo).
 - Notifications: `notify-send -u low|normal|critical`, `-A act=Label`,
   `-i <icon>`, `-h int:value:40`. dunst owns the D-Bus name: `pkill -x dunst`
-  first, `dunst & disown` afterwards.
+  first, `setsid dunst >/dev/null 2>&1 9>&- & disown`
+  afterwards (in a trap, so it runs on failure too; never leave dunst down).
+  `notify-send -A` blocks until the notification closes: background it.
 - Keys: `tools/keys.sh` (wtype). Mouse: `tools/click.sh <x> <y> [left|right|scroll N]`
   (global coords; never click on the user's own windows, only on test
   windows you opened or on the shell itself). Panels: `qs ipc --pid <PID> call <target> <fn>`.

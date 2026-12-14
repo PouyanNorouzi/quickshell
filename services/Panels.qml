@@ -218,6 +218,11 @@ Singleton {
         }
     }
 
+    // Items of a Quickshell object model (untyped for qmllint); used by the debug IPC only.
+    function valuesOf(model: var): var {
+        return model.values;
+    }
+
     // Dev only (QS_DEBUG=1). `qs ipc call debug edges top,corner` shows test surfaces;
     // `debug edges all`, `debug edges none`; `debug demo true` shows the
     // toast and OSD stubs; `debug click mixer 1800` opens a popout as if
@@ -248,7 +253,7 @@ Singleton {
         // Opens the menu of the n-th tray item like a right-click would,
         // centred at x=2200.
         function tray(index: int): void {
-            const items = SystemTray.items["values"];
+            const items = root.valuesOf(SystemTray.items);
             if (index < 0 || index >= items.length)
                 return;
             root.toggle("tray", Screens.list[0] ?? null, {

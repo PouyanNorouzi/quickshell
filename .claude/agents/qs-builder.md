@@ -17,8 +17,13 @@ Rules:
 - No colour, font, size, radius or duration literals outside `config/Theme.qml`.
 - Services hold state and run processes; UI only reads services.
 - Never sudo, never edit `~/.config/hypr/*`, never touch `mockups/`, never
-  kill processes you didn't start (except dunst during notification tests,
-  restarted afterwards).
+  kill processes you didn't start.
+- Never disturb the user's live session (AGENTS.md, Safety): no mouse or
+  key input, no workspace/focus/volume changes on the real monitors, no
+  windows on them, no stopping dunst, no `--real` snaps, unless your brief
+  says the user approved it. Test on headless monitors, with `qs ipc`, a
+  private D-Bus and fake companions; list what still needs a live check
+  in your report.
 
 Done means: `tools/lint.sh` is clean, `tools/run.sh` shows no QML warnings,
 and for anything visible you took a screenshot with `tools/snap.sh`, looked

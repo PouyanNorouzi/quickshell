@@ -17,7 +17,9 @@ Format config: `.qmlformat.ini` (4 spaces).
 ## headless.sh
 `tools/headless.sh up [main|compact|both]` / `down` - virtual monitors `QS-TEST-MAIN` (2560x1440 @ x=6000)
 and `QS-TEST-COMPACT` (1920x1080 @ x=9000). Idempotent; prints `created NAME` / `exists NAME`.
-Each grabs a free empty workspace while it exists. Focus and cursor are restored after creation.
+Each grabs a free empty workspace while it exists. Creating or removing them leaves the user's cursor
+and focus where they are (Hyprland warps the cursor on removal; the script undoes that). `down NAME...`
+removes only those.
 
 ## run.sh
 `tools/run.sh tools/fixtures [--headless main|compact|both] [--real] [--seconds N] [--keep]`
@@ -45,6 +47,7 @@ tools/sidebyside.sh refs/pal8b-2560x1440.png shot.png /tmp/cmp.png
 ## keys.sh
 `tools/keys.sh -k Escape` - wrapper for `wtype` (types into the focused window). If wtype is missing it
 says so and exits 127 (install: `sudo pacman -S wtype`, the user does that).
+Refuses (exit 3) unless `QS_ALLOW_INPUT=1`: set it only when the user approved keyboard tests.
 
 ## refs/ and fixtures
 `refs/` holds mockup renders and `palette.txt`. Re-render (mockups are static HTML in a custom `<x-dc>` tag, no
@@ -60,6 +63,10 @@ Quickshell writes `<config>/.qmlls.ini` (symlink into `/run/user/1000/quickshell
 already exists (`touch .qmlls.ini`) and an instance is running; it is gitignored. The lint script does not use it.
 
 ## click.sh — synthetic mouse input
+
+Moves the user's real cursor: refuses (exit 3) unless `QS_ALLOW_INPUT=1`, which you may set only
+when the user approved mouse tests for this session (AGENTS.md, Safety). `scroll N` is N whole wheel
+notches (120 angleDelta each); the script waits 150 ms after moving and 300 ms after the event.
 
 ```
 tools/click.sh 1600 900            # left click at global layout coords

@@ -86,6 +86,7 @@ stop_qs() {
 
 remove_created_monitors() {
     local m
-    for m in "${CREATED_MONITORS[@]}"; do hyprctl output remove "$m" >/dev/null 2>&1 || true; done
+    # Through headless.sh: it undoes the cursor warp Hyprland does on removal.
+    [ ${#CREATED_MONITORS[@]} -eq 0 ] || "$TOOLS_DIR/headless.sh" down "${CREATED_MONITORS[@]}" >/dev/null 2>&1 || true
     CREATED_MONITORS=()
 }

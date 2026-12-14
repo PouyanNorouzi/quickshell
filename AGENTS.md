@@ -36,6 +36,24 @@ dunst, the wob volume script and wofi.
 - Do not delete `~/.config/waybar`. It is the rollback.
 - Do not touch `mockups/`. It holds design sources, not shell code.
 - Never run anything with sudo.
+- **Don't disturb the user's live session.** The user works on this desktop
+  while agents test. Without the user's go-ahead for that test session, do
+  not:
+  - move or click the mouse (`tools/click.sh`) or type keys
+    (`tools/keys.sh`); both refuse to run without `QS_ALLOW_INPUT=1`, which
+    only the user's go-ahead allows you to set
+  - switch workspaces or focus on the real monitors
+  - change volume, mute, brightness or night light
+  - open windows on the real monitors
+  - stop dunst, or send notifications to the real daemon
+  - show test frames on the real DP-1/HDMI-A-1 (`--real`)
+
+  Fine without asking: headless test monitors (`tools/run.sh`,
+  `tools/snap.sh`, `tools/headless.sh` leave the cursor and focus alone),
+  `qs ipc` calls, a private bus (`dbus-run-session`), fake companions
+  (`QS_FOCUS_DISPLAY`). Builders don't ask the user themselves: report
+  the live checks you could not do, and the orchestrator batches them into
+  one request to the user.
 
 ## How to work
 - Work goes in **waves** (see `docs/build-plan.md`, Execution waves). Agents

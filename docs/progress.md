@@ -310,7 +310,7 @@ privacy dot with a real mic or screen share (forced-visible only), Wi-Fi
 states (no device), focus locked/degraded looks, the brightness icon with
 the real companion running.
 
-Tooling, open (user: "apply later"): the agents' test tools move the
+Tooling (fixed the same day, see below): the agents' test tools moved the
 user's cursor. `tools/headless.sh` saves the cursor before creating a
 test monitor and moves it back afterwards, so a mouse moved in between
 jumps back; `tools/click.sh` moves it for every click. Agreed fix:
@@ -328,3 +328,30 @@ Next: user review of wave 3, then wave 4a (control center, popouts,
 toasts + host change) in a new session: "Run wave 4a of
 docs/build-plan.md. Read AGENTS.md, docs/progress.md and
 docs/contracts.md first."
+
+### After the wave 3 review: cursor fixes and the live-session rule
+
+- Cause of the cursor jumps, found while testing the fix: removing a
+  headless monitor makes Hyprland warp the cursor to the centre of DP-1
+  and focus it, even when the cursor was elsewhere. Every `run.sh` /
+  `snap.sh` did that at cleanup. Creation also restored a stale cursor
+  position.
+- `tools/headless.sh`: `up` puts cursor/focus back only if creation moved
+  them onto the test monitor; `down [NAME...]` measures right before and
+  after each removal and undoes the warp. `lib.sh` removes monitors
+  through it. Verified: cursor and focus unchanged across `up`/`down` and
+  a full `run.sh --headless both`.
+- `tools/click.sh` (150 ms after the move, 300 ms after the event; `scroll
+  N` = N notches) and `tools/keys.sh` refuse to run without
+  `QS_ALLOW_INPUT=1`. click.sh's new timing is untested (it moves the
+  cursor).
+- User rule (2026-12-13): no mouse tests, and nothing else that touches
+  the user's live session (keys, workspaces/focus on the real monitors,
+  volume, real-monitor windows, dunst, `--real` snaps), without their
+  go-ahead. Written into AGENTS.md (Safety), the qs-builder definition,
+  the qs-dev skill and tools/README.md. Builders report live checks; the
+  orchestrator asks the user once per wave. This also covers the
+  end-of-wave real-monitor check.
+- The wave 3 "not tested" list above is to be tested later, in a session
+  the user arranges.
+

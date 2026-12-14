@@ -224,6 +224,8 @@ User review of wave 2 (2026-12-13):
   User chose: add a `title` field to `focus status --json` in the focus
   project (separate agent, user installs it; null = no title). The
   shell's Focus service already reads `title` when present: no change
-  here. Wave 4a builds the card for both title and null.
+  here. Wave 4a builds the card for both title and null. Installed and
+  verified the same day: `focus status --json` prints `"title": null`
+  while open, and `svc-focus state` shows `title: ""`.
 
 Next: wave 3 (bar) in a new session, after the user's review.

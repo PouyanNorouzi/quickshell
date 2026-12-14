@@ -349,6 +349,8 @@ the lock, and the existing Hyprland binds (`Super+Shift+F` to turn focus on,
   - `text`, for example "Deep work until 3:30 PM" or "Open, locks 4:00 PM"
   - `class`: `locked`, `open` or `unavailable`
   - `tooltip`: the full status line
+  - `title`: the current block's title, or null (added to `focus` on
+    2026-12-13 for the control center card)
 - **States:**
   - `locked`: a lock icon in `text` and the text in the bar
   - `open`: the text in `muted`, with no icon

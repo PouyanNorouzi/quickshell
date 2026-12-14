@@ -35,7 +35,7 @@ orchestrator: lint catches unknown properties and unknown Theme members;
 - Next: wave 1 (1a Theme with Haiku 5.5 / low, then 1b foundation with
   Opus 5.5 / high), in this session.
 
-## 2026-12-13 — Wave 1 (foundation), in progress
+## 2026-12-13 — Wave 1a (theme) and lint fixes
 
 - 1a merged: `config/Theme.qml` (Haiku 5.5 / low). Names differ from the
   brief in two places, both forced by QML: `font.iconSize` /
@@ -44,5 +44,67 @@ orchestrator: lint catches unknown properties and unknown Theme members;
 - Lint fixes: the mirror copies files (symlinks hid the qmldir, causing a
   false singleton warning), and a new `on-property` check catches
   `property ... onFoo` names, which qmllint misses.
-- 1b running: Opus 5.5 / high builds the frame, the overlay host, Panels +
-  IPC, all stubs and `docs/contracts.md`.
+
+## 2026-12-13 — Wave 1b (foundation)
+
+Built: `shell.qml`, `modules/frame/` (Overlay, ReservedSpace, FrameShape,
+Fillet, AttachedPanel, ScreenShell, DebugSurface), `services/Panels.qml` +
+`Screens.qml`, stubs for every service, bar widget, panel module and
+component, and `docs/contracts.md` (read that before building anything).
+Old experiment files at the repo root are deleted.
+
+Decisions:
+- Shape: plain pieces in one window, all in `Theme.frame`: strips,
+  Rectangles with per-corner radii for surfaces (extended under the frame),
+  and `Fillet` (Shape, CurveRenderer) for the concave corners. Integer
+  geometry, so pieces meet on whole pixels without seams. Radii clamp to
+  half the current extent, so a growing panel starts as a smooth bump.
+- Overlay on layer Top (fullscreen windows cover it, like Waybar).
+  Reserve windows on layer Bottom, empty masks.
+- Click outside: while a panel is open, every screen's mask is the whole
+  screen and a press outside closes it. The press is consumed (it does not
+  reach the window below). No HyprlandFocusGrab: it would take keyboard
+  focus, which mouse-opened panels must not do.
+- Keyboard: None / OnDemand (mouse-opened) / Exclusive (keybind or
+  `needsKeyboard`). Esc closes.
+- `KeepAwake`'s IdleInhibitor lives in the overlay (it needs a window).
+- Extra stubs not in the brief: `Session` (power actions) and `Apps`
+  (launcher search), so modules never run commands.
+
+Verified: reserved [6,40,6,6] on the headless main screen; frame colour
+exact; fillets and corners zoomed (smooth, no seams); motion mid-frame;
+mask by warping the cursor (no pointer events outside the frame when
+idle, whole screen while a panel is open); Esc and typing reach a
+keyboard-opened launcher; zero CPU ticks over 10 s idle; real DP-1 and
+HDMI-A-1.
+
+Open for the orchestrator:
+- **Lint vs Theme:** `Theme.font/size/anim` are `QtObject`-typed, so
+  qmllint fails on every `Theme.size.x` (161 lines now, all this one
+  category). Fix (type only, no token changes): for each group,
+  `readonly property SizeTokens size: SizeTokens {}` +
+  `component SizeTokens: QtObject { ...same members... }`. Tested in a
+  scratch copy: whole tree lints clean. This wave was not allowed to edit
+  existing Theme lines.
+- `import Quickshell.Hyprland` fails in qmllint (empty umbrella qmltypes);
+  use `Quickshell.Hyprland._Ipc`. lint.sh could special-case it instead.
+- Not verified: focus going back to the previous window after an
+  OnDemand/Exclusive panel closes (no window on the headless screen, no
+  click injection). Check at the end-of-wave review on a real window.
+
+### Wave 1b fix round (after review)
+
+- Theme groups typed as inline components (user-approved); whole tree
+  lints clean. Appended `Theme.icons` (glyphs checked against the
+  installed font) and `Theme.controlSize`.
+- Host: surfaces capped to the screen (40 px from the opposite edge and
+  the inner corners), `maxWidth`/`maxHeight` passed to every module; size
+  latched while closing (toasts/OSD slide out whole); size changes while
+  open animate; popouts slide to a new anchor.
+- Fullscreen: tested with a fullscreen kitty on a headless monitor. Before
+  the fix a keybind-opened launcher was hidden yet took the keyboard, and
+  focus did not return after it closed. Now panels don't open on a
+  fullscreen screen and close when their screen goes fullscreen. Focus
+  return after close is verified for normal windows.
+- Debug surfaces and the `debug` IPC need `QS_DEBUG=1`.
+- New `services/OsdState.qml`; `Notifs.setToastHovered`; `Panels.altHeld`.

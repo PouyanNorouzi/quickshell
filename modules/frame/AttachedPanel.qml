@@ -54,8 +54,21 @@ FocusScope {
     // Distance kept from the frame's inner corners so a fillet never meets one.
     readonly property int cornerGap: Theme.size.innerRadius + Theme.size.fillet
     readonly property bool vertical: edge === "top" || edge === "bottom" || edge === "topRight"
-    readonly property int fullW: item ? Math.round(item.implicitWidth) : 0
-    readonly property int fullH: item ? Math.round(item.implicitHeight) : 0
+    // The most the surface may take: it never reaches the opposite frame
+    // edge or the bar, and keeps cornerGap from the frame's inner corners.
+    // Modules get these as maxWidth/maxHeight and scroll inside if needed.
+    readonly property int maxWidth: {
+        if (vertical)
+            return Math.max(0, width - 2 * frameSize - (edge === "topRight" ? cornerGap : 2 * cornerGap));
+        return Math.max(0, width - 2 * frameSize - cornerGap);
+    }
+    readonly property int maxHeight: {
+        if (vertical)
+            return Math.max(0, height - barHeight - frameSize - cornerGap);
+        return Math.max(0, height - barHeight - frameSize - 2 * cornerGap);
+    }
+    readonly property int fullW: item ? Math.min(Math.round(item.implicitWidth), maxWidth) : 0
+    readonly property int fullH: item ? Math.min(Math.round(item.implicitHeight), maxHeight) : 0
     readonly property int growSize: vertical ? fullH : fullW
     // How far the surface currently sticks out of the frame (px).
     readonly property int extent: Math.round(progress * growSize)

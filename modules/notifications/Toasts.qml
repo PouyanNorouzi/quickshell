@@ -12,6 +12,10 @@ Item {
 
     // Screen this surface is on (set by the host).
     required property ShellScreen screen
+    // Most space the host can give this surface (px). If the content is
+    // bigger, the host clips it: keep implicit size within these and scroll.
+    required property int maxWidth
+    required property int maxHeight
 
     // The host shows the surface while this is true.
     readonly property bool wantShown: Notifs.toasts.length > 0

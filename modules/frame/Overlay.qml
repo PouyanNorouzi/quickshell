@@ -134,6 +134,8 @@ PanelWindow {
             content: Component {
                 Calendar {
                     screen: root.screen
+                    maxWidth: calendar.maxWidth
+                    maxHeight: calendar.maxHeight
                 }
             }
         }
@@ -145,6 +147,8 @@ PanelWindow {
             content: Component {
                 PowerMenu {
                     screen: root.screen
+                    maxWidth: power.maxWidth
+                    maxHeight: power.maxHeight
                 }
             }
         }
@@ -156,6 +160,8 @@ PanelWindow {
             content: Component {
                 ControlCenter {
                     screen: root.screen
+                    maxWidth: controlCenter.maxWidth
+                    maxHeight: controlCenter.maxHeight
                 }
             }
         }
@@ -167,6 +173,8 @@ PanelWindow {
             content: Component {
                 Launcher {
                     screen: root.screen
+                    maxWidth: launcher.maxWidth
+                    maxHeight: launcher.maxHeight
                 }
             }
         }
@@ -182,6 +190,8 @@ PanelWindow {
             content: Component {
                 Mixer {
                     screen: root.screen
+                    maxWidth: mixer.maxWidth
+                    maxHeight: mixer.maxHeight
                 }
             }
         }
@@ -195,6 +205,8 @@ PanelWindow {
             content: Component {
                 WifiList {
                     screen: root.screen
+                    maxWidth: wifi.maxWidth
+                    maxHeight: wifi.maxHeight
                 }
             }
         }
@@ -208,6 +220,8 @@ PanelWindow {
             content: Component {
                 MediaCard {
                     screen: root.screen
+                    maxWidth: media.maxWidth
+                    maxHeight: media.maxHeight
                 }
             }
         }
@@ -221,6 +235,8 @@ PanelWindow {
             content: Component {
                 TrayMenu {
                     screen: root.screen
+                    maxWidth: tray.maxWidth
+                    maxHeight: tray.maxHeight
                 }
             }
         }
@@ -241,6 +257,8 @@ PanelWindow {
             content: Component {
                 Toasts {
                     screen: root.screen
+                    maxWidth: toasts.maxWidth
+                    maxHeight: toasts.maxHeight
                 }
             }
         }
@@ -257,6 +275,8 @@ PanelWindow {
             content: Component {
                 Osd {
                     screen: root.screen
+                    maxWidth: osd.maxWidth
+                    maxHeight: osd.maxHeight
                 }
             }
         }

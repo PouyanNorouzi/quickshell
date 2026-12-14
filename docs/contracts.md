@@ -54,6 +54,8 @@ Every surface is declared in `Overlay.qml`. Modules only supply content.
 ```qml
 Item {
     required property ShellScreen screen   // set by the host
+    required property int maxWidth         // set by the host: the most space
+    required property int maxHeight        //   this surface can get (px)
     implicitWidth: ...                     // full open size; the host
     implicitHeight: ...                    // animates towards it
     // optional:
@@ -62,6 +64,11 @@ Item {
 }
 ```
 
+- Size limit: a surface never reaches the opposite frame edge or the bar;
+  it keeps `innerRadius + fillet` (40 px) from them and from the frame's
+  inner corners. `maxWidth`/`maxHeight` say how much that is on this
+  screen. The host clips anything bigger, so keep your implicit size
+  within them and scroll inside (the control center's notification list).
 - The content is created when the panel opens and destroyed once it has
   closed, so state resets on every open (toasts and OSD stay loaded on the
   focused screen). Opening must be cheap.

@@ -3,27 +3,21 @@ import Quickshell
 import qs.config
 import qs.services
 
-// STUB (wave 3). Power icon; click toggles the power menu.
-Item {
+// Power icon; click toggles the power menu.
+BarPill {
     id: root
 
     // Screen of the bar this widget is in.
     required property ShellScreen screen
 
-    implicitWidth: icon.implicitWidth
-    implicitHeight: icon.implicitHeight
+    buttons: Qt.LeftButton
+    onClicked: Panels.toggle("power", root.screen, {})
 
     Text {
-        id: icon
+        anchors.verticalCenter: parent.verticalCenter
         text: Theme.icons.power
         color: Theme.text
         font.family: Theme.font.icon
         font.pixelSize: Theme.font.iconSize
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: Panels.toggle("power", root.screen, {})
     }
 }

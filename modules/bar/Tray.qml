@@ -1,31 +1,76 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
+import Quickshell.Services.SystemTray
 import qs.config
 import qs.services
 
-// STUB (wave 3). System tray icons (Quickshell.Services.SystemTray):
-// left-click activates the app, right-click toggles its menu as the "tray"
-// popout: Panels.togglePopout("tray", screen, iconItem, trayItem).
+// System tray: one icon per non-passive item. Left = activate (or the menu
+// for menu-only items), right = menu popout, middle = secondary activate,
+// wheel = scroll. Hidden when there is nothing to show.
 Item {
     id: root
 
     // Screen of the bar this widget is in.
     required property ShellScreen screen
 
-    implicitWidth: icon.implicitWidth
-    implicitHeight: icon.implicitHeight
+    visible: row.implicitWidth > 0
+    implicitWidth: row.implicitWidth
+    implicitHeight: Theme.bar.itemHeight
 
-    Text {
-        id: icon
-        text: Theme.icons.trayFallback
-        color: Theme.muted
-        font.family: Theme.font.icon
-        font.pixelSize: Theme.font.iconSize
-    }
+    Row {
+        id: row
+        spacing: Theme.bar.itemGap
 
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: Panels.togglePopout("tray", root.screen, root, null)
+        Repeater {
+            model: SystemTray.items
+
+            BarPill {
+                id: pill
+
+                required property var modelData
+
+                visible: pill.modelData.status !== Status.Passive
+                buttons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                onScrolled: (dx, dy) => {
+                    if (dy !== 0)
+                        pill.modelData.scroll(dy, false);
+                    if (dx !== 0)
+                        pill.modelData.scroll(dx, true);
+                }
+                onClicked: button => {
+                    if (button === Qt.MiddleButton)
+                        pill.modelData.secondaryActivate();
+                    else if (button === Qt.RightButton || (button === Qt.LeftButton && pill.modelData.onlyMenu)) {
+                        if (pill.modelData.hasMenu)
+                            Panels.togglePopout("tray", root.screen, pill, pill.modelData);
+                    } else
+                        pill.modelData.activate();
+                }
+
+                Item {
+                    width: Theme.bar.trayIconSize
+                    height: Theme.bar.trayIconSize
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    Image {
+                        anchors.fill: parent
+                        source: pill.modelData.icon
+                        sourceSize.width: Theme.bar.trayIconSize
+                        sourceSize.height: Theme.bar.trayIconSize
+                        visible: status === Image.Ready
+                    }
+                    Text {
+                        anchors.centerIn: parent
+                        visible: pill.modelData.icon === ""
+                        text: Theme.icons.trayFallback
+                        color: Theme.muted
+                        font.family: Theme.font.icon
+                        font.pixelSize: Theme.font.iconSize
+                    }
+                }
+            }
+        }
     }
 }

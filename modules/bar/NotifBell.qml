@@ -3,30 +3,32 @@ import Quickshell
 import qs.config
 import qs.services
 
-// STUB (wave 3). Bell with Notifs.unread; crossed-out bell while
-// Notifs.dnd. Click opens the control center at the notifications.
-Item {
+// Bell (crossed out while do-not-disturb) with the unread count beside it.
+// Click opens the control center at the notifications.
+BarPill {
     id: root
 
     // Screen of the bar this widget is in.
     required property ShellScreen screen
 
-    implicitWidth: icon.implicitWidth
-    implicitHeight: icon.implicitHeight
+    buttons: Qt.LeftButton
+    onClicked: Panels.toggle("controlcenter", root.screen, {
+        section: "notifications"
+    })
 
     Text {
-        id: icon
+        anchors.verticalCenter: parent.verticalCenter
         text: Notifs.dnd ? Theme.icons.bellOff : Theme.icons.bell
         color: Theme.text
         font.family: Theme.font.icon
         font.pixelSize: Theme.font.iconSize
     }
-
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: Panels.toggle("controlcenter", root.screen, {
-            section: "notifications"
-        })
+    Text {
+        anchors.verticalCenter: parent.verticalCenter
+        visible: Notifs.unread > 0
+        text: Notifs.unread
+        color: Theme.text
+        font.family: Theme.font.mono
+        font.pixelSize: Theme.font.secondary
     }
 }

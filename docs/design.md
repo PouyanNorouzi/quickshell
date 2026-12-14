@@ -253,6 +253,9 @@ The shell is the notification server: it replaces dunst.
 - **Timeout:**
   - low and normal urgency: 6 s, paused while hovered
   - critical: stays until dismissed, with an `alert` outline
+- **While the control center is open** on a screen, no toasts show on
+  that screen: its notification list already shows them. They come back
+  when it closes (decided 2026-12-14).
 - **Do not disturb:** no toasts. Everything still goes to the history.
   Critical notifications still show.
 - **Over fullscreen windows:** toasts show on top of a fullscreen window

@@ -34,26 +34,26 @@ PanelWindow {
     readonly property var info: screen
     // The surface and its loaded module (the content needs the panel's
     // maxWidth/maxHeight).
-    readonly property AttachedPanel panel: panel
-    readonly property var module: panel.module
+    readonly property AttachedPanel panel: attached
+    readonly property var module: attached.module
 
     anchors.top: true
     anchors.bottom: true
     anchors.left: edge === "left"
     anchors.right: edge === "right"
-    // A quarter of the screen: room for the card and the host's distance
+    // A fraction of the screen: room for the card and the host's distance
     // rules (AttachedPanel.maxWidth), nothing else.
-    implicitWidth: Math.round(info.width / 4)
+    implicitWidth: Math.round(info.width / Theme.fullscreenHost.stripDivisor)
     exclusionMode: ExclusionMode.Ignore
     color: Theme.transparent
-    visible: active && panel.shown
+    visible: active && attached.shown
 
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "qs-frame-fullscreen"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     mask: Region {
-        item: panel.hitArea
+        item: attached.hitArea
     }
 
     // Own size, so the layout does not depend on the window being mapped.
@@ -62,7 +62,7 @@ PanelWindow {
         height: root.info.height
 
         AttachedPanel {
-            id: panel
+            id: attached
             edge: root.edge
             align: root.align
             motion: "slide"
@@ -74,7 +74,7 @@ PanelWindow {
             keepLoaded: true
             suspended: !root.active
             barHeight: root.barHeight
-            open: root.active && (Panels.demo || panel.module?.wantShown === true)
+            open: root.active && (Panels.demo || attached.module?.wantShown === true)
             content: root.content
         }
     }

@@ -45,9 +45,31 @@ Item {
     focus: true
     Keys.onUpPressed: root.move(-1)
     Keys.onDownPressed: root.move(1)
-    Keys.onReturnPressed: root.activate(root.current)
-    Keys.onEnterPressed: root.activate(root.current)
-    Keys.onSpacePressed: root.activate(root.current)
+    // Auto-repeat (a held key) never activates: holding Enter must not arm
+    // and then run a confirm row. The key is still consumed.
+    Keys.onReturnPressed: event => {
+        if (!event.isAutoRepeat)
+            root.activate(root.current);
+        event.accepted = true;
+    }
+    Keys.onEnterPressed: event => {
+        if (!event.isAutoRepeat)
+            root.activate(root.current);
+        event.accepted = true;
+    }
+    Keys.onSpacePressed: event => {
+        if (!event.isAutoRepeat)
+            root.activate(root.current);
+        event.accepted = true;
+    }
+
+    // Content stays loaded through the close animation: forget the armed
+    // row as soon as the panel starts closing.
+    readonly property bool panelOpen: Panels.isOpen("power", root.screen)
+    onPanelOpenChanged: {
+        if (!root.panelOpen)
+            root.armedId = "";
+    }
     Keys.onEscapePressed: event => {
         // Accepted only when it disarmed something; otherwise the host closes.
         event.accepted = root.cancel();

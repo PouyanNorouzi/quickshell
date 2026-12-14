@@ -3,8 +3,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// STUB (filled in with the power menu). Runs the power menu's actions; the
-// UI never runs commands itself. Commands from design.md, Power menu.
+// Runs the power menu's actions; the UI never runs commands itself.
+// Commands from design.md, Power menu.
 Singleton {
     id: root
 
@@ -43,13 +43,15 @@ Singleton {
     ]
 
     // Run the action with this id, detached from the shell. Unknown ids do
-    // nothing. Dev: QS_SESSION_DRYRUN=1 only logs the exact argv, so tests
-    // can trigger rows without ending the session.
+    // nothing. Dev: QS_DEBUG=1 with QS_SESSION_DRYRUN=1 only logs the exact
+    // argv, so tests can trigger rows without ending the session.
     function run(id: string): void {
         const action = root.actions.find(a => a.id === id);
         if (!action)
             return;
-        if (Quickshell.env("QS_SESSION_DRYRUN") === "1") {
+        // Both are needed, so an exported QS_SESSION_DRYRUN cannot disable a
+        // real power action in a normal session.
+        if (Quickshell.env("QS_DEBUG") === "1" && Quickshell.env("QS_SESSION_DRYRUN") === "1") {
             console.log("Session dry run (" + action.id + "): " + JSON.stringify(action.command));
             return;
         }

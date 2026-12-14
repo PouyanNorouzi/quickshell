@@ -15,7 +15,7 @@ BarPill {
     readonly property string full: Media.artist !== "" ? Media.artist + " — " + Media.title : Media.title
     readonly property int maxChars: Theme.size.mediaMaxChars
 
-    visible: Media.available
+    visible: Media.available && full !== ""
     buttons: Qt.LeftButton
     onClicked: Panels.togglePopout("media", root.screen, root, null)
 

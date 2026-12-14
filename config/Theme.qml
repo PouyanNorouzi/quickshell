@@ -196,4 +196,13 @@ Singleton {
     readonly property int keycapRadius: 4
     // md-close (U+F0156) in Symbols Nerd Font: dismiss buttons.
     readonly property string closeIcon: "\u{F0156}"
+
+    // Appended by wave 3b fix round: bar widget details.
+    // Bar wheel remainder (ms) dropped when no further wheel event arrives.
+    readonly property int wheelStaleMs: 250
+    // Privacy dot diameter and gap between the bar item and its tooltip (px).
+    readonly property int privacyDotSize: 8
+    readonly property int tooltipGap: 8
+    // Stacking order of bar tooltips (above the sibling bar items).
+    readonly property int tooltipZ: 100
 }

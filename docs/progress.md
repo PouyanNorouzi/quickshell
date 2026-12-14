@@ -255,5 +255,13 @@ now carry the real contract instead of "disabled until".
   companion running (it applies the calendar lighting when started).
 - Brightness keys: rebinding them to go through `focus-display` moved
   to the switch-over (wave 6), with the user's go-ahead.
+- Real check (user asked: start it by hand, then turn it off): started
+  `hyprsunset.service` and the daemon (`python -I -m focus.display`)
+  by hand, phase was day. `svc-brightness state` on the real monitors
+  showed DP-1 and HDMI-A-1 at 0.5, limit 1, both known. A shell
+  `step DP-1 -0.1` reached the monitor (status 40 %) and set the OSD
+  state to brightness 0.4. Restored DP-1 to 50 %, stopped the daemon,
+  stopped hyprsunset (it segfaults on SIGTERM; `reset-failed` put the
+  unit back to inactive). Both units inactive afterwards, as before.
 
 Next: wave 3 (bar) in a new session, after the user's review.

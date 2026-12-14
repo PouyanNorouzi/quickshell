@@ -587,3 +587,49 @@ Notes: nm-applet "VPN Connections" submenu shows no entries (likely
 pre-existing); toasts can cover a notification selected near the bottom
 of a tall control center (existing layout). Builder worktree kept until
 the user's review.
+
+### Wave 5 binds and live test (2026-12-14, user's go-ahead)
+
+Binds added to `~/.config/hypr/hyprland.lua` (backup of the old file in
+the session scratchpad), after the Super+V bind: Super+R =
+`qs ipc call launcher toggle || wofi --show drun` (wofi fallback while the
+shell isn't running: `qs ipc` exits 255 with no instance), Super+A
+controlcenter, Super+D calendar, Super+N notifications, Super+Escape
+power, Super+Shift+N dnd (all `toggle`). Reloaded: no config errors, one
+bind per key.
+
+Live test: test shell from main with `--real`, `QS_DEBUG=1
+QS_SESSION_DRYRUN=1 QS_APPS_DRYRUN=1`, dunst stopped for the run, scratch
+kitty (`cat -v`) catching stray keys. Passed:
+- Control center opened by keyboard: first tile selected; ↓ and Tab move
+  (real wtype keys through the real focus chain); Tab wraps.
+- Alt held: keycaps shown (screenshot), hidden on release.
+- Volume slider: held ← auto-repeats (1.00 -> 0.60), Shift+→ +1 %,
+  Enter mutes, Space unmutes; OSD shows. Restored to 1.00.
+- Letters D, B, N, K and Alt+the same changed the real DND, Bluetooth,
+  night light (manual), keep awake, and back; selection unchanged.
+- Notifications open (Super+N path): newest selected; Delete dismisses
+  and selects the next; Enter ran the default action (sender got
+  "default").
+- Power menu by click: "Click again to confirm" on Reboot; Esc after the
+  click disarms and keeps it open (OnDemand focus after a click works).
+- Mixer by click: nothing selected; after a click on a label, ↓ walks the
+  device rows; Enter on the current default kept it; Esc closes.
+- Super+Escape bind reached the shell (opened the power menu by keyboard).
+Fixed after the test: `KeyNav.qml:109` "usable is not a function" in an
+invalid context, from `Qt.callLater` running after the panel content was
+destroyed; now `KeyNav.later()` (a Timer the KeyNav owns).
+Restored: volume, Bluetooth on, night light off, brightness 50/50, dunst,
+focus and cursor.
+
+Not tested: the other Super binds by real key press (wtype can't: its
+virtual keymap gives its first key keycode 9, so Hyprland saw Super+a as
+Super+Escape; the user can press them), Super+R timing, held → in a tray
+submenu (no tray app here has submenus), Wi-Fi password keys (no Wi-Fi),
+media prev/next (the player reports them unavailable).
+
+Found (not wave 5): blueman's tray menu draws entries with a missing icon
+as a magenta/black checker (the image fallback); "Could not load icon
+bluetooth-symbolic ..." in the log. Tool bug: `run.sh --keep` leaks the
+screen-lock fd into the qs it starts, so `flock` on that lock blocks
+until that qs exits.

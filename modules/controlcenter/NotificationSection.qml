@@ -24,12 +24,12 @@ Column {
         return Math.floor(minutes / 1440) + "d";
     }
 
-    // Text for ListRow, whose Text sniffs for rich text (a known HTML tag
-    // after the first "<", or "&lt;" before it). A zero-width space after
-    // each "<" and "&" defeats that; newlines would make the elided line
-    // grow. Replaced by Notifs' markup-safe helper once that exists.
-    function plain(text: string): string {
-        return text.replace(/\s*\n\s*/g, " ").replace(/&/g, "&\u200B").replace(/</g, "<\u200B");
+    // Subtitle for ListRow (StyledText): the app name escaped, then the
+    // body made safe by Notifs, on one line.
+    function subtitleOf(entry): string {
+        const app = String(entry.notification.appName).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const body = Notifs.bodyText(entry).replace(/<br>/g, " ");
+        return body !== "" ? app + " · " + body : app;
     }
 
     // Image of the notification, else its app icon, else "" (the row then
@@ -113,8 +113,9 @@ Column {
             width: parent.width
             icon: Theme.icons.bell
             image: row.list.imageOf(row.n)
-            title: row.list.plain(row.n.summary !== "" ? row.n.summary : row.n.appName)
-            subtitle: row.list.plain([row.n.appName, row.n.body].filter(t => t !== "").join(" · "))
+            title: row.n.summary !== "" ? row.n.summary : row.n.appName
+            subtitle: row.list.subtitleOf(row.modelData)
+            subtitleFormat: Text.StyledText
             trailing: row.list.ago(row.modelData.time)
             dismissable: true
             onActivated: Notifs.invoke(row.modelData, "default")

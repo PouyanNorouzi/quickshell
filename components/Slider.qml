@@ -13,6 +13,8 @@ Item {
     property string icon: ""
     // Text on the right, e.g. "62" or "DP-1".
     property string valueText: ""
+    // Optional small caption under the value text (e.g. a monitor name).
+    property string label: ""
     // Keyboard selection: 2 px text outline.
     property bool selected: false
 
@@ -37,18 +39,32 @@ Item {
         font.family: Theme.font.icon
         font.pixelSize: Theme.font.iconSize
     }
-    Text {
+    Column {
         id: valueLabel
         anchors.right: parent.right
         anchors.rightMargin: Theme.size.padding
         anchors.verticalCenter: parent.verticalCenter
         width: Theme.sliderValueWidth
-        horizontalAlignment: Text.AlignRight
-        text: root.valueText
-        color: root.fg
-        font.family: Theme.font.mono
-        font.weight: Theme.font.semibold
-        font.pixelSize: Theme.font.secondary
+
+        Text {
+            width: parent.width
+            visible: text !== "" || root.label === ""
+            horizontalAlignment: Text.AlignRight
+            text: root.valueText
+            color: root.fg
+            font.family: Theme.font.mono
+            font.weight: Theme.font.semibold
+            font.pixelSize: Theme.font.secondary
+        }
+        Text {
+            width: parent.width
+            visible: root.label !== ""
+            horizontalAlignment: Text.AlignRight
+            text: root.label
+            color: Theme.muted
+            font.family: Theme.font.mono
+            font.pixelSize: Theme.font.label
+        }
     }
     Rectangle {
         id: track

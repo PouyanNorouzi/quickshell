@@ -22,6 +22,11 @@ Item {
     property bool selected: false
     // Shows a dismiss button (notification history).
     property bool dismissable: false
+    // Text format of the subtitle. Title, subtitle and trailing are plain
+    // text by default, because callers pass untrusted strings (SSIDs, device
+    // and app names). Use Text.StyledText only for a string already made
+    // safe (Notifs.bodyText with the app name escaped).
+    property int subtitleFormat: Text.PlainText
 
     // Click or Enter.
     signal activated
@@ -98,6 +103,7 @@ Item {
             Text {
                 Layout.fillWidth: true
                 text: root.title
+                textFormat: Text.PlainText
                 elide: Text.ElideRight
                 color: root.fg
                 font.family: Theme.font.ui
@@ -108,6 +114,8 @@ Item {
                 Layout.fillWidth: true
                 visible: root.subtitle !== ""
                 text: root.subtitle
+                textFormat: root.subtitleFormat
+                maximumLineCount: 1
                 elide: Text.ElideRight
                 color: root.enabled ? root.dim : Theme.muted
                 font.family: Theme.font.ui
@@ -119,6 +127,7 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             Layout.maximumWidth: root.width / 3
             text: root.trailing
+            textFormat: Text.PlainText
             elide: Text.ElideRight
             color: root.enabled ? root.dim : Theme.muted
             font.family: Theme.font.ui

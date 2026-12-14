@@ -8,6 +8,9 @@ Rectangle {
     id: root
 
     readonly property bool hasTitle: Focus.title !== ""
+    readonly property string headlineText: Focus.locked ? "Focus locked" + (hasTitle ? " · " + Focus.title : "") : Focus.text
+    // The tooltip adds nothing when it only repeats the headline ("Open" / "open").
+    readonly property bool showTooltip: Focus.tooltip !== "" && Focus.tooltip.toLowerCase() !== headlineText.toLowerCase()
 
     visible: Focus.visible
     implicitHeight: row.implicitHeight + 2 * Theme.size.padding
@@ -67,7 +70,7 @@ Rectangle {
                 }
             }
             Text {
-                visible: Focus.tooltip !== ""
+                visible: root.showTooltip
                 width: parent.width
                 text: Focus.tooltip
                 textFormat: Text.PlainText

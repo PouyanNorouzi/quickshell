@@ -428,5 +428,10 @@ n-th tray item on the first shell screen.
   <shift:bool>` (returns the selection as JSON), `svc-keys alt <bool>`
   (sets `Panels.altHeld`, stands in for holding Alt), `svc-keys state`.
   `svc-power click <index>` acts like a click on a power row.
+- A selection that becomes hidden or disabled moves to a usable item
+  (same entry by `navKey`, else the same position). The first and last
+  items scroll the list fully to its top / bottom.
+- Wi-Fi: while the password field is open the list ignores every key
+  (Esc closes the field). Tray: held ←/→/Backspace never drill in or out.
 - Power menu: an armed row says `Theme.keyNav.confirmByKey` when armed by
   Enter/Space and `confirmByClick` when armed by a click.

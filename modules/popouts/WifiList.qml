@@ -44,9 +44,21 @@ Item {
             root.forceActiveFocus();
     }
 
+    // While the password field is open nothing reaches the list: keys the
+    // field doesn't use (Enter after submitting, ↑/↓, Tab) stop here. Esc is
+    // the field's own; if it gets here anyway it closes the field.
+    function onKey(key: int, modifiers: int, autoRepeat: bool): bool {
+        if (root.pendingName !== "") {
+            if (key === Qt.Key_Escape)
+                root.pendingName = "";
+            return true;
+        }
+        return nav.handle(key, modifiers, autoRepeat);
+    }
+
     focus: true
     Keys.onPressed: event => {
-        event.accepted = nav.handle(event.key, event.modifiers, event.isAutoRepeat);
+        event.accepted = root.onKey(event.key, event.modifiers, event.isAutoRepeat);
     }
 
     KeyNav {
@@ -59,7 +71,7 @@ Item {
                 items.push((rows.itemAt(i) as WifiEntry)?.row ?? null);
             return items;
         }
-        onKeyFed: (key, modifiers) => nav.handle(key, modifiers, false)
+        onKeyFed: (key, modifiers) => root.onKey(key, modifiers, false)
     }
 
     function resort(): void {

@@ -195,7 +195,13 @@ Item {
         const top = item.mapToItem(f.contentItem, 0, 0).y - Theme.keyNav.revealMargin;
         const bottom = top + item.height + 2 * Theme.keyNav.revealMargin;
         const maxY = Math.max(0, f.contentHeight - f.height);
-        if (top < f.contentY)
+        // The first and last items scroll all the way, padding included.
+        const list = nav.items();
+        if (list[0] === item)
+            f.contentY = 0;
+        else if (list[list.length - 1] === item)
+            f.contentY = maxY;
+        else if (top < f.contentY)
             f.contentY = Math.max(0, top);
         else if (bottom > f.contentY + f.height)
             f.contentY = Math.min(maxY, bottom - f.height);
@@ -240,6 +246,18 @@ Item {
             return true;
         }
         return false;
+    }
+
+    // The selection was hidden or disabled (e.g. "Clear all" after
+    // clearing): move it to a usable item.
+    Connections {
+        target: nav.current
+        function onVisibleChanged(): void {
+            Qt.callLater(nav.restore);
+        }
+        function onEnabledChanged(): void {
+            Qt.callLater(nav.restore);
+        }
     }
 
     // A destroyed selection turns `current` into null: look for it again

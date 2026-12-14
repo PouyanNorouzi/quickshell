@@ -55,8 +55,10 @@ Item {
             if (row && nav.usable(row))
                 nav.select(row);
             return;
-        } else if (Panels.section === "brightness" && nav.usable(sliders.brightnessFirst)) {
-            nav.select(sliders.brightnessFirst);
+        } else if (Panels.section === "brightness") {
+            // The first enabled brightness slider; none: nothing (the view
+            // stays at the brightness section).
+            nav.select(sliders.brightnessSliders.find(s => nav.usable(s)) ?? null);
             return;
         }
         nav.selectFirst();

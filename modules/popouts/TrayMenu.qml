@@ -75,19 +75,25 @@ Item {
             root.selectPending = false;
     }
 
+    // Held keys never drill in or out (one level per press).
     function onKey(key: int, modifiers: int, autoRepeat: bool): bool {
-        // A key from the user wins over a selection still waiting for rows.
-        root.selectPending = false;
         if ((key === Qt.Key_Left || key === Qt.Key_Backspace) && root.path.length > 0) {
-            root.back(true);
+            if (!autoRepeat)
+                root.back(true);
             return true;
         }
         const sel = nav.dyn(nav.current);
         if (key === Qt.Key_Right && sel && sel.hasSubmenu && nav.usable(nav.current)) {
-            sel.keyActivate();
+            if (!autoRepeat)
+                sel.keyActivate();
             return true;
         }
-        return nav.handle(key, modifiers, autoRepeat);
+        const used = nav.handle(key, modifiers, autoRepeat);
+        // The user picked an entry while the rows were still loading: that
+        // choice wins over the pending one (the back row doesn't count).
+        if (nav.current && nav.current !== backRow)
+            root.selectPending = false;
+        return used;
     }
 
     focus: true

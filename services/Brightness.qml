@@ -62,8 +62,7 @@ Singleton {
             _base = b;
             adjusted(monitor, pct / 100);
         }
-        // Send even when unchanged locally if nothing is in flight and the
-        // wanted value differs from the device (cheap, and keeps it simple).
+        // Only a changed value is sent; an unchanged one needs no call.
         if (changed)
             w.request(pct);
     }
@@ -81,7 +80,7 @@ Singleton {
 
     function queued(monitor: string): bool {
         const w = worker(monitor);
-        return w ? (w.pending >= 0 || w.busy) : false;
+        return w ? (w.pending >= 0 || w.busy || w.gate.running) : false;
     }
 
     // Rebuild levels/limits from NightLight.status. `silent` names a monitor

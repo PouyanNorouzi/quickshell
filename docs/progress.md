@@ -633,3 +633,26 @@ as a magenta/black checker (the image fallback); "Could not load icon
 bluetooth-symbolic ..." in the log. Tool bug: `run.sh --keep` leaks the
 screen-lock fd into the qs it starts, so `flock` on that lock blocks
 until that qs exits.
+
+### Wave 5 follow-ups (2026-12-14)
+
+- Tray menu: entries whose theme icon is missing (blueman asks for
+  `*-symbolic` names only Adwaita has; the Qt theme is breeze-dark via
+  qt6ct) drew Quickshell's magenta/black placeholder, which loads as
+  Ready. `MenuRow` now checks `Quickshell.hasThemeIcon`, falls back to the
+  name without `-symbolic`, else shows no icon. Left: rows without an icon
+  start flush left while rows with one are indented (was so before).
+- `tools/lib.sh` `start_qs` closes fd 9, so a `run.sh --keep` instance no
+  longer holds the screen lock.
+- Test lesson: `setsid kitty ... & echo $!` gives setsid's PID, not
+  kitty's; close scratch windows by the window's own PID
+  (`hyprctl clients -j`). A test kitty was left on DP-1 ws 2 until the
+  user noticed.
+- Quickshell/Qt mismatch warning: `quickshell` is from the extra repo;
+  wait for Arch's rebuild (user's `pacman -Syu`) or rebuild locally.
+- Wave 4a items now covered by the wave 5 live test: control center and
+  mixer keys/clicks, real Bluetooth, keep awake, night light.
+- Wave 6 note: no shell IPC for brightness keys exists yet (design:
+  Brightness wants the keys through `focus-display`, OSD at once). Needs
+  a small target (e.g. `brightness up|down` on the focused monitor via
+  `Brightness.step`) before rebinding XF86MonBrightness*.

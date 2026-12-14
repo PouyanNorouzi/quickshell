@@ -90,8 +90,11 @@ Singleton {
     // Streams recording audio, minus the shell's own and monitor streams.
     readonly property var micStreams: captureStreams.filter(n => !isOwnOrMonitor(n))
     // Running screencasts by kind, counted from Hyprland's `screencast`
-    // events (`screencast>>STATE,OWNER`: STATE 1 start / 0 stop, OWNER 0
-    // monitor / 1 window). Pipewire cannot tell: a video stream node shows up
+    // events (`screencast>>STATE,TYPE`, e.g. `1,region` / `0,region`: STATE 1
+    // start / 0 stop, TYPE "window" for a window share, anything else
+    // ("monitor", "region") counts as screen). Hyprland also sends a
+    // `screencastv2` twin with the monitor name appended; only `screencast`
+    // is counted so a share is not counted twice. Pipewire cannot tell: a video stream node shows up
     // as an untracked node with no properties. A share already running when
     // the shell starts is not seen (Hyprland has no query for it).
     property int monitorShares: 0
@@ -209,7 +212,7 @@ Singleton {
                 return;
             const parts = event.data.split(",");
             const d = parts[0] === "1" ? 1 : -1;
-            if (parts[1] === "1")
+            if (parts[1] === "window")
                 root.windowShares = Math.max(0, root.windowShares + d);
             else
                 root.monitorShares = Math.max(0, root.monitorShares + d);

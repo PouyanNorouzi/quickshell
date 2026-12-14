@@ -123,6 +123,16 @@ FocusScope {
         value: root.anchorPos
         restoreMode: Binding.RestoreNone
     }
+    // Re-anchoring while open (another tray item's menu) slides sideways
+    // instead of jumping.
+    Behavior on latchedAnchor {
+        enabled: root.progress >= 1
+
+        NumberAnimation {
+            duration: root.openDuration
+            easing.type: Theme.anim.easeOpen
+        }
+    }
 
     // Position along the edge (x for top/bottom, y for left/right).
     readonly property int along: {

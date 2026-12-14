@@ -236,9 +236,12 @@ Singleton {
         function demo(on: bool): void {
             root.demo = on;
         }
+        // For "tray", x also stands in for the tray item (payload), so two
+        // clicks at different x switch items like real tray icons do.
         function click(name: string, x: real): void {
             root.toggle(name, Screens.list[0] ?? null, {
-                x: x
+                x: x,
+                payload: name === "tray" ? x : null
             });
         }
         function state(): string {

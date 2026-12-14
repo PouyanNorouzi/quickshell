@@ -32,22 +32,11 @@ Item {
         return t.replace(/__|_/g, m => m === "__" ? "_" : "");
     }
 
-    // Icon URL actually drawn. Theme icons missing from the Qt theme would
-    // draw the placeholder checker, so fall back to the non-symbolic name
-    // or drop the icon. Other URLs pass through unchanged.
-    readonly property string resolvedIcon: {
-        const prefix = "image://icon/";
-        const src = root.iconSource;
-        if (!src.startsWith(prefix))
-            return src;
-        const name = src.substring(prefix.length).split("?")[0];
-        if (name === "" || name.startsWith("/") || Quickshell.hasThemeIcon(name))
-            return src;
-        const plain = name.replace(/-symbolic$/, "");
-        if (plain !== name && Quickshell.hasThemeIcon(plain))
-            return Quickshell.iconPath(plain);
-        return "";
-    }
+    // Icon URL actually drawn (see MenuIcons).
+    readonly property string resolvedIcon: MenuIcons.resolve(root.iconSource)
+    // Keep the icon slot even without an icon, so text lines up with rows
+    // that have one.
+    property bool reserveIcon: false
 
     readonly property bool isBack: glyph === Theme.icons.chevronLeft
 
@@ -86,14 +75,19 @@ Item {
             font.family: Theme.font.icon
             font.pixelSize: Theme.font.iconSize
         }
-        Image {
-            visible: root.resolvedIcon !== "" && status === Image.Ready
+        Item {
+            visible: root.reserveIcon || (root.resolvedIcon !== "" && img.status === Image.Ready)
             anchors.verticalCenter: parent.verticalCenter
             width: Theme.font.iconSize
             height: Theme.font.iconSize
-            source: root.resolvedIcon
-            sourceSize.width: Theme.font.iconSize
-            sourceSize.height: Theme.font.iconSize
+            Image {
+                id: img
+                visible: root.resolvedIcon !== "" && status === Image.Ready
+                anchors.fill: parent
+                source: root.resolvedIcon
+                sourceSize.width: Theme.font.iconSize
+                sourceSize.height: Theme.font.iconSize
+            }
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter

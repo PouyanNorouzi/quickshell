@@ -118,6 +118,8 @@ Item {
         return model.values;
     }
     readonly property var entries: valuesOf(opener.children)
+    // Any entry of this level has a drawable icon: all rows reserve the slot.
+    readonly property bool anyIcon: entries.some(e => !e.isSeparator && MenuIcons.resolve(e.icon) !== "")
     // A separator is dropped when leading, trailing or doubled.
     function sepHidden(i: int): bool {
         const e = entries;
@@ -198,6 +200,7 @@ Item {
                         enabled: item.modelData.enabled
                         text: item.modelData.text
                         iconSource: item.modelData.icon
+                        reserveIcon: root.anyIcon
                         mark: item.modelData.buttonType === QsMenuButtonType.RadioButton ? (item.modelData.checkState === Qt.Checked ? Theme.popout.radioOn : Theme.popout.radioOff) : item.modelData.buttonType === QsMenuButtonType.CheckBox ? (item.modelData.checkState === Qt.Checked ? Theme.popout.checkOn : Theme.popout.checkOff) : ""
                         glyph: item.modelData.hasChildren ? Theme.icons.chevronRight : ""
                         hasSubmenu: item.modelData.hasChildren

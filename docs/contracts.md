@@ -337,8 +337,8 @@ own stack height). Defaults keep the old behaviour.
 
 ## Wave 4b notes
 
-- Dev IPC (QS_DEBUG=1 only): `svc-osd put <kind> <value> <muted>` (exists
-  while the OSD content is loaded; `debug demo true` first keeps it up),
+- Dev IPC (QS_DEBUG=1 only): `svc-osd put <kind> <value> <muted>` (one
+  handler in services/OsdState.qml; `debug demo true` first keeps the OSD up),
   `svc-power` (`key <up|down|enter|esc>`, `state`), `svc-apps` (above).
 - Power menu: ↑/↓ + Enter/Space (auto-repeat ignored), click runs a row;
   confirm rows arm on the first press, run on the second; moving or Esc

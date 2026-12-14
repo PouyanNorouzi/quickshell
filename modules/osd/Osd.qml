@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import qs.config
 import qs.services
 
@@ -88,14 +87,5 @@ Item {
         color: OsdState.muted ? Theme.alert : Theme.text
         font.family: Theme.font.icon
         font.pixelSize: Theme.font.osdIconSize
-    }
-
-    // Dev only (QS_DEBUG=1): `svc-osd put <kind> <value> <muted>`.
-    IpcHandler {
-        enabled: Quickshell.env("QS_DEBUG") === "1" && Screens.focused === root.screen
-        target: "svc-osd"
-        function put(kind: string, value: real, muted: bool): void {
-            OsdState.show(kind, value, muted, "DP-1");
-        }
     }
 }

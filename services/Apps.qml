@@ -15,8 +15,8 @@ Singleton {
     readonly property string terminal: "kitty"
     // Recents kept in the state file.
     readonly property int maxRecents: 40
-    // Dev: log the argv instead of running it; QS_APPS_STATE moves the file.
-    readonly property bool dryRun: Quickshell.env("QS_APPS_DRYRUN") === "1"
+    // Dev (needs QS_DEBUG=1 too): log the argv instead of running it; QS_APPS_STATE moves the file.
+    readonly property bool dryRun: Quickshell.env("QS_DEBUG") === "1" && Quickshell.env("QS_APPS_DRYRUN") === "1"
     readonly property string statePathOverride: Quickshell.env("QS_APPS_STATE") || ""
     readonly property string statePathUsed: root.statePathOverride !== "" ? root.statePathOverride : Quickshell.statePath("apps-recents.json")
 
@@ -27,8 +27,9 @@ Singleton {
         return model.values;
     }
 
-    // Searchable records of every displayable entry; rebuilt when the
-    // desktop entry list changes.
+    // Searchable records of every displayable entry. Reads `.values` of the
+    // model (it has valuesChanged), so it is rebuilt when the entry list
+    // changes; there is no other signal in 0.3.2 (applications is constant).
     readonly property var index: {
         const out = [];
         const apps = root.listOf(DesktopEntries.applications);
@@ -107,7 +108,9 @@ Singleton {
         return 0;
     }
 
-    // Bonus for recently and often launched apps (below one match tier).
+    // Bonus for recently and often launched apps: up to about 150 points, more
+    // than the 100-point gap between match tiers, so a recent word-start match
+    // can beat an unused prefix match (but not an exact name match).
     function recentBonus(id: string): int {
         const list = root.recents;
         for (let i = 0; i < list.length; i++) {
@@ -213,7 +216,11 @@ Singleton {
             try {
                 const d = JSON.parse(store.text());
                 if (Array.isArray(d.recents))
-                    root.recents = d.recents.filter(x => typeof x.id === "string").slice(0, root.maxRecents);
+                    root.recents = d.recents.filter(x => x && typeof x.id === "string").map(x => ({
+                                id: x.id,
+                                count: Number(x.count) || 1,
+                                last: Number(x.last) || 0
+                            })).slice(0, root.maxRecents);
             } catch (e) {
                 console.warn("apps: bad recents file: " + e);
             }

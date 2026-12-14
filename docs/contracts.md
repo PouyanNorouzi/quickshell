@@ -154,6 +154,7 @@ IPC (`qs ipc call <target> <fn>`):
 |---|---|
 | `launcher`, `controlcenter`, `calendar`, `power` | `toggle`, `open`, `close` |
 | `notifications` | `toggle` (closes only if already at notifications), `open`, `close` |
+| `brightness` | `up`, `down` (step the focused monitor by `Theme.bar.brightnessStep`) |
 | `dnd` | `toggle`, `enable`, `disable` (call Notifs) |
 | `debug` (dev, only with `QS_DEBUG=1`) | `edges <list>` (`top,corner,right,bottom,left`, `all`, `none`), `demo <bool>` (show toast + OSD stubs), `click <panel> <x>` (open like a mouse click at x on the first shell screen), `state` (JSON) |
 

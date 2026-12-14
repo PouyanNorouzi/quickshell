@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.SystemTray
+import qs.config
 
 // Which panel is open, on which screen, and how it was opened. Only one
 // panel is open at a time; opening one closes the other. Holds the
@@ -201,6 +202,19 @@ Singleton {
         function close(): void {
             if (root.current === "power")
                 root.close();
+        }
+    }
+
+    IpcHandler {
+        target: "brightness"
+
+        // Step the focused monitor (Brightness clamps, coalesces, and emits
+        // adjusted, which shows the OSD).
+        function up(): void {
+            Brightness.step(Screens.roleOf(Screens.focused), Theme.bar.brightnessStep);
+        }
+        function down(): void {
+            Brightness.step(Screens.roleOf(Screens.focused), -Theme.bar.brightnessStep);
         }
     }
 

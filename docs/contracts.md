@@ -177,7 +177,9 @@ member; this is the summary.
 
 - **Hypr**: `activeTitle`, `activeAppId`, `activeIcon`, `focusedMonitor`;
   `workspacesOn(monitor)` -> `[{ id, name, icon, active, focused, urgent,
-  hasWindows }]` (1–5 plus higher with windows, per monitor);
+  hasWindows }]` (per monitor, see the rule in `Hypr.qml`: a monitor
+  shows the workspaces Hyprland has on it, ids ≤ 5 always, higher ids
+  only with windows or while active; DP-1 also lists missing 1–5);
   `activate(id)`.
 - **Focus** (read-only, never a toggle): `text`, `cls` (`locked` / `open` /
   `unavailable`), `tooltip`, `title`, `degraded`, `locked`, `visible`.
@@ -187,7 +189,7 @@ member; this is the summary.
   `"mic"`, not on startup); `setVolume`, `changeVolume(delta)`,
   `toggleMute`, `setMicVolume`, `toggleMicMute`, `setDefaultSink`,
   `setDefaultSource`, `setStreamVolume(node, v)`, `toggleStreamMute(node)`.
-- **Media**: `available`, `player`, `title`, `artist`, `album`, `artUrl`,
+- **Media** (ignores the `playerctld` proxy player): `available`, `player`, `title`, `artist`, `album`, `artUrl`,
   `playing`, `position`, `length` (s), `canPlay`, `canNext`,
   `canPrevious`; `playPause`, `next`, `previous`.
 - **Brightness** (disabled until focus-display has commands): `available`
@@ -197,13 +199,17 @@ member; this is the summary.
 - **Network**: `connected`, `wired`, `hasWifi`, `wifiEnabled`,
   `wifiConnected`, `ssid`, `strength`, `networks` (`[{ name, strength,
   secured, connected, known, network }]`), `scanning`; `setWifiEnabled`,
-  `toggleWifi`, `scan`, `connectTo(entry, password)`, `disconnectWifi`.
+  `toggleWifi`, `scan`, `stopScan`, `connectTo(entry, password)`,
+  `disconnectWifi`. Scanning runs from `scan()` until `stopScan()`: the
+  Wi-Fi list calls `scan()` when it opens and `stopScan()` when it closes.
   Hide every Wi-Fi control while `hasWifi` is false.
 - **Bluetooth**: `available`, `enabled`, `connectedCount`,
   `connectedName`; `setEnabled`, `toggle`.
 - **NightLight**: `available`, `state` (`off` / `manual` / `wind_down` /
   `bedtime`), `phase`, `temperature`, `active`, `readOnly`, `hint`,
-  `busy`; `setOn(bool)` (no-op while `readOnly`).
+  `busy`; `setOn(bool)` (no-op while `readOnly`, unavailable or busy).
+  Dev: env `QS_FOCUS_DISPLAY` replaces the command path, for testing
+  against a fake script.
 - **KeepAwake**: `active`; `setActive`, `toggle`. The overlay owns the
   `IdleInhibitor` (it needs a window) and binds it to `active`.
 - **Notifs**: `history` (newest first), `toasts` (oldest first, max
@@ -221,6 +227,13 @@ member; this is the summary.
   (`wantShown: OsdState.shown`). Wave 2 calls `show()` from
   `Audio.adjusted` / `Brightness.adjusted`. (Named OsdState because the
   module is called Osd.)
+- **Dev state (QS_DEBUG=1)**: each wave 2 service has an IpcHandler
+  `svc-<name>` (`svc-hypr`, `svc-focus`, `svc-audio` (incl. OsdState),
+  `svc-media`, `svc-network`, `svc-bluetooth`, `svc-nightlight`,
+  `svc-notifs`) with `state()` returning JSON. Some have small dev
+  functions (e.g. `svc-nightlight set <bool>`). Singletons are created on
+  first use, so a target exists only once some module references its
+  service (Bluetooth and NightLight: from the control center on).
 - **Session**: `actions` (`[{ id, label, command, confirm }]`, the power
   menu in order); `run(id)`.
 - **Apps**: `search(text)` -> DesktopEntry list, best first;
@@ -271,6 +284,10 @@ outline when it is true; panels don't manage selection yet.
   for every use. Correct code; see `docs/progress.md` for the fix that is
   waiting for approval. New groups are typed inline components (see
   `Theme.surface`) so lint checks them.
+- qmllint does not know `UntypedObjectModel.values` (Pipewire nodes,
+  Mpris players, Networking devices, Bluetooth devices, ...). Read it
+  through a small untyped helper, e.g. `function listOf(model: var): var
+  { return model.values; }`, as the wave 2 services do.
 - `import Quickshell.Hyprland` fails in qmllint (the umbrella module's
   qmltypes is empty). Import `Quickshell.Hyprland._Ipc` (exports
   `Hyprland`, `HyprlandMonitor`, ...) or `Quickshell.Hyprland._FocusGrab`

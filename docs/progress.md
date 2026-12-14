@@ -149,3 +149,63 @@ Open for the orchestrator:
   separate toggle, do-not-disturb is the way to silence toasts.
 - OSD keeps showing while do-not-disturb is on (user, 2026-12-13).
   design.md and the wave 4a row of build-plan.md are updated.
+
+## 2026-12-13 — Wave 2 (services)
+
+Merged: Hypr + Focus, Audio + Media + OsdState triggers, Network +
+Bluetooth + NightLight (KeepAwake and Brightness unchanged), then Notifs.
+Fresh review (Sonnet 5.5 / high) found two real Audio bugs and smaller
+issues; all fixed in a second round by the original builders, except a
+missing `focus-display` logging a warning per poll (accepted: the wrapper
+is installed).
+
+Decisions and facts:
+- Workspaces per monitor (rule in `Hypr.qml`): a monitor lists the
+  workspaces Hyprland has on it; ids ≤ 5 always, higher ids only with
+  windows or while active; DP-1 also lists 1–5 that don't exist yet.
+  Today: DP-1 1–5, HDMI-A-1 9. Needs the user's OK at review.
+- Hypr refreshes toplevels 300 ms after start (activeToplevel is null
+  until the first focus event); `hasWindows` uses `ws.toplevels`
+  (`lastIpcObject.windows` doesn't refresh).
+- Focus: JSON has no `title`, so the card title is "" for now.
+- Screen share comes from Hyprland's `screencast` event, not Pipewire
+  (0.3.2 leaves video stream nodes Untracked with empty properties). Real
+  format: `screencast>>1,region` / `screencastv2>>1,region,<output>`.
+  Verified end to end with wf-recorder on the headless monitor (careful:
+  wf-recorder ignores SIGINT while finalising; kill -9 it after). No app
+  names (`screenApps` is "Screen"/"Window"); a share running before the
+  shell starts is not detected.
+- Mic privacy binds capture streams (properties are empty until bound).
+  This PC has a mic but **no default source**, so mic volume/mute, the
+  mic OSD and the Mute mic tile have no device; untested.
+- Media ignores the `playerctld` proxy player.
+- Network: Wi-Fi entries keep identity (fields update in place); `scan()`
+  waits for Wi-Fi to be enabled; `stopScan()` added. Wi-Fi untested (no
+  device). Bluetooth adapter exists and is on; toggling untested.
+- NightLight tested against a fake `focus-display` (`QS_FOCUS_DISPLAY`);
+  the real one reports unavailable today. Focus has `QS_FOCUS_BIN`.
+- Notifs: sender `expireTimeout` ignored (6 s low/normal, critical
+  sticky); toast expiry only hides the toast; every `-r` replacement
+  counts as a fresh arrival; history capped at `Theme.maxHistory` (100);
+  history + DND survive a reload (PersistentProperties). Notes for wave
+  4a: icon from `notification.image`, progress from `hints.value`, the
+  control center calls `markAllRead()`, bind actions to
+  `notification.actions`.
+- Singletons are lazy: Bluetooth and NightLight (and their `svc-*`
+  targets) exist only once a module references them (control center).
+- Tooling: `tools/locked.sh` for multi-step sessions (no longer leaks
+  the lock to daemons), dunst restart recipe `setsid dunst ... 9>&-`,
+  run/snap filter `playerctld` and notification-name-taken warnings,
+  `.qmlls.ini` untracked. `dbus-run-session` gives a private bus for
+  notification tests without stopping dunst.
+
+Verified by the orchestrator: lint clean, run clean on both roles, real
+DP-1 bar + OSD on a volume change (volume restored), real HDMI-A-1
+compact bar, service workspace lists match hyprctl, screen-share
+detection on/off with a real capture.
+
+Side effects: a Hypr test left DP-1 on workspace 2 (was 3) with keyboard
+focus on DP-1; dunst was restarted during Notifs tests (now a normal
+setsid copy, autostart unchanged).
+
+Next: wave 3 (bar) in a new session, after the user's review.

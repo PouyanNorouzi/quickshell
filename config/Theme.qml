@@ -277,4 +277,17 @@ Singleton {
     // Appended by wave 4a fix (popouts): volume glyph thresholds.
     readonly property real volumeLowAt: 0.33
     readonly property real volumeMidAt: 0.66
+
+    // Appended by wave 4b (OSD)
+    readonly property OsdTokens osd: OsdTokens {}
+    component OsdTokens: QtObject {
+        readonly property int padTop: 18
+        readonly property int padBottom: 16
+        readonly property int gap: 12
+        readonly property int trackWidth: 6
+        readonly property int trackRadius: 3
+        // Percent suffix-free value text; the muted volume shows this instead.
+        readonly property string mutedText: "mute"
+        readonly property real mutedFillOpacity: 0.4
+    }
 }

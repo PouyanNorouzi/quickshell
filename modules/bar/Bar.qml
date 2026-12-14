@@ -13,6 +13,7 @@ Item {
     required property string role
 
     Row {
+        id: left
         anchors.left: parent.left
         anchors.leftMargin: Theme.size.frame + Theme.size.padding
         anchors.verticalCenter: parent.verticalCenter
@@ -24,10 +25,14 @@ Item {
         }
         WindowTitle {
             screen: root.screen
+            monitor: root.role
+            // Stay clear of the centre group (and a padding gap).
+            maxWidth: Math.max(0, centre.x - Theme.size.padding - left.x - x)
         }
     }
 
     Row {
+        id: centre
         anchors.centerIn: parent
         spacing: Theme.size.padding
 
@@ -43,7 +48,7 @@ Item {
         anchors.right: parent.right
         anchors.rightMargin: Theme.size.frame + Theme.size.padding
         anchors.verticalCenter: parent.verticalCenter
-        spacing: Theme.size.padding
+        spacing: Theme.bar.itemGap
 
         Privacy {
             screen: root.screen

@@ -37,10 +37,20 @@ Singleton {
     }
     readonly property var _toplevel: Hyprland.activeToplevel ?? (_focusEventSeen ? null : _startupToplevel)
 
+    // Last window that had focus, per monitor role (updated on focus events).
+    property var _lastOn: ({})
+
     Connections {
         target: Hyprland
         function onActiveToplevelChanged() {
             root._focusEventSeen = true;
+            const t = Hyprland.activeToplevel;
+            const m = t?.workspace?.monitor?.name;
+            if (t && m) {
+                const next = Object.assign({}, root._lastOn);
+                next[root._roleOf(m)] = t;
+                root._lastOn = next;
+            }
         }
     }
 
@@ -61,15 +71,64 @@ Singleton {
     // App id / class of the focused window, for its icon ("" when none).
     readonly property string activeAppId: _toplevel?.lastIpcObject?.class || (_toplevel?.wayland?.appId ?? "")
     // Icon path for the focused window's app ("" when unknown).
-    readonly property string activeIcon: {
-        if (activeAppId === "")
+    readonly property string activeIcon: _iconFor(activeAppId)
+
+    function _iconFor(appId: string): string {
+        if (appId === "")
             return "";
         // Re-evaluate once the desktop entries have loaded.
         const loaded = DesktopEntries.applications.values.length;
-        const e = loaded > 0 ? DesktopEntries.heuristicLookup(activeAppId) : null;
-        const name = e?.icon || activeAppId.toLowerCase();
+        const e = loaded > 0 ? DesktopEntries.heuristicLookup(appId) : null;
+        const name = e?.icon || appId.toLowerCase();
         return Quickshell.iconPath(name, true);
     }
+    // The window shown for `monitor` (a role such as "DP-1"): the last
+    // focused window on that monitor's active workspace, else the most
+    // recently focused one there; null on an empty workspace. Like Waybar's
+    // separate-outputs.
+    function _toplevelOn(monitor: string): var {
+        let ws = null;
+        for (const m of Hyprland.monitors.values) {
+            if (_roleOf(m.name) === monitor) {
+                ws = m.activeWorkspace;
+                break;
+            }
+        }
+        if (!ws)
+            return null;
+        const list = ws.toplevels.values;
+        if (list.length === 0)
+            return null;
+        const last = _lastOn[monitor];
+        if (last && last.workspace === ws && list.indexOf(last) >= 0)
+            return last;
+        if (_toplevel && _toplevel.workspace === ws)
+            return _toplevel;
+        let best = list[0];
+        for (const t of list) {
+            const h = t.lastIpcObject?.focusHistoryID ?? 1000;
+            if (h < (best.lastIpcObject?.focusHistoryID ?? 1000))
+                best = t;
+        }
+        return best;
+    }
+
+    // Title of the window on `monitor` ("" when none). Reactive when bound.
+    function activeTitleOn(monitor: string): string {
+        return _toplevelOn(monitor)?.title ?? "";
+    }
+
+    // App id / class of the window on `monitor` ("" when none).
+    function activeAppIdOn(monitor: string): string {
+        const t = _toplevelOn(monitor);
+        return t?.lastIpcObject?.class || (t?.wayland?.appId ?? "");
+    }
+
+    // Icon path for the app of the window on `monitor` ("" when unknown).
+    function activeIconOn(monitor: string): string {
+        return _iconFor(activeAppIdOn(monitor));
+    }
+
     // Name of Hyprland's focused monitor.
     readonly property string focusedMonitor: Hyprland.focusedMonitor?.name ?? ""
 
@@ -130,6 +189,14 @@ Singleton {
                 activeAppId: root.activeAppId,
                 activeIcon: root.activeIcon,
                 focusedMonitor: root.focusedMonitor,
+                titleOn: {
+                    "DP-1": root.activeTitleOn("DP-1"),
+                    "HDMI-A-1": root.activeTitleOn("HDMI-A-1")
+                },
+                iconOn: {
+                    "DP-1": root.activeIconOn("DP-1"),
+                    "HDMI-A-1": root.activeIconOn("HDMI-A-1")
+                },
                 workspacesOn: ws
             });
         }

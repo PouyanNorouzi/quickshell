@@ -3,10 +3,9 @@ import Quickshell
 import qs.config
 import qs.services
 
-// STUB (wave 3). Workspace icons for this monitor from
-// Hypr.workspacesOn(monitor): active = accent pill with the icon in
-// textOnAccent, others muted with a panel hover fill, urgent icon in alert.
-// Click switches (Hypr.activate); scroll does nothing.
+// Workspace icons for this monitor from Hypr.workspacesOn(monitor): active =
+// accent pill with the icon in textOnAccent, others muted with a panel hover
+// fill, urgent icon in alert. Click switches; scroll does nothing.
 Item {
     id: root
 
@@ -16,22 +15,39 @@ Item {
     required property string monitor
 
     implicitWidth: row.implicitWidth
-    implicitHeight: row.implicitHeight
+    implicitHeight: Theme.bar.itemHeight
 
     Row {
         id: row
-        spacing: Theme.size.spacing
+        spacing: Theme.bar.itemGap
 
         Repeater {
-            // Placeholder: the first five icons until Hypr is filled in.
-            model: Theme.workspaceIcons.slice(0, 5)
+            model: Hypr.workspacesOn(root.monitor)
 
-            Text {
-                required property string modelData
-                text: modelData
-                color: Theme.muted
-                font.family: Theme.font.icon
-                font.pixelSize: Theme.font.iconSize
+            Rectangle {
+                id: pill
+                required property var modelData
+
+                width: glyph.implicitWidth + 2 * (modelData.active ? Theme.bar.activePadX : Theme.bar.itemPadX)
+                height: Theme.bar.itemHeight
+                radius: Theme.bar.itemRadius
+                color: modelData.active ? Theme.accent : (area.containsMouse ? Theme.panel : Theme.transparent)
+
+                Text {
+                    id: glyph
+                    anchors.centerIn: parent
+                    text: pill.modelData.icon
+                    font.family: Theme.font.icon
+                    font.pixelSize: Theme.font.iconSize
+                    color: pill.modelData.active ? Theme.textOnAccent : (pill.modelData.urgent ? Theme.alert : Theme.muted)
+                }
+
+                MouseArea {
+                    id: area
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: Hypr.activate(pill.modelData.id)
+                }
             }
         }
     }

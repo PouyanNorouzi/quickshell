@@ -350,5 +350,7 @@ Singleton {
         // Power menu: what the armed row says, by the way it was armed.
         readonly property string confirmByKey: "Press Enter again to confirm"
         readonly property string confirmByClick: "Click again to confirm"
+        // Delay of KeyNav.later(): 0 = the next turn of the event loop (ms).
+        readonly property int defer: 0
     }
 }

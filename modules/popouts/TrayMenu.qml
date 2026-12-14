@@ -61,7 +61,7 @@ Item {
         root.selectPending = byKey;
         root.selectKey = key;
         nav.select(null);
-        Qt.callLater(root.trySelect);
+        nav.later(root.trySelect);
     }
     function trySelect(): void {
         if (!root.selectPending)
@@ -168,7 +168,7 @@ Item {
             Repeater {
                 id: rows
                 model: opener.children
-                onItemAdded: Qt.callLater(root.trySelect)
+                onItemAdded: nav.later(root.trySelect)
 
                 TrayEntry {
                     id: item

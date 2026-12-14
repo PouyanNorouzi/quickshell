@@ -104,7 +104,7 @@ Item {
     Component.onCompleted: {
         Notifs.markAllRead();
         // After the first layout pass, so the sections have their positions.
-        Qt.callLater(() => {
+        nav.later(() => {
             root.scrollToSection(false);
             if (Panels.byKeyboard)
                 nav.afterShown(root.selectSection);

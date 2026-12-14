@@ -83,6 +83,26 @@ Item {
     // Run `fn` once the panel content is visible (it is hidden while the
     // surface grows, and hidden items can't be selected).
     property var whenShown: null
+
+    // Run `fn` on the next turn of the event loop, only while this nav
+    // exists: the timer dies with the panel content, so nothing queued here
+    // runs on a destroyed panel (a queued Qt call-later would).
+    property var queued: []
+    function later(fn: var): void {
+        if (!nav.queued.includes(fn))
+            nav.queued = nav.queued.concat([fn]);
+        laterTimer.restart();
+    }
+    Timer {
+        id: laterTimer
+        interval: Theme.keyNav.defer
+        onTriggered: {
+            const fns = nav.queued;
+            nav.queued = [];
+            for (const fn of fns)
+                fn();
+        }
+    }
     function afterShown(fn: var): void {
         if (nav.visible)
             fn();
@@ -94,7 +114,7 @@ Item {
             const fn = nav.whenShown;
             nav.whenShown = null;
             // Later: the rest of the panel turns visible after this item.
-            Qt.callLater(fn);
+            nav.later(fn);
         }
     }
 
@@ -253,10 +273,10 @@ Item {
     Connections {
         target: nav.current
         function onVisibleChanged(): void {
-            Qt.callLater(nav.restore);
+            nav.later(nav.restore);
         }
         function onEnabledChanged(): void {
-            Qt.callLater(nav.restore);
+            nav.later(nav.restore);
         }
     }
 
@@ -264,7 +284,7 @@ Item {
     // once the rebuilt rows exist.
     onCurrentChanged: {
         if (!nav.current && nav.lastIndex >= 0)
-            Qt.callLater(nav.restore);
+            nav.later(nav.restore);
     }
 
     // Dev only (QS_DEBUG=1): feed keys to the open panel without real input.

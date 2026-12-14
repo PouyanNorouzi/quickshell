@@ -33,19 +33,11 @@ Item {
     required property int maxWidth
     required property int maxHeight
 
-    // The host shows the surface while this is true.
-    readonly property bool wantShown: Notifs.toasts.length > 0
+    // The host shows the surface while this is true. Hidden while the control
+    // center is open on this screen; pending toasts come back when it closes.
+    readonly property bool wantShown: Notifs.toasts.length > 0 && !Panels.isOpen("controlcenter", screen)
 
-    // As wide as the control center while it is open on this screen: the
-    // stack is drawn over its lower end, and a narrower stack would leave
-    // slivers of its rows showing at the stack's left edge.
-    implicitWidth: Panels.isOpen("controlcenter", screen) ? Theme.size.controlCenterWidth : Theme.surface.toastWidth
-    Behavior on implicitWidth {
-        NumberAnimation {
-            duration: Theme.anim.panelOpen
-            easing.type: Theme.anim.easeOpen
-        }
-    }
+    implicitWidth: Theme.surface.toastWidth
     implicitHeight: stack.height
 
     // One row per block on screen: { uid, leaving, animateIn }. The entries

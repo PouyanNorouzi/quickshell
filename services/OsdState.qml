@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.config
 
 // What the OSD shows and whether it is up. The Osd module only renders this;
@@ -58,5 +59,14 @@ Singleton {
     Timer {
         id: hideTimer
         interval: Theme.anim.osdHide
+    }
+
+    // Dev only (QS_DEBUG=1): `svc-osd put <kind> <value> <muted>`.
+    IpcHandler {
+        enabled: Quickshell.env("QS_DEBUG") === "1"
+        target: "svc-osd"
+        function put(kind: string, value: real, muted: bool): void {
+            root.show(kind, value, muted, "DP-1");
+        }
     }
 }

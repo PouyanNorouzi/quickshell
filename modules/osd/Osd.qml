@@ -17,10 +17,8 @@ Item {
 
     readonly property bool wantShown: OsdState.shown
 
-    // Attached to the left edge the first Theme.size.frame px are the frame
-    // strip; over a fullscreen window the card stands alone.
-    readonly property bool standalone: Screens.focused === screen && Screens.hasFullscreen(screen)
-    readonly property real inset: standalone ? 0 : Theme.size.frame
+    // The host already places this item after the frame strip (attached) or
+    // at the card edge (standalone), so no inset is needed in either case.
 
     readonly property bool isMic: OsdState.kind === "mic"
     readonly property bool isVolume: OsdState.kind === "volume"
@@ -45,7 +43,6 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.leftMargin: root.inset
         anchors.topMargin: Theme.osd.padTop
         anchors.bottomMargin: Theme.osd.padBottom
         spacing: Theme.osd.gap
@@ -87,7 +84,6 @@ Item {
     Text {
         visible: root.isMic
         anchors.centerIn: parent
-        anchors.horizontalCenterOffset: root.inset / 2
         text: root.glyph
         color: OsdState.muted ? Theme.alert : Theme.text
         font.family: Theme.font.icon

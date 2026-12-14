@@ -30,6 +30,7 @@ after wave 1 starts in a fresh session that reads `docs/progress.md` first.
 | 2 Services | ∥ `Hypr` + `Focus` | Sonnet 5.5 / low | 2 |
 | | ∥ `Audio` + `Media` | Sonnet 5.5 / medium | 2 |
 | | ∥ `Network` + `Bluetooth` + `NightLight` + `KeepAwake` + `Brightness` (disabled) | Sonnet 5.5 / medium | 2, 4 |
+| | later: `Brightness` through `focus-display`, once it had the commands | Sonnet 5.5 / medium | 2 |
 | | then `Notifs` | Sonnet 5.5 / high | 5 |
 | 3 Bar | ∥ bar left + centre, compact HDMI bar | Sonnet 5.5 / medium | 2 |
 | | ∥ bar right modules | Sonnet 5.5 / medium | 2 |
@@ -97,13 +98,12 @@ the `IpcHandler`s. Only one panel can be open at a time.
   (count only for now) and the power icon. Each reads its service.
 - [ ] The compact bar on HDMI-A-1.
 - [ ] Brightness is read and set only through `focus-display` (design:
-  Brightness). Until `focus-display` implements that, show the brightness
-  icons disabled and don't call any DDC script, not even to read. Once it
-  does, coalesce set requests: at most one every 300 ms per monitor.
+  Brightness), never a DDC script, not even to read. The icons read the
+  `Brightness` service and are disabled while it can't report their
+  monitor.
 - [ ] **Done when:** the bar shows the same information Waybar shows today
   on both monitors, and it updates live (switch workspace, change volume,
-  play media, unplug the network). Brightness counts once `focus-display`
-  provides it; until then its icons are disabled.
+  play media, unplug the network, scroll the brightness).
 
 ## 3. Panels, popouts and IPC
 
@@ -126,8 +126,9 @@ the `IpcHandler`s. Only one panel can be open at a time.
 
 - [ ] Toggles: Wi-Fi, Bluetooth, DND, night light, keep awake, mute mic.
 - [ ] Sliders: volume, mic, DP-1 and HDMI-A-1 brightness. The brightness
-  sliders read and set brightness through `focus-display`, and are disabled
-  until it provides that (design: Brightness).
+  sliders read and set brightness through the `Brightness` service, and a
+  slider is disabled while its monitor's level is unknown (design:
+  Brightness).
 - [ ] Focus card, media card, notification list (from milestone 5's
   service; show it empty until then).
 - [ ] Night light: `services/NightLight.qml` polls
@@ -139,8 +140,9 @@ the `IpcHandler`s. Only one panel can be open at a time.
   `hyprctl hyprsunset` or change the display temperature any other way.
 - [ ] **Done when:** every control changes the real system state and shows
   changes made from outside the shell. The exception is the night light
-  tile during `wind_down`/`bedtime`, which is read-only by design, and
-  the brightness sliders until `focus-display` provides brightness.
+  tile during `wind_down`/`bedtime`, which is read-only by design.
+  Brightness changes from outside show up within about 30 s (the
+  companion's read interval).
 
 ## 5. Notifications
 
@@ -158,12 +160,11 @@ the `IpcHandler`s. Only one panel can be open at a time.
 ## 6. OSD
 
 - [ ] Left-edge vertical OSD for volume, mic mute and DDC brightness. It
-  also reacts to changes from keybinds and media keys. The brightness case
-  waits until `focus-display` reports brightness (design: Brightness).
+  also reacts to changes from keybinds and media keys, and to brightness
+  changes the `Brightness` service reports (design: Brightness).
 - [ ] **Done when:** `wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+` and the
-  mute keys show the OSD (and brightness changes do too, once
-  `focus-display` reports them), and `wpctl-volume-wob.sh` is no longer
-  needed.
+  mute keys show the OSD, a brightness scroll shows it too, and
+  `wpctl-volume-wob.sh` is no longer needed.
 
 ## 7. Launcher
 
@@ -190,6 +191,9 @@ Do this only with the user's go-ahead.
 
 - [ ] Start Quickshell from `hyprland.lua` and remove the Waybar start.
 - [ ] Remove dunst from autostart (if not already done in milestone 5).
+- [ ] Rebind the brightness keys so they go through `focus-display` (for
+  example through a shell IPC call, so the OSD shows at once) instead of
+  the current DDC script (design: Brightness).
 - [ ] Leave `~/.config/waybar` in place so the user can roll back by hand.
 - [ ] **Done when:** after a re-login, the shell starts on both monitors
   with no Waybar, dunst or wob.

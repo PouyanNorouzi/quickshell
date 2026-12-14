@@ -191,10 +191,18 @@ member; this is the summary.
 - **Media** (ignores the `playerctld` proxy player): `available`, `player`, `title`, `artist`, `album`, `artUrl`,
   `playing`, `position`, `length` (s), `canPlay`, `canNext`,
   `canPrevious`; `playPause`, `next`, `previous`.
-- **Brightness** (disabled until focus-display has commands): `available`
-  (false), `monitors`, `levels`, `level(monitor)` (-1 unknown),
-  `setLevel(monitor, v)`, `step(monitor, delta)`; signal
-  `adjusted(monitor, value)`.
+- **Brightness** (through `focus-display`; design: Brightness):
+  `available` (the companion reports at least one monitor), `monitors`,
+  `levels`, `limits` (0..1 per monitor, missing = unknown),
+  `level(monitor)` and `limit(monitor)` (-1 unknown), `known(monitor)`
+  (level and limit both known: enable that monitor's controls),
+  `setLevel(monitor, v)` (clamped to 0..limit, rounded to a whole percent,
+  coalesced to one call per `Theme.anim.brightnessCoalesce` ms per monitor,
+  latest value wins; no-op while not `known`), `step(monitor, delta)`;
+  signal `adjusted(monitor, value)` (the shell's own sets at once, outside
+  changes when a poll sees them; not for the first known value). It reads
+  NightLight's status poll (`NightLight.status`) instead of polling
+  `focus-display` itself.
 - **Network**: `connected`, `wired`, `hasWifi`, `wifiEnabled`,
   `wifiConnected`, `ssid`, `strength`, `networks` (`[{ name, strength,
   secured, connected, known, network }]`), `scanning`; `setWifiEnabled`,
@@ -207,6 +215,10 @@ member; this is the summary.
 - **NightLight**: `available`, `state` (`off` / `manual` / `wind_down` /
   `bedtime`), `phase`, `temperature`, `active`, `readOnly`, `hint`,
   `busy`; `setOn(bool)` (no-op while `readOnly`, unavailable or busy).
+  It owns the one `focus-display status --json` poll: `status` is the last
+  parsed status object (`{}` when unreadable), and `apply(text)` takes
+  status JSON printed by any `focus-display` command (Brightness passes
+  the output of its sets).
   Dev: env `QS_FOCUS_DISPLAY` replaces the command path, for testing
   against a fake script.
 - **KeepAwake**: `active`; `setActive`, `toggle`. The overlay owns the
@@ -228,7 +240,7 @@ member; this is the summary.
   module is called Osd.)
 - **Dev state (QS_DEBUG=1)**: each wave 2 service has an IpcHandler
   `svc-<name>` (`svc-hypr`, `svc-focus`, `svc-audio` (incl. OsdState),
-  `svc-media`, `svc-network`, `svc-bluetooth`, `svc-nightlight`,
+  `svc-media`, `svc-network`, `svc-bluetooth`, `svc-nightlight`, `svc-brightness`,
   `svc-notifs`) with `state()` returning JSON. Some have small dev
   functions (e.g. `svc-nightlight set <bool>`). Singletons are created on
   first use, so a target exists only once some module references its

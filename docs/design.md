@@ -196,9 +196,9 @@ Sizes:
 - **Brightness:** an icon for DP-1.
   - Scroll moves the DDC brightness up or down.
   - Click opens the control center at the brightness sliders.
-  - Brightness goes through `focus-display`. Until its brightness command
-    exists, the icon is shown disabled and scroll does nothing (see
-    [Brightness](#brightness)).
+  - Brightness goes through `focus-display`. While it can't report this
+    monitor's brightness, the icon is shown disabled and scroll does
+    nothing (see [Brightness](#brightness)).
 - **Network:** an icon (Wi-Fi strength, wired or disconnected).
   - Click opens the Wi-Fi list.
   - When disconnected, the icon turns `warning`.
@@ -229,8 +229,9 @@ It grows from the top-right corner, 380 px wide. From top to bottom:
    A tile that is on uses the accent fill. Each tile has a letter shortcut
    (see [Keyboard](#keyboard)).
 2. **Sliders:** volume, microphone, DP-1 brightness, HDMI-A-1 brightness.
-   Each shows its value. The two brightness sliders are disabled until
-   `focus-display` has a brightness command (see [Brightness](#brightness)).
+   Each shows its value. A brightness slider is disabled while
+   `focus-display` can't report that monitor's brightness (see
+   [Brightness](#brightness)).
 3. **Focus status card.** Read-only (see [Focus](#focus)).
 4. **Media card:** cover art, title, artist, a progress bar and
    play/pause/previous/next. Hidden when there is no player.
@@ -274,9 +275,9 @@ The shell is the notification server: it replaces dunst.
 - It slides out from the left frame edge when the volume, mic mute or DDC
   brightness changes. This includes changes made by media keys and keybinds,
   not only by the shell.
-  - The brightness case waits for `focus-display` to report brightness (see
-    [Brightness](#brightness)). Until then the OSD shows only volume and
-    mic mute.
+  - The brightness case needs `focus-display` to report brightness (see
+    [Brightness](#brightness)). While it doesn't, the OSD shows only volume
+    and mic mute.
 - It is a vertical pill about 52×220 px:
   - the value at the top
   - a vertical fill bar in the middle
@@ -377,8 +378,8 @@ Global binds go in `hyprland.lua` and call the shell over IPC
 
 These keys are free in the current config, except Super+R, which is
 deliberately taken over. Media keys, volume keys and mic mute keep their
-existing binds. The brightness keys will be rebound to `focus-display` once
-it can set brightness (see [Brightness](#brightness)); editing
+existing binds. The brightness keys will be rebound to go through `focus-display`
+(see [Brightness](#brightness)); editing
 `hyprland.lua` for that needs the user's go-ahead. The OSD reacts to the
 change all these keys make.
 
@@ -419,7 +420,7 @@ change all these keys make.
 | Media | `Quickshell.Services.Mpris` |
 | Tray | `Quickshell.Services.SystemTray` |
 | Notifications | `Quickshell.Services.Notifications` (`NotificationServer`) |
-| DDC brightness | `focus-display`, for reading and setting, through commands that don't exist yet (see [Brightness](#brightness)) |
+| DDC brightness | `focus-display status --json` (the `brightness` field) and `focus-display brightness OUTPUT PERCENT` (see [Brightness](#brightness)) |
 | Network | `Quickshell.Networking` (built into 0.3.2). Every Wi-Fi control (the tile, the Wi-Fi list and the Wi-Fi state of the network icon) is hidden while no Wi-Fi device exists. This PC is wired only today. |
 | Bluetooth | `Quickshell.Bluetooth` (0.3.2 has it) |
 | Night light | `focus-display status --json` and `focus-display night-light on\|off\|toggle` (see [Night light](#night-light)). The shell never calls `hyprctl hyprsunset` |
@@ -435,24 +436,66 @@ the displays itself: it doesn't
 call `ddcutil`, `~/.config/waybar/waybar-ddc-module.sh` or any other DDC
 script, not even to read.
 
-`focus-display` will have to provide what the shell's brightness features
-need:
-- **Read:** the current brightness of DP-1 and HDMI-A-1, so the bar icons,
-  the sliders and the OSD can show it. This includes changes made outside
-  the shell, so the OSD can react to them.
-- **Set:** a way to change the brightness of one monitor, for the bar
-  scroll and the sliders.
-- How either works during wind-down and bedtime, when `focus-display` dims
-  the displays itself.
+`focus-display` reads and sets DDC brightness since 2026-12-13 (`focus`
+commit `4da6203`). The monitors it handles are the ones with an `output`
+in `~/.config/focus/display.toml` (DP-1 and HDMI-A-1 today). The shell
+doesn't edit that file.
 
-None of this exists yet. The commands, their output and their exit codes
-will be specified here once `focus-display` has them. Until then, don't
-guess them, and:
-- every brightness control is shown disabled: the bar's brightness icons on
-  both monitors (no scroll), the two brightness sliders in the control
-  center, and the brightness case of the OSD
-- once the set command exists, coalesce requests: at most one every 300 ms
-  per monitor
+**Read.** Brightness is part of the night-light status the shell already
+polls (see [Night light](#night-light), Status). One poll serves both:
+the shell does not run a second `status --json` loop.
+
+- `brightness` maps each output to `{"percent": P, "limit": L}`, and is
+  `{}` when the companion is unreachable. A status without `brightness`
+  (an older companion) counts as `{}`.
+- `percent`: the current brightness, 0 to 100, or `null` while unknown
+  (not read yet, or the last DDC call failed).
+- `limit`: the highest percent a set may ask for. 100 by day, the preset
+  level during wind-down and bedtime, or `null` when no set is possible
+  yet.
+- The companion reads each monitor every 30 s (`brightness_read_seconds`),
+  so a change made with the monitor's buttons shows up that long after it
+  happens. A value set through `focus-display` is in the status at once.
+- `ddc_unavailable` lists monitors whose last DDC call failed. Their
+  `percent` is `null` too, so the shell needs only `percent`.
+
+**Set**, for the bar scroll, the sliders and (later) the brightness keys:
+
+```
+/usr/local/bin/focus-display brightness DP-1 45   # output, whole percent 0-100
+```
+
+- It prints the resulting status as the same one-line JSON. An accepted
+  value is in it at once; the companion writes it to the monitor within
+  about a second, and only the latest value when several arrive while one
+  is being written.
+- Send at most one request every 300 ms per monitor
+  (`Theme.anim.brightnessCoalesce`), always the latest value.
+- Exit codes:
+
+  | Code | Meaning |
+  |---|---|
+  | 0 | accepted |
+  | 1 | companion unreachable (the unavailable status is printed) |
+  | 2 | refused: a calendar preset is active and the value is above `limit` |
+  | 3 | not accepted: bad percent, unknown output, brightness not known yet, or the companion is busy. Retry is safe |
+
+- During wind-down and bedtime the preset wins, but the shell may dim
+  further: values up to `limit` are applied and kept until the next change
+  of lighting phase. The shell clamps a set to `limit` instead of sending a
+  value that would be refused.
+
+**What the shell shows**
+- A monitor's brightness controls (its bar icon and scroll, its slider)
+  are enabled while its `percent` and `limit` are both known, and disabled
+  otherwise. While the companion is down every brightness control is
+  disabled and the OSD has no brightness case.
+- The OSD shows brightness when it changes from anywhere: the shell's own
+  sets at once, outside changes when the next poll sees them. The first
+  value after startup or after the companion comes back is not a change.
+- Brightness keys: the current keybinds don't go through `focus-display`.
+  Rebinding them is part of the switch-over (wave 6) and needs the user's
+  go-ahead for `hyprland.lua`.
 
 ### Night light
 
@@ -561,9 +604,8 @@ Quickshell 0.3.2 docs.
 ## Resolved
 
 - **DDC brightness ownership:** brightness goes through `focus-display`
-  too, both reading and setting. The shell's brightness controls stay
-  disabled until `focus-display` implements them (see
-  [Brightness](#brightness)).
+  too, both reading and setting. `focus-display` has had both since
+  2026-12-13 (see [Brightness](#brightness)).
 - **Night light vs. bedtime lighting:** night light goes through the
   `focus` display companion (see [Night light](#night-light)).
 - **Workspace indicators:** Nerd Font icons from the Waybar icon map.

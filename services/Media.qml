@@ -46,8 +46,10 @@ Singleton {
 
     // The model of players, and its items as a plain list.
     readonly property var playersModel: Mpris.players
+    // playerctld is left out: it is a proxy that mirrors the active player
+    // (duplicates it, or sits there with "NoActivePlayer").
     function listOf(model: var): var {
-        return model.values;
+        return model.values.filter(p => p.dbusName !== "org.mpris.MediaPlayer2.playerctld");
     }
 
     function repick(): void {

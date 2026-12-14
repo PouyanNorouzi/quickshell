@@ -1,0 +1,86 @@
+import QtQuick
+import qs.config
+
+// One row of the tray menu: optional check/radio mark, icon, text, and a
+// trailing glyph (submenu chevron, or the back arrow on the back row).
+Item {
+    id: root
+
+    property string text: ""
+    // Image URL of the entry icon ("" for none).
+    property string iconSource: ""
+    // Check/radio glyph at the left ("" for none).
+    property string mark: ""
+    // Glyph at the left for the back row, at the right otherwise: the
+    // chevron-left is the back arrow, anything else trails.
+    property string glyph: ""
+
+    signal activated
+
+    readonly property bool isBack: glyph === Theme.icons.chevronLeft
+
+    Rectangle {
+        anchors.fill: parent
+        radius: Theme.cardRadius
+        color: Theme.hover
+        visible: area.containsMouse && root.enabled
+    }
+    Row {
+        anchors.left: parent.left
+        anchors.leftMargin: Theme.size.padding
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: Theme.size.spacing
+
+        Text {
+            visible: root.isBack
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.glyph
+            color: Theme.muted
+            font.family: Theme.font.icon
+            font.pixelSize: Theme.font.iconSize
+        }
+        Text {
+            visible: root.mark !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.mark
+            color: root.enabled ? Theme.accent : Theme.muted
+            font.family: Theme.font.icon
+            font.pixelSize: Theme.font.iconSize
+        }
+        Image {
+            visible: root.iconSource !== "" && status === Image.Ready
+            anchors.verticalCenter: parent.verticalCenter
+            width: Theme.font.iconSize
+            height: Theme.font.iconSize
+            source: root.iconSource
+            sourceSize.width: Theme.font.iconSize
+            sourceSize.height: Theme.font.iconSize
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, root.width - Theme.size.padding * 3 - Theme.font.iconSize * 2)
+            text: root.text.replace(/_/g, "")
+            elide: Text.ElideRight
+            color: root.enabled ? Theme.text : Theme.muted
+            font.family: Theme.font.ui
+            font.pixelSize: Theme.font.body
+        }
+    }
+    Text {
+        visible: root.glyph !== "" && !root.isBack
+        anchors.right: parent.right
+        anchors.rightMargin: Theme.size.padding
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.glyph
+        color: Theme.muted
+        font.family: Theme.font.icon
+        font.pixelSize: Theme.font.iconSize
+    }
+    MouseArea {
+        id: area
+        anchors.fill: parent
+        hoverEnabled: true
+        enabled: root.enabled
+        onClicked: root.activated()
+    }
+}

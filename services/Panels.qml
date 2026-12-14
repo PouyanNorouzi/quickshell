@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.SystemTray
 
 // Which panel is open, on which screen, and how it was opened. Only one
 // panel is open at a time; opening one closes the other. Holds the
@@ -242,6 +243,17 @@ Singleton {
             root.toggle(name, Screens.list[0] ?? null, {
                 x: x,
                 payload: name === "tray" ? x : null
+            });
+        }
+        // Opens the menu of the n-th tray item like a right-click would,
+        // centred at x=2200.
+        function tray(index: int): void {
+            const items = SystemTray.items["values"];
+            if (index < 0 || index >= items.length)
+                return;
+            root.toggle("tray", Screens.list[0] ?? null, {
+                x: 2200,
+                payload: items[index]
             });
         }
         function state(): string {

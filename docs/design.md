@@ -168,8 +168,11 @@ Sizes:
   | any other | `•` | |
   | urgent | 󰀨 | U+F0028 |
 
-  - Show workspaces 1–5, plus any higher-numbered workspace that has
-    windows.
+  - Each monitor shows only its open workspaces: the ones Hyprland has
+    on that monitor (they have windows, or are active), sorted by number.
+    Same as Waybar today (`all-outputs: false`, no persistent
+    workspaces). No special workspaces. (Decided 2026-12-13; replaces
+    "always 1–5".)
   - The active workspace is an accent-filled rounded pill with the icon in
     `onAccent`.
   - The others show their icon in `muted`. Hover gives a `panel` fill.

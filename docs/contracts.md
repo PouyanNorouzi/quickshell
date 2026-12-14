@@ -177,9 +177,8 @@ member; this is the summary.
 
 - **Hypr**: `activeTitle`, `activeAppId`, `activeIcon`, `focusedMonitor`;
   `workspacesOn(monitor)` -> `[{ id, name, icon, active, focused, urgent,
-  hasWindows }]` (per monitor, see the rule in `Hypr.qml`: a monitor
-  shows the workspaces Hyprland has on it, ids ≤ 5 always, higher ids
-  only with windows or while active; DP-1 also lists missing 1–5);
+  hasWindows }]` (per monitor: only the workspaces Hyprland has open on
+  that monitor, sorted by id, no special workspaces; design: Bar);
   `activate(id)`.
 - **Focus** (read-only, never a toggle): `text`, `cls` (`locked` / `open` /
   `unavailable`), `tooltip`, `title`, `degraded`, `locked`, `visible`.

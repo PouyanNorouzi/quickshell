@@ -265,4 +265,12 @@ Singleton {
 
     // md-music_note: media cover fallback.
     readonly property string coverFallbackIcon: "\u{F0387}"
+
+    // Appended by wave 4a fix round (fullscreen host): the window of toasts
+    // or the OSD over a fullscreen window is 1/stripDivisor of the screen
+    // width.
+    readonly property FullscreenHostTokens fullscreenHost: FullscreenHostTokens {}
+    component FullscreenHostTokens: QtObject {
+        readonly property int stripDivisor: 4
+    }
 }

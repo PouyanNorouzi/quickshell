@@ -180,28 +180,31 @@ Singleton {
                     const code = e[1] === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
                     return code > 0 && code <= 0x10FFFF ? String.fromCodePoint(code) : "";
                 }
-                return named[e] ?? m;
+                return Object.prototype.hasOwnProperty.call(named, e) ? named[e] : m;
             });
         const escape = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         let out = "";
         const open = [];
-        // Tags are "<" + a letter or "/" + anything but angle brackets + ">".
+        // A tag is "<" or "</" + a name, then nothing, or space/slash and
+        // anything but angle brackets, then ">". Attributes are dropped.
+        const tagPattern = /^<(\/?)([a-zA-Z][a-zA-Z0-9]*)(?:[\s\/][^<>]*)?>$/;
         for (const part of raw.split(/(<\/?[a-zA-Z][^<>]*>)/)) {
-            const tag = /^<(\/?)([a-zA-Z]+)>$/.exec(part);
-            if (/^<\/?[a-zA-Z][^<>]*>$/.test(part)) {
-                const name = tag ? tag[2].toLowerCase() : "";
+            const tag = tagPattern.exec(part);
+            if (tag) {
+                const name = tag[2].toLowerCase();
+                const closing = tag[1] === "/";
+                const selfClosing = part.endsWith("/>");
                 if (name === "br") {
-                    out += "<br>";
-                    continue;
-                }
-                if (!tag || (name !== "b" && name !== "i" && name !== "u"))
-                    continue;
-                if (tag[1] === "") {
-                    open.push(name);
-                    out += "<" + name + ">";
-                } else if (open.length > 0 && open[open.length - 1] === name) {
-                    open.pop();
-                    out += "</" + name + ">";
+                    if (!closing)
+                        out += "<br>";
+                } else if (name === "b" || name === "i" || name === "u") {
+                    if (!closing && !selfClosing) {
+                        open.push(name);
+                        out += "<" + name + ">";
+                    } else if (closing && open.length > 0 && open[open.length - 1] === name) {
+                        open.pop();
+                        out += "</" + name + ">";
+                    }
                 }
                 continue;
             }

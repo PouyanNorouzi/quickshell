@@ -48,6 +48,8 @@ tools/sidebyside.sh refs/pal8b-2560x1440.png shot.png /tmp/cmp.png
 `tools/keys.sh -k Escape` - wrapper for `wtype` (types into the focused window). If wtype is missing it
 says so and exits 127 (install: `sudo pacman -S wtype`, the user does that).
 Refuses (exit 3) unless `QS_ALLOW_INPUT=1`: set it only when the user approved keyboard tests.
+To hold a key (auto-repeat), do it in one call: `keys.sh -P Return -s 1500 -p Return`. Separate `-P` and
+`-p` calls don't repeat (each wtype run is its own virtual keyboard) and can leave odd key state.
 
 ## refs/ and fixtures
 `refs/` holds mockup renders and `palette.txt`. Re-render (mockups are static HTML in a custom `<x-dc>` tag, no
@@ -77,7 +79,8 @@ tools/click.sh 1600 900 move       # only move
 
 Moves the cursor with Hyprland (`hl.dsp.cursor.move`) and clicks with
 `wlrctl`'s virtual pointer (no root). The cursor is restored afterwards
-(add `--stay` to leave it). Coordinates are global: DP-1 starts at 0,0,
+(add `--stay` to leave it). A `move` is a warp and sends no motion events, so hover
+doesn't update; follow it with a small real move (`wlrctl pointer move 4 0`) to test hover. Coordinates are global: DP-1 starts at 0,0,
 HDMI-A-1 at -1920,-220, headless test monitors at 6000,0 / 9000,0.
 
 To see whether a click reached a window, open a scratch QML window that

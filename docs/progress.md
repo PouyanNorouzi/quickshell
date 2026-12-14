@@ -486,3 +486,46 @@ User review of wave 4b (2026-12-14): all choices above approved. The OSD
 builder's agent task was still listed as running in the background after
 its fix round (no qs process left); stopped by the orchestrator. Live
 checks still waiting for the user's go-ahead.
+
+### Wave 4b live test (2026-12-14, user's go-ahead, both monitors)
+
+Test shell from main with `--real`, `QS_DEBUG=1 QS_SESSION_DRYRUN=1`
+(power rows only logged), keys caught by a scratch kitty (`cat -v`) on
+HDMI ws 9, focused before every key. PCSX2 was fullscreen on DP-1.
+Passed:
+- Launcher (keyboard-opened on HDMI): typing, ↑/↓ highlight, Esc closes
+  and focus returns to the previous window. Real launches: Firefox
+  (`app-Hyprland-firefox-*.scope`, window on HDMI) and btop in kitty
+  (`uwsm-app -- kitty btop`); both closed afterwards.
+- Power menu: Enter held 1.5 s with real auto-repeat on Shut down only
+  arms it; a second Enter runs it (dry-run log). Esc while armed
+  disarms and keeps the menu open; a second Esc closes it with no stray
+  key in the window below. Click arms Reboot, second click runs it
+  (dry run). Hover fill shows on rows.
+- Calendar: click on the HDMI clock opens it; click outside closes it.
+- OSD: volume step (95), mute look, hidden by ~1.8 s; brightness scroll
+  on the HDMI icon took HDMI-A-1 to 40 % through focus-display and
+  showed it, scroll back restored 50 %; standalone pill over the
+  fullscreen PCSX2 on DP-1, and its `qs-frame-fullscreen` window
+  unmapped after hiding.
+Restored: volume 1.00 unmuted, brightness 50/50, focus and cursor.
+
+Not tested: mic-mute OSD (no default mic, normal), calendar midnight
+rollover, Super+R timing (bind comes in wave 5), the DP-1 bar look (the
+fullscreen game covered it).
+
+Follow-ups (small):
+- `svc-osd` dev IpcHandler warns "registered but will not be used" when
+  two real screens run (dev only, QS_DEBUG).
+- The armed power row says "Press Enter again to confirm" also when it
+  was armed by a click.
+- Quickshell warns it was built against Qt 6.12.0 while the system has
+  6.12.1 (`quickshell 0.3.2-1`, `qt6-base 6.12.1-2`): the package needs
+  a rebuild (user's call; never sudo from here).
+
+Test-tool lessons: `click.sh move` warps the cursor without motion
+events, so hover only shows after a real relative move (`wlrctl pointer
+move 4 0`). Separate `keys.sh -P` / `-p` calls don't auto-repeat (each
+wtype run is its own virtual keyboard and can leave odd key state); hold
+inside one call: `keys.sh -P Return -s 1500 -p Return`. Don't `pkill -f`
+a pattern that appears in the same command line.

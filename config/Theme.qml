@@ -177,4 +177,23 @@ Singleton {
         readonly property real volumeStep: 0.05
         readonly property real brightnessStep: 0.1
     }
+
+    // Appended by wave 3c (components). Cards and controls as in the 8b
+    // mockup (refs/pal8b-*.png, mockups/project/Pal8b.dc.html).
+    // Corner radius of tiles and list rows (mockup .tg, 12 px).
+    readonly property int cardRadius: 12
+    // Border width of plain outlines (keycap); selection uses selectionOutline.
+    readonly property int hairline: 1
+    // Slider track height as drawn in the mockup (6 px). Theme.controlSize
+    // .sliderTrack (4) is the older value; both exist until the foundation
+    // picks one.
+    readonly property int sliderTrackHeight: 6
+    // Width of the right-hand value text of a slider (right aligned).
+    readonly property int sliderValueWidth: 36
+    // Icon or image box at the left of a list row.
+    readonly property int rowIconSize: 26
+    readonly property int rowIconRadius: 7
+    readonly property int keycapRadius: 4
+    // md-close (U+F0156) in Symbols Nerd Font: dismiss buttons.
+    readonly property string closeIcon: "\u{F0156}"
 }

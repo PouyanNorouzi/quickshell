@@ -1,8 +1,11 @@
 import QtQuick
+import QtQuick.Layouts
+import Quickshell.Widgets
 import qs.config
 
-// STUB (wave 3, components). A row in a list: notifications, Wi-Fi
-// networks, audio devices, power menu items, launcher results.
+// A row in a list: notifications, Wi-Fi networks, audio devices, power menu
+// items, launcher results. Icon or image at the left, title and one subtitle
+// line in the middle, trailing text and an optional dismiss button on the right.
 Item {
     id: root
 
@@ -25,26 +28,108 @@ Item {
     // The dismiss button was clicked.
     signal dismissRequested
 
+    readonly property bool lit: root.highlighted && root.enabled
+    readonly property bool hasImage: root.image !== ""
+    readonly property color fg: !root.enabled ? Theme.muted : root.lit ? Theme.textOnAccent : Theme.text
+    readonly property color dim: root.lit ? Theme.textOnAccent : Theme.muted
+
     implicitWidth: Theme.surface.popoutWidth
     implicitHeight: Theme.controlSize.rowHeight
 
     Rectangle {
         anchors.fill: parent
-        color: root.highlighted ? Theme.accent : Theme.panel
+        radius: Theme.cardRadius
+        color: root.lit ? Theme.accent : Theme.panel
         border.width: root.selected ? Theme.size.selectionOutline : 0
         border.color: Theme.text
     }
-    Text {
-        anchors.verticalCenter: parent.verticalCenter
-        x: Theme.size.padding
-        text: root.title
-        color: root.highlighted ? Theme.textOnAccent : Theme.text
-        font.family: Theme.font.ui
-        font.pixelSize: Theme.font.body
+    Rectangle {
+        anchors.fill: parent
+        radius: Theme.cardRadius
+        color: Theme.hover
+        visible: area.containsMouse && root.enabled
     }
     MouseArea {
+        id: area
         anchors.fill: parent
+        hoverEnabled: true
         enabled: root.enabled
         onClicked: root.activated()
+    }
+    RowLayout {
+        anchors.fill: parent
+        anchors.leftMargin: Theme.size.padding
+        anchors.rightMargin: Theme.size.padding / 2
+        spacing: Theme.size.spacing
+
+        ClippingRectangle {
+            visible: root.hasImage
+            Layout.preferredWidth: Theme.rowIconSize
+            Layout.preferredHeight: Theme.rowIconSize
+            Layout.alignment: Qt.AlignVCenter
+            radius: Theme.rowIconRadius
+            color: Theme.track
+
+            Image {
+                anchors.fill: parent
+                source: root.image
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                mipmap: true
+            }
+        }
+        Text {
+            visible: !root.hasImage && root.icon !== ""
+            Layout.preferredWidth: Theme.rowIconSize
+            Layout.preferredHeight: Theme.rowIconSize
+            Layout.alignment: Qt.AlignVCenter
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            text: root.icon
+            color: root.fg
+            font.family: Theme.font.icon
+            font.pixelSize: Theme.font.iconSize
+        }
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignVCenter
+            spacing: Theme.size.spacing / 2
+
+            Text {
+                Layout.fillWidth: true
+                text: root.title
+                elide: Text.ElideRight
+                color: root.fg
+                font.family: Theme.font.ui
+                font.weight: Theme.font.medium
+                font.pixelSize: Theme.font.body
+            }
+            Text {
+                Layout.fillWidth: true
+                visible: root.subtitle !== ""
+                text: root.subtitle
+                elide: Text.ElideRight
+                color: root.enabled ? root.dim : Theme.muted
+                font.family: Theme.font.ui
+                font.pixelSize: Theme.font.secondary
+            }
+        }
+        Text {
+            visible: root.trailing !== ""
+            Layout.alignment: Qt.AlignVCenter
+            Layout.maximumWidth: root.width / 3
+            text: root.trailing
+            elide: Text.ElideRight
+            color: root.enabled ? root.dim : Theme.muted
+            font.family: Theme.font.ui
+            font.pixelSize: Theme.font.secondary
+        }
+        IconButton {
+            visible: root.dismissable
+            Layout.alignment: Qt.AlignVCenter
+            icon: Theme.closeIcon
+            tooltip: "Dismiss"
+            onClicked: root.dismissRequested()
+        }
     }
 }

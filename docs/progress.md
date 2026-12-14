@@ -420,3 +420,8 @@ User review of wave 4a (2026-12-13): choices 1, 2, 4, 5 above approved
 (focus card, toasts, slider values and brightness labels, mixer/tray).
 Item 3 (a `no_anim` layer rule for the fullscreen toast/OSD windows) was
 explained; waiting for the user's decision on editing hyprland.lua.
+- User approved item 3: `hl.layer_rule` `qs-fullscreen-no-anim`
+  (namespace `^qs-frame-fullscreen$`, `no_anim = true`) added to
+  `~/.config/hypr/hyprland.lua` after the commented layer-rule example.
+  Hyprland reloaded with no config errors. Still to see in the live
+  fullscreen test.

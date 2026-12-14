@@ -20,6 +20,23 @@ Item {
 
     // The user dragged, clicked or used the keys; `value` is the new 0..1 value.
     signal moved(real value)
+    // Enter/Space while selected (the owner decides, e.g. mute).
+    signal activated
+
+    // ←/→ while selected (KeyNav): one step, Shift (fine) a small one.
+    // Rounded to a whole percent.
+    function keyStep(direction: int, fine: bool): bool {
+        if (!root.enabled)
+            return false;
+        const step = fine ? Theme.keyNav.sliderFineStep : Theme.keyNav.sliderStep;
+        const next = Math.round((root.fraction + direction * step) * 100) / 100;
+        root.moved(Math.max(0, Math.min(1, next)));
+        return true;
+    }
+    function keyActivate(): void {
+        if (root.enabled)
+            root.activated();
+    }
 
     readonly property real fraction: Math.max(0, Math.min(1, root.value))
     readonly property color fg: root.enabled ? Theme.text : Theme.muted
@@ -86,9 +103,13 @@ Item {
             color: root.enabled ? Theme.accent : Theme.muted
         }
     }
-    // Keyboard selection outline around the whole row (transparent inside).
+    // Keyboard selection outline around the whole row (transparent inside),
+    // tall enough to clear a two-line value label.
     Rectangle {
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        height: Math.max(root.height, valueLabel.height + 2 * Theme.keyNav.textButtonPad)
         radius: Theme.cardRadius
         color: Theme.transparent
         border.width: root.selected ? Theme.size.selectionOutline : 0

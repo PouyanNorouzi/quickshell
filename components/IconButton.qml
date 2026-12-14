@@ -18,6 +18,12 @@ Item {
 
     signal clicked
 
+    // Enter/Space while selected (KeyNav).
+    function keyActivate(): void {
+        if (root.enabled)
+            root.clicked();
+    }
+
     readonly property bool lit: root.checked && root.enabled
 
     implicitWidth: Theme.controlSize.iconButton

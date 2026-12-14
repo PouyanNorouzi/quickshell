@@ -18,10 +18,22 @@ Rectangle {
     signal moved(real value)
     signal muteClicked
 
+    // Keyboard selection (KeyNav): 2 px text outline around the card.
+    property bool selected: false
+    // ←/→ move the slider, Enter/Space toggles mute.
+    function keyStep(direction: int, fine: bool): bool {
+        return slider.keyStep(direction, fine);
+    }
+    function keyActivate(): void {
+        root.muteClicked();
+    }
+
     implicitWidth: Theme.surface.popoutWidth
     implicitHeight: col.implicitHeight + Theme.size.spacing * 2
     radius: Theme.cardRadius
     color: Theme.panel
+    border.width: root.selected ? Theme.size.selectionOutline : 0
+    border.color: Theme.text
 
     Column {
         id: col

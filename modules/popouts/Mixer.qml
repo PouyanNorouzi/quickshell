@@ -9,6 +9,8 @@ import qs.components
 
 // Volume mixer popout under the volume icon: output and input device,
 // master volume with mute, one slider per app stream. Reads Audio only.
+// Keys: ↑/↓/Tab select a device row or a volume card, Enter/Space makes the
+// device the default or toggles mute, ←/→ (Shift: fine) move the volume.
 Item {
     id: root
 
@@ -36,6 +38,20 @@ Item {
         if (muted)
             return Theme.icons.volumeMuted;
         return v < Theme.volumeLowAt ? Theme.icons.volumeLow : v < Theme.volumeMidAt ? Theme.icons.volumeMedium : Theme.icons.volumeHigh;
+    }
+
+    // Opened by mouse (popouts always are): nothing selected until a key.
+    focus: true
+    Keys.onPressed: event => {
+        event.accepted = nav.handle(event.key, event.modifiers, event.isAutoRepeat);
+    }
+
+    KeyNav {
+        id: nav
+        flick: flick
+        live: Panels.isOpen("mixer", root.screen)
+        collect: () => nav.actionable(col.children)
+        onKeyFed: (key, modifiers) => nav.handle(key, modifiers, false)
     }
 
     PwObjectTracker {

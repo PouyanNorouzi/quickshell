@@ -390,3 +390,43 @@ n-th tray item on the first shell screen.
   qmltypes is empty). Import `Quickshell.Hyprland._Ipc` (exports
   `Hyprland`, `HyprlandMonitor`, ...) or `Quickshell.Hyprland._FocusGrab`
   instead; both work at runtime.
+
+## Wave 5 notes (keyboard)
+
+- `components/KeyNav.qml` is the one selection helper. A panel lists its
+  selectable items in reading order (`collect: () => [...]`), sets
+  `flick` (kept scrolled to the selection) and `live` (true while open),
+  takes the keys on its root (`focus: true`, `Keys.onPressed: event =>
+  event.accepted = nav.handle(event.key, event.modifiers,
+  event.isAutoRepeat)`) and routes `onKeyFed` the same way. KeyNav sets the
+  items' `selected` itself; don't bind `selected` on items it manages.
+- Item protocol (all optional): `keyActivate()` (Enter/Space; Tile,
+  IconButton, ListRow, Slider, MenuRow, VolumeRow), `keyStep(dir, fine):
+  bool` (←/→; Slider, VolumeRow), `keyDismiss()` (Delete; ListRow with
+  `dismissable`), `navKey` (a value that survives a Repeater rebuild, to
+  find the selection again; else the same position is kept). Hidden or
+  disabled items are skipped (disabled sliders, the mic tile without a
+  mic); read-only tiles are selectable but do nothing.
+- Keys: ↑/↓ nearest item above/below (closest row, then column), ←/→ same
+  row (or step a selected slider: `Theme.keyNav.sliderStep` 5 %, Shift
+  `sliderFineStep` 1 %, rounded to a whole percent), Tab/Shift+Tab list
+  order with wrap, Enter/Space activate, Delete dismiss. Auto-repeat moves
+  and steps but never activates or dismisses. Unused keys bubble (Esc
+  closes in the host).
+- Start: opened by keyboard (`Panels.byKeyboard`) the control center
+  selects its first tile, or the newest notification for the
+  `notifications` section (nothing if the list is empty), or the DP-1
+  slider for `brightness`; opened by mouse (all popouts) nothing is
+  selected until the first key, which selects the first item (↑ and
+  Shift+Tab: the last). `KeyNav.afterShown(fn)` runs `fn` once the
+  growing surface is visible (hidden items can't be selected).
+- Additions: `Slider.activated` (Enter/Space; the control center mutes
+  volume / mic with it), `MediaPlayer.navItems` (the three buttons),
+  `MenuRow.selected` / `hasSubmenu`, `VolumeRow.selected`.
+- Dev IPC (QS_DEBUG=1, exists while a KeyNav panel is open): `svc-keys key
+  <up|down|left|right|tab|backtab|enter|space|delete|backspace|letter>
+  <shift:bool>` (returns the selection as JSON), `svc-keys alt <bool>`
+  (sets `Panels.altHeld`, stands in for holding Alt), `svc-keys state`.
+  `svc-power click <index>` acts like a click on a power row.
+- Power menu: an armed row says `Theme.keyNav.confirmByKey` when armed by
+  Enter/Space and `confirmByClick` when armed by a click.

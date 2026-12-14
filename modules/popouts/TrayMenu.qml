@@ -4,9 +4,14 @@ import QtQuick
 import Quickshell
 import qs.config
 import qs.services
+import qs.components
 
 // Menu of a tray item as an attached popout. The SystemTrayItem is
 // Panels.payload. Submenus drill in with a back row.
+// Keys: ↑/↓/Tab select an entry, Enter/Space runs it (or opens its
+// submenu), → opens a submenu, ← or Backspace goes back one level. After a
+// keyboard drill-in the first entry is selected; going back selects the
+// submenu entry it came from.
 Item {
     id: root
 
@@ -28,6 +33,79 @@ Item {
     onTrayItemChanged: {
         if (path.length > 0)
             path = [];
+        pathKeys = [];
+    }
+
+    // Set by a keyboard drill-in / back: select an entry once the new rows
+    // exist (the entry equal to `selectKey`, else the first).
+    property bool selectPending: false
+    property var selectKey: null
+
+    // navKey of the entry each open submenu came from (the entry objects
+    // are new when the parent menu reloads, so match index and text).
+    property var pathKeys: []
+
+    function openSubmenu(entry: var, key: string, byKey: bool): void {
+        root.prepareSelect(byKey, null);
+        root.pathKeys = root.pathKeys.concat([key]);
+        root.path = root.path.concat([entry]);
+    }
+    function back(byKey: bool): void {
+        if (root.path.length === 0)
+            return;
+        root.prepareSelect(byKey, root.pathKeys[root.pathKeys.length - 1] ?? null);
+        root.pathKeys = root.pathKeys.slice(0, -1);
+        root.path = root.path.slice(0, -1);
+    }
+    function prepareSelect(byKey: bool, key: var): void {
+        root.selectPending = byKey;
+        root.selectKey = key;
+        nav.select(null);
+        Qt.callLater(root.trySelect);
+    }
+    function trySelect(): void {
+        if (!root.selectPending)
+            return;
+        const list = nav.items();
+        // Going back: the entry we came from. Drilling in: the first entry;
+        // the back row only until the entries have loaded.
+        const found = root.selectKey !== null ? list.find(i => nav.dyn(i).navKey === root.selectKey) : list.find(i => i !== backRow);
+        nav.select(found ?? list[0] ?? null);
+        if (found)
+            root.selectPending = false;
+    }
+
+    function onKey(key: int, modifiers: int, autoRepeat: bool): bool {
+        // A key from the user wins over a selection still waiting for rows.
+        root.selectPending = false;
+        if ((key === Qt.Key_Left || key === Qt.Key_Backspace) && root.path.length > 0) {
+            root.back(true);
+            return true;
+        }
+        const sel = nav.dyn(nav.current);
+        if (key === Qt.Key_Right && sel && sel.hasSubmenu && nav.usable(nav.current)) {
+            sel.keyActivate();
+            return true;
+        }
+        return nav.handle(key, modifiers, autoRepeat);
+    }
+
+    focus: true
+    Keys.onPressed: event => {
+        event.accepted = root.onKey(event.key, event.modifiers, event.isAutoRepeat);
+    }
+
+    KeyNav {
+        id: nav
+        flick: flick
+        live: Panels.isOpen("tray", root.screen)
+        collect: () => {
+            const items = [backRow];
+            for (let i = 0; i < rows.count; i++)
+                items.push((rows.itemAt(i) as TrayEntry)?.row ?? null);
+            return items;
+        }
+        onKeyFed: (key, modifiers) => root.onKey(key, modifiers, false)
     }
 
     function valuesOf(model: var): var {
@@ -74,20 +152,24 @@ Item {
                 height: visible ? Theme.popout.menuRowHeight : 0
 
                 MenuRow {
+                    id: backRow
                     anchors.fill: parent
                     text: root.path.length > 0 ? root.path[root.path.length - 1].text : ""
                     glyph: Theme.icons.chevronLeft
-                    onActivated: root.path = root.path.slice(0, -1)
+                    onActivated: root.back(nav.current === backRow)
                 }
             }
             Repeater {
+                id: rows
                 model: opener.children
+                onItemAdded: Qt.callLater(root.trySelect)
 
-                Item {
+                TrayEntry {
                     id: item
 
                     required property var modelData
                     required property int index
+                    row: entryRow
 
                     width: col.width
                     visible: !root.sepHidden(index)
@@ -102,6 +184,9 @@ Item {
                         color: Theme.separator
                     }
                     MenuRow {
+                        id: entryRow
+                        // The menu entry, to select it again after going back.
+                        readonly property string navKey: item.index + ":" + item.modelData.text
                         visible: !item.modelData.isSeparator
                         anchors.fill: parent
                         enabled: item.modelData.enabled
@@ -109,9 +194,10 @@ Item {
                         iconSource: item.modelData.icon
                         mark: item.modelData.buttonType === QsMenuButtonType.RadioButton ? (item.modelData.checkState === Qt.Checked ? Theme.popout.radioOn : Theme.popout.radioOff) : item.modelData.buttonType === QsMenuButtonType.CheckBox ? (item.modelData.checkState === Qt.Checked ? Theme.popout.checkOn : Theme.popout.checkOff) : ""
                         glyph: item.modelData.hasChildren ? Theme.icons.chevronRight : ""
+                        hasSubmenu: item.modelData.hasChildren
                         onActivated: {
                             if (item.modelData.hasChildren) {
-                                root.path = root.path.concat([item.modelData]);
+                                root.openSubmenu(item.modelData, entryRow.navKey, nav.current === entryRow);
                             } else {
                                 item.modelData.triggered();
                                 Panels.close();
@@ -121,5 +207,10 @@ Item {
                 }
             }
         }
+    }
+
+    // One menu entry: a separator or a row.
+    component TrayEntry: Item {
+        property Item row: null
     }
 }

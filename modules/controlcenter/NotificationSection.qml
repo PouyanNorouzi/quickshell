@@ -45,6 +45,18 @@ Column {
         return Quickshell.iconPath(icon, true);
     }
 
+    // "Clear all" and the rows (newest first), for the control center's
+    // KeyNav. The first row is where "open at notifications" selects.
+    function navItems(): var {
+        const list = [clearAll];
+        for (let i = 0; i < rows.count; i++)
+            list.push(rows.itemAt(i));
+        return list;
+    }
+    function firstRow(): Item {
+        return rows.count > 0 ? rows.itemAt(0) : null;
+    }
+
     spacing: Theme.size.spacing
 
     Timer {
@@ -70,6 +82,13 @@ Column {
         }
         Text {
             id: clearAll
+
+            // Keyboard selection (KeyNav): outline around the text.
+            property bool selected: false
+            function keyActivate(): void {
+                Notifs.clear();
+            }
+
             anchors.right: parent.right
             visible: Notifs.history.length > 0
             text: "Clear all"
@@ -77,6 +96,14 @@ Column {
             font.family: Theme.font.ui
             font.pixelSize: Theme.font.secondary
 
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: -Theme.keyNav.textButtonPad
+                radius: Theme.keycapRadius
+                color: Theme.transparent
+                border.width: clearAll.selected ? Theme.size.selectionOutline : 0
+                border.color: Theme.text
+            }
             MouseArea {
                 id: clearArea
                 anchors.fill: parent
@@ -100,6 +127,7 @@ Column {
     }
 
     Repeater {
+        id: rows
         model: Notifs.history
 
         ListRow {
@@ -109,6 +137,8 @@ Column {
             readonly property var n: modelData.notification
             // The section (the Repeater's parent), for its helpers.
             readonly property var list: parent
+            // Finds the row again after the list is rebuilt (KeyNav).
+            readonly property var navKey: modelData
 
             width: parent.width
             icon: Theme.icons.bell

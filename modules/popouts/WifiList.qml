@@ -9,6 +9,10 @@ import qs.components
 // Wi-Fi list popout under the network icon (reads Network): radio switch,
 // visible networks (connected first, then by strength), an inline password
 // field under a secured, unknown network. Scans while open.
+// Keys: ↑/↓/Tab select the radio switch or a network, Enter/Space toggles
+// Wi-Fi or connects (opens the password field for a new secured network).
+// The field takes the keys while open: Enter connects, Esc closes the field
+// and gives the keys back to the list.
 Item {
     id: root
 
@@ -35,6 +39,27 @@ Item {
     onPendingNameChanged: {
         if (pendingName === "" && stale)
             resort();
+        // The field is gone: the list takes the keys again.
+        if (pendingName === "")
+            root.forceActiveFocus();
+    }
+
+    focus: true
+    Keys.onPressed: event => {
+        event.accepted = nav.handle(event.key, event.modifiers, event.isAutoRepeat);
+    }
+
+    KeyNav {
+        id: nav
+        flick: list
+        live: Panels.isOpen("wifi", root.screen)
+        collect: () => {
+            const items = [radio];
+            for (let i = 0; i < rows.count; i++)
+                items.push((rows.itemAt(i) as WifiEntry)?.row ?? null);
+            return items;
+        }
+        onKeyFed: (key, modifiers) => nav.handle(key, modifiers, false)
     }
 
     function resort(): void {
@@ -109,6 +134,7 @@ Item {
         }
     }
     IconButton {
+        id: radio
         visible: Network.hasWifi
         anchors.top: head.top
         anchors.right: head.right
@@ -142,16 +168,20 @@ Item {
                 id: rows
                 model: Network.hasWifi && Network.wifiEnabled ? root.ordered : []
 
-                delegate: Column {
+                delegate: WifiEntry {
                     id: del
 
                     required property var modelData
                     readonly property bool asking: root.pendingName === modelData.name
+                    row: netRow
 
                     width: rowsCol.width
                     spacing: Theme.size.spacing / 2
 
                     ListRow {
+                        id: netRow
+                        // Finds the row again after a re-sort (KeyNav).
+                        readonly property string navKey: del.modelData.name
                         width: del.width
                         icon: root.strengthGlyph(del.modelData.strength)
                         title: del.modelData.name
@@ -221,5 +251,10 @@ Item {
         color: Theme.muted
         font.family: Theme.font.ui
         font.pixelSize: Theme.font.secondary
+    }
+
+    // One network: its row and, under it, the password field.
+    component WifiEntry: Column {
+        property Item row: null
     }
 }

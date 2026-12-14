@@ -13,13 +13,15 @@ ListRow {
     property bool current: false
     // The action is armed: waiting for a second Enter or click.
     property bool armed: false
+    // It was armed by a click, not by Enter: the hint says so.
+    property bool armedByClick: false
 
     // Click on the row (the menu decides what that does).
     signal picked
 
     icon: Theme.powerIcons[row.action.id] ?? ""
     title: row.action.label
-    subtitle: row.armed ? "Press Enter again to confirm" : ""
+    subtitle: row.armed ? (row.armedByClick ? Theme.keyNav.confirmByClick : Theme.keyNav.confirmByKey) : ""
     selected: row.current
     onActivated: row.picked()
 

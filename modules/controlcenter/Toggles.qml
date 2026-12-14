@@ -9,12 +9,20 @@ Grid {
     id: root
 
     readonly property real tileWidth: (width - spacing) / 2
+    // The tiles in reading order, for the control center's KeyNav.
+    readonly property list<Item> navItems: [wifiTile, bluetoothTile, dndTile, nightTile, awakeTile, micTile]
+
+    // The tile with this letter shortcut (W B D N K M), or null.
+    function tileFor(letter: string): Tile {
+        return navItems.find(t => (t as Tile).shortcut === letter) as Tile ?? null;
+    }
 
     columns: 2
     spacing: Theme.size.spacing
 
     // Hidden entirely on a machine without a Wi-Fi device.
     Tile {
+        id: wifiTile
         visible: Network.hasWifi
         width: root.tileWidth
         icon: Network.wifiEnabled ? Theme.icons.wifiStrength[Network.wifiConnected ? Math.max(1, Math.min(4, Math.round(Network.strength / 25))) : 0] : Theme.icons.wifiOff
@@ -26,6 +34,7 @@ Grid {
         onActivated: Network.toggleWifi()
     }
     Tile {
+        id: bluetoothTile
         width: root.tileWidth
         icon: Bluetooth.enabled ? Theme.icons.bluetooth : Theme.icons.bluetoothOff
         label: "Bluetooth"
@@ -37,6 +46,7 @@ Grid {
         onActivated: Bluetooth.toggle()
     }
     Tile {
+        id: dndTile
         width: root.tileWidth
         icon: Notifs.dnd ? Theme.icons.bellOff : Theme.icons.bell
         label: "Do not disturb"
@@ -48,6 +58,7 @@ Grid {
     // Night light goes through focus-display only. Read-only while a
     // calendar preset (wind-down, bedtime) drives it.
     Tile {
+        id: nightTile
         width: root.tileWidth
         icon: Theme.icons.nightLight
         label: "Night light"
@@ -60,6 +71,7 @@ Grid {
         onActivated: NightLight.setOn(!NightLight.active)
     }
     Tile {
+        id: awakeTile
         width: root.tileWidth
         icon: Theme.icons.keepAwake
         label: "Keep awake"
@@ -71,6 +83,7 @@ Grid {
     // No default microphone is normal here (the headset is plugged in
     // only sometimes): the tile is disabled, and wakes up when one appears.
     Tile {
+        id: micTile
         width: root.tileWidth
         icon: Audio.micMuted ? Theme.icons.micOff : Theme.icons.mic
         label: "Mute mic"

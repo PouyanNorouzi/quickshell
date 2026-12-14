@@ -33,6 +33,17 @@ Item {
     // The dismiss button was clicked.
     signal dismissRequested
 
+    // Enter/Space while selected (KeyNav).
+    function keyActivate(): void {
+        if (root.enabled)
+            root.activated();
+    }
+    // Delete while selected (KeyNav): dismiss, if the row can be dismissed.
+    function keyDismiss(): void {
+        if (root.enabled && root.dismissable)
+            root.dismissRequested();
+    }
+
     readonly property bool lit: root.highlighted && root.enabled
     readonly property bool hasImage: root.image !== ""
     readonly property color fg: !root.enabled ? Theme.muted : root.lit ? Theme.textOnAccent : Theme.text

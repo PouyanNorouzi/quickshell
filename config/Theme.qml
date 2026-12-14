@@ -224,4 +224,25 @@ Singleton {
         // Standalone card over a fullscreen window: outline width.
         readonly property int cardBorder: 1
     }
+
+    // Appended by wave 4a (popouts)
+    readonly property PopoutTokens popout: PopoutTokens {}
+    component PopoutTokens: QtObject {
+        // Glyphs (Symbols Nerd Font, Material Design range).
+        readonly property string check: "\u{F012C}"          // md-check
+        readonly property string radioOn: "\u{F0126}"       // md-radiobox_marked
+        readonly property string radioOff: "\u{F0127}"      // md-radiobox_blank
+        readonly property string checkOn: "\u{F0132}"       // md-checkbox_marked
+        readonly property string checkOff: "\u{F0131}"      // md-checkbox_blank_outline
+        readonly property string speaker: "\u{F04C3}"       // md-speaker
+        readonly property string wifi: "\u{F05A9}"          // md-wifi
+        readonly property string refresh: "\u{F0450}"       // md-refresh
+        // Tray menu row height and separator height (px).
+        readonly property int menuRowHeight: 32
+        readonly property int separatorHeight: 9
+        // Width of the tray menu (px).
+        readonly property int menuWidth: 240
+        // Wi-Fi password field height (px).
+        readonly property int fieldHeight: 36
+    }
 }

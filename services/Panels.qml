@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.SystemTray
 
 // Which panel is open, on which screen, and how it was opened. Only one
 // panel is open at a time; opening one closes the other. Holds the
@@ -217,6 +218,11 @@ Singleton {
         }
     }
 
+    // Items of a Quickshell object model (untyped for qmllint); used by the debug IPC only.
+    function valuesOf(model: var): var {
+        return model.values;
+    }
+
     // Dev only (QS_DEBUG=1). `qs ipc call debug edges top,corner` shows test surfaces;
     // `debug edges all`, `debug edges none`; `debug demo true` shows the
     // toast and OSD stubs; `debug click mixer 1800` opens a popout as if
@@ -242,6 +248,17 @@ Singleton {
             root.toggle(name, Screens.list[0] ?? null, {
                 x: x,
                 payload: name === "tray" ? x : null
+            });
+        }
+        // Opens the menu of the n-th tray item like a right-click would,
+        // centred at x=2200.
+        function tray(index: int): void {
+            const items = root.valuesOf(SystemTray.items);
+            if (index < 0 || index >= items.length)
+                return;
+            root.toggle("tray", Screens.list[0] ?? null, {
+                x: 2200,
+                payload: items[index]
             });
         }
         function state(): string {

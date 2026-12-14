@@ -1,41 +1,132 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
+import Quickshell.Services.Pipewire
 import qs.config
 import qs.services
+import qs.components
 
-// STUB (wave 4a). Volume mixer popout under the volume icon: output and
-// input device, a slider per app stream, mute (reads Audio).
+// Volume mixer popout under the volume icon: output and input device,
+// master volume with mute, one slider per app stream. Reads Audio only.
 Item {
     id: root
 
     // Screen this surface is on (set by the host).
     required property ShellScreen screen
-    // Most space the host can give this surface (px). If the content is
-    // bigger, the host clips it: keep implicit size within these and scroll.
+    // Most space the host can give this surface (px). Longer content scrolls.
     required property int maxWidth
     required property int maxHeight
 
-    implicitWidth: Theme.surface.popoutWidth
-    implicitHeight: Theme.surface.placeholderHeight
+    implicitWidth: Math.min(Theme.surface.popoutWidth, maxWidth)
+    implicitHeight: Math.min(flick.contentHeight + Theme.size.padding * 2, maxHeight)
 
-    Column {
+    function nodeName(n): string {
+        return n ? (n.nickname || n.description || n.name) : "";
+    }
+    function streamName(n): string {
+        const p = n.properties;
+        return p["application.name"] || n.description || n.name;
+    }
+    function streamIcon(n): string {
+        const name = n.properties["application.icon-name"] || n.properties["application.process.binary"] || "";
+        return name === "" ? "" : Quickshell.iconPath(name, true);
+    }
+    function volumeGlyph(muted: bool, v: real): string {
+        if (muted)
+            return Theme.icons.volumeMuted;
+        return v < 0.34 ? Theme.icons.volumeLow : v < 0.67 ? Theme.icons.volumeMedium : Theme.icons.volumeHigh;
+    }
+
+    PwObjectTracker {
+        objects: [].concat(Audio.sinks, Audio.sources, Audio.streams).filter(n => n)
+    }
+
+    Flickable {
+        id: flick
         anchors.fill: parent
         anchors.margins: Theme.size.padding
-        spacing: Theme.size.spacing
+        contentWidth: width
+        contentHeight: col.implicitHeight
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
 
-        Text {
-            text: "Mixer"
-            color: Theme.muted
-            font.family: Theme.font.ui
-            font.pixelSize: Theme.font.label
-            font.weight: Theme.font.semibold
-            font.capitalization: Font.AllUppercase
-        }
-        Text {
-            text: "Placeholder"
-            color: Theme.text
-            font.family: Theme.font.ui
-            font.pixelSize: Theme.font.body
+        Column {
+            id: col
+            width: flick.width
+            spacing: Theme.size.spacing
+
+            SectionLabel {
+                text: "Output"
+            }
+            Repeater {
+                model: Audio.sinks
+                ListRow {
+                    required property var modelData
+                    width: col.width
+                    icon: Theme.popout.speaker
+                    title: root.nodeName(modelData)
+                    trailing: highlighted ? "Default" : ""
+                    highlighted: Audio.sink === modelData
+                    onActivated: Audio.setDefaultSink(modelData)
+                }
+            }
+
+            SectionLabel {
+                text: "Input"
+            }
+            // No input device is the normal state (headset mic plugged in
+            // only sometimes): a quiet disabled row, not an error.
+            ListRow {
+                visible: Audio.sources.length === 0
+                width: col.width
+                enabled: false
+                icon: Theme.icons.micOff
+                title: "No input device"
+            }
+            Repeater {
+                model: Audio.sources
+                ListRow {
+                    required property var modelData
+                    width: col.width
+                    icon: Theme.icons.mic
+                    title: root.nodeName(modelData)
+                    trailing: highlighted ? "Default" : ""
+                    highlighted: Audio.source === modelData
+                    onActivated: Audio.setDefaultSource(modelData)
+                }
+            }
+
+            SectionLabel {
+                text: "Volume"
+            }
+            VolumeRow {
+                width: col.width
+                value: Audio.volume
+                glyph: root.volumeGlyph(Audio.muted, Audio.volume)
+                glyphColor: Audio.muted ? Theme.warning : Theme.text
+                onMoved: v => Audio.setVolume(v)
+                onMuteClicked: Audio.toggleMute()
+            }
+
+            SectionLabel {
+                visible: Audio.streams.length > 0
+                text: "Apps"
+            }
+            Repeater {
+                model: Audio.streams
+                VolumeRow {
+                    required property var modelData
+                    width: col.width
+                    name: root.streamName(modelData)
+                    image: root.streamIcon(modelData)
+                    value: modelData.audio ? modelData.audio.volume : 0
+                    glyph: root.volumeGlyph(modelData.audio ? modelData.audio.muted : false, value)
+                    glyphColor: modelData.audio && modelData.audio.muted ? Theme.warning : Theme.text
+                    onMoved: v => Audio.setStreamVolume(modelData, v)
+                    onMuteClicked: Audio.toggleStreamMute(modelData)
+                }
+            }
         }
     }
 }

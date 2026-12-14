@@ -108,3 +108,27 @@ Open for the orchestrator:
   return after close is verified for normal windows.
 - Debug surfaces and the `debug` IPC need `QS_DEBUG=1`.
 - New `services/OsdState.qml`; `Notifs.setToastHovered`; `Panels.altHeld`.
+
+## 2026-12-13 — Wave 1 complete (orchestrator)
+
+- Fresh review (Sonnet 5.5 / high): no blocking defects. Its findings were
+  fixed in a second round by the foundation agent: grow-axis clamp
+  (`maxWidth`/`maxHeight`), size latched while closing, no panel opening
+  under a fullscreen window (it used to grab the keyboard invisibly),
+  debug behind `QS_DEBUG=1`, `Theme.icons` + `Theme.controlSize`, typed
+  Theme groups (user-approved exception to append-only), service-owned
+  toast timers (`Notifs.setToastHovered`), `services/OsdState.qml`,
+  `Panels.altHeld`, contracts clarified.
+- Orchestrator verified: whole tree lints clean; runs warning-free on both
+  headless roles; real DP-1 (control center) and HDMI-A-1 (calendar) look
+  right; keyboard focus test with wtype + a scratch terminal: keys typed
+  while a keybind-opened launcher is open go to it, and go back to the
+  window after it closes.
+- `import Quickshell.Hyprland._Ipc` is the accepted pattern (qmllint can't
+  resolve the umbrella module; a qmldir shim didn't help).
+- Open questions for the user (see wave 1 review): toasts/OSD over
+  fullscreen windows; whether a click that closes a panel should also
+  reach the window below.
+- Next: wave 2 (services) in a new session. Start it with: "Run wave 2 of
+  docs/build-plan.md. Read AGENTS.md, docs/progress.md and
+  docs/contracts.md first."

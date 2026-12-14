@@ -22,12 +22,16 @@ Item {
     }
 
     visible: Audio.micInUse || Audio.screenShared
-    implicitWidth: Theme.size.spacing + 2 * Theme.bar.itemPadX
+    onVisibleChanged: {
+        if (!visible)
+            tip.shown = false;
+    }
+    implicitWidth: Theme.privacyDotSize + 2 * Theme.bar.itemPadX
     implicitHeight: Theme.bar.itemHeight
 
     Rectangle {
         anchors.centerIn: parent
-        width: Theme.size.spacing
+        width: Theme.privacyDotSize
         height: width
         radius: width / 2
         color: Theme.alert
@@ -51,6 +55,6 @@ Item {
         id: tip
         text: root.tipText
         x: root.width - width
-        y: root.height + Theme.size.spacing
+        y: root.height + Theme.tooltipGap
     }
 }

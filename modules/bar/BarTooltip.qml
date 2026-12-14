@@ -10,7 +10,7 @@ Rectangle {
     property bool shown: false
 
     visible: shown && text !== ""
-    z: 100
+    z: Theme.tooltipZ
     width: label.implicitWidth + 2 * Theme.size.padding
     height: label.implicitHeight + Theme.size.spacing * 2
     radius: Theme.bar.itemRadius

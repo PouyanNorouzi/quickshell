@@ -13,12 +13,18 @@ Item {
     property int contentSpacing: Theme.bar.itemGap
     readonly property bool hovered: area.containsMouse && interactive
     property int buttons: Qt.LeftButton | Qt.RightButton
+    // False for items that use the raw `scrolled` delta (tray) and need no
+    // stepping.
+    property bool stepWheel: true
+    // angleDelta of one classic mouse-wheel notch (Qt reports 120 per notch).
+    readonly property int wheelNotch: 120
 
     // button is a Qt.MouseButton.
     signal clicked(int button)
     // Raw angleDelta of one wheel event.
     signal scrolled(int dx, int dy)
-    // One step per 120 units of vertical wheel travel: +1 up, -1 down.
+    // At most one step per wheel event, each `wheelNotch` units of vertical
+    // travel: +1 up, -1 down.
     signal stepped(int direction)
 
     implicitWidth: row.implicitWidth + 2 * Theme.bar.itemPadX
@@ -45,14 +51,30 @@ Item {
         acceptedButtons: root.buttons
         onClicked: mouse => root.clicked(mouse.button)
         onWheel: wheel => {
+            wheel.accepted = true;
             root.scrolled(wheel.angleDelta.x, wheel.angleDelta.y);
-            acc += wheel.angleDelta.y;
-            while (Math.abs(acc) >= 120) {
+            if (!root.stepWheel)
+                return;
+            const dy = wheel.angleDelta.y;
+            if (dy === 0)
+                return;
+            if (acc !== 0 && (dy > 0) !== (acc > 0))
+                acc = 0;
+            acc += dy;
+            stale.restart();
+            if (Math.abs(acc) >= root.wheelNotch) {
                 const dir = acc > 0 ? 1 : -1;
-                acc -= dir * 120;
+                acc -= dir * root.wheelNotch;
+                // A fast swipe gives one step per event, not a jump.
+                acc = Math.max(-root.wheelNotch, Math.min(root.wheelNotch, acc));
                 root.stepped(dir);
             }
-            wheel.accepted = true;
         }
+    }
+
+    Timer {
+        id: stale
+        interval: Theme.wheelStaleMs
+        onTriggered: area.acc = 0
     }
 }

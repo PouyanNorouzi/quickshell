@@ -33,6 +33,7 @@ Item {
 
                 visible: pill.modelData.status !== Status.Passive
                 buttons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                stepWheel: false
                 onScrolled: (dx, dy) => {
                     if (dy !== 0)
                         pill.modelData.scroll(dy, false);
@@ -55,6 +56,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
 
                     Image {
+                        id: img
                         anchors.fill: parent
                         source: pill.modelData.icon
                         sourceSize.width: Theme.bar.trayIconSize
@@ -63,7 +65,7 @@ Item {
                     }
                     Text {
                         anchors.centerIn: parent
-                        visible: pill.modelData.icon === ""
+                        visible: pill.modelData.icon === "" || img.status !== Image.Ready
                         text: Theme.icons.trayFallback
                         color: Theme.muted
                         font.family: Theme.font.icon

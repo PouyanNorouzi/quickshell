@@ -128,6 +128,7 @@ ShellRoot {
                         icon: Theme.icons.brightness
                         value: 1
                         valueText: "100"
+                        selected: true
                     }
                     Slider {
                         icon: Theme.icons.mic

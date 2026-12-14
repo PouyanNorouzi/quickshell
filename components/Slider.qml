@@ -28,6 +28,7 @@ Item {
     Text {
         id: glyph
         anchors.left: parent.left
+        anchors.leftMargin: Theme.size.padding
         anchors.verticalCenter: parent.verticalCenter
         width: Theme.font.iconSize
         horizontalAlignment: Text.AlignHCenter
@@ -39,6 +40,7 @@ Item {
     Text {
         id: valueLabel
         anchors.right: parent.right
+        anchors.rightMargin: Theme.size.padding
         anchors.verticalCenter: parent.verticalCenter
         width: Theme.sliderValueWidth
         horizontalAlignment: Text.AlignRight
@@ -58,8 +60,6 @@ Item {
         height: Theme.sliderTrackHeight
         radius: height / 2
         color: Theme.track
-        border.width: root.selected ? Theme.size.selectionOutline : 0
-        border.color: Theme.text
 
         Rectangle {
             anchors.left: parent.left
@@ -69,6 +69,14 @@ Item {
             radius: track.radius
             color: root.enabled ? Theme.accent : Theme.muted
         }
+    }
+    // Keyboard selection outline around the whole row (transparent inside).
+    Rectangle {
+        anchors.fill: parent
+        radius: Theme.cardRadius
+        color: Theme.transparent
+        border.width: root.selected ? Theme.size.selectionOutline : 0
+        border.color: Theme.text
     }
     // The whole height of the slider is the hit area; the x range is the track.
     MouseArea {

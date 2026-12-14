@@ -67,8 +67,48 @@ FocusScope {
             return Math.max(0, height - barHeight - frameSize - cornerGap);
         return Math.max(0, height - barHeight - frameSize - 2 * cornerGap);
     }
-    readonly property int fullW: item ? Math.min(Math.round(item.implicitWidth), maxWidth) : 0
-    readonly property int fullH: item ? Math.min(Math.round(item.implicitHeight), maxHeight) : 0
+    // Size the content asks for, capped.
+    readonly property int targetW: item ? Math.min(Math.round(item.implicitWidth), maxWidth) : 0
+    readonly property int targetH: item ? Math.min(Math.round(item.implicitHeight), maxHeight) : 0
+
+    // Last size while open. While closing, the surface keeps it, so it
+    // shrinks or slides out over closeDuration even if the content empties
+    // (e.g. the last toast went away).
+    property int latchedW: 0
+    property int latchedH: 0
+    Binding on latchedW {
+        when: root.open && root.targetW > 0
+        value: root.targetW
+        restoreMode: Binding.RestoreNone
+    }
+    Binding on latchedH {
+        when: root.open && root.targetH > 0
+        value: root.targetH
+        restoreMode: Binding.RestoreNone
+    }
+
+    // Current size. Changes while fully open animate (3 -> 2 toasts resizes
+    // smoothly instead of jumping); opening and closing use the motion.
+    property real sizeW: open ? targetW : latchedW
+    property real sizeH: open ? targetH : latchedH
+    Behavior on sizeW {
+        enabled: root.progress >= 1
+
+        NumberAnimation {
+            duration: root.openDuration
+            easing.type: Theme.anim.easeOpen
+        }
+    }
+    Behavior on sizeH {
+        enabled: root.progress >= 1
+
+        NumberAnimation {
+            duration: root.openDuration
+            easing.type: Theme.anim.easeOpen
+        }
+    }
+    readonly property int fullW: Math.round(sizeW)
+    readonly property int fullH: Math.round(sizeH)
     readonly property int growSize: vertical ? fullH : fullW
     // How far the surface currently sticks out of the frame (px).
     readonly property int extent: Math.round(progress * growSize)

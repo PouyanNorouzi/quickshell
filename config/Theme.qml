@@ -245,4 +245,24 @@ Singleton {
         // Wi-Fi password field height (px).
         readonly property int fieldHeight: 36
     }
+
+    // Appended by wave 4a (control center)
+    readonly property ControlCenterTokens controlCenter: ControlCenterTokens {}
+    component ControlCenterTokens: QtObject {
+        // Space between the panel edge and the content (mockup: 16).
+        readonly property int padding: 16
+        // Space between the sections (toggles, sliders, cards, list).
+        readonly property int sectionGap: 14
+        // Media card: cover art box, its corner radius, progress bar height.
+        readonly property int coverSize: 48
+        readonly property int coverRadius: 10
+        readonly property int progressHeight: 4
+        // Width of the elapsed / length texts beside the progress bar.
+        readonly property int timeWidth: 34
+        // How often the relative times ("4m") in the notification list refresh (ms).
+        readonly property int timeTick: 30000
+    }
+
+    // md-music_note: media cover fallback.
+    readonly property string coverFallbackIcon: "\u{F0387}"
 }

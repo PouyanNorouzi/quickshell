@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland._Ipc
 import Quickshell.Services.Pipewire
 
 // Output and input volume, devices, per-app streams, and the privacy state
@@ -32,8 +33,17 @@ Singleton {
     // names of the apps doing it (for the bar dot's tooltip).
     readonly property bool micInUse: micStreams.length > 0
     readonly property var micApps: appNames(micStreams)
-    readonly property bool screenShared: screenSources.length > 0
-    readonly property var screenApps: screenSources.length === 0 ? [] : (screenClients.length > 0 ? appNames(screenClients) : appNames(screenSources))
+    readonly property bool screenShared: monitorShares + windowShares > 0
+    // Hyprland does not say which app shares, only monitor or window: the
+    // list holds "Screen" and/or "Window" labels, one per running share kind.
+    readonly property var screenApps: {
+        const out = [];
+        if (monitorShares > 0)
+            out.push("Screen");
+        if (windowShares > 0)
+            out.push("Window");
+        return out;
+    }
 
     // Emitted when the default output volume/mute ("volume") or the mic mute
     // ("mic") changes, from the shell or from outside (keys, wpctl). Not on
@@ -78,10 +88,19 @@ Singleton {
     // All Pipewire nodes (re-evaluated when nodes come and go).
     readonly property var nodes: listOf(Pipewire.nodes)
     // Streams recording audio, minus the shell's own and monitor streams.
-    readonly property var micStreams: nodes.filter(n => n.isStream && !n.isSink && (n.type & PwNodeType.Audio) && !isOwnOrMonitor(n))
-    // Screencast producers (portal) and the clients that consume them.
-    readonly property var screenSources: nodes.filter(n => (n.type & PwNodeType.Stream) && (n.type & PwNodeType.Video) && n.properties["media.class"] === "Stream/Output/Video")
-    readonly property var screenClients: nodes.filter(n => (n.type & PwNodeType.Stream) && (n.type & PwNodeType.Video) && n.properties["media.class"] === "Stream/Input/Video")
+    readonly property var micStreams: captureStreams.filter(n => !isOwnOrMonitor(n))
+    // Running screencasts by kind, counted from Hyprland's `screencast`
+    // events (`screencast>>STATE,TYPE`, e.g. `1,region` / `0,region`: STATE 1
+    // start / 0 stop, TYPE "window" for a window share, anything else
+    // ("monitor", "region") counts as screen). Hyprland also sends a
+    // `screencastv2` twin with the monitor name appended; only `screencast`
+    // is counted so a share is not counted twice. Pipewire cannot tell: a video stream node shows up
+    // as an untracked node with no properties. A share already running when
+    // the shell starts is not seen (Hyprland has no query for it).
+    property int monitorShares: 0
+    property int windowShares: 0
+    // Capture streams (audio in); bound below so their properties are valid.
+    readonly property var captureStreams: nodes.filter(n => n.isStream && !n.isSink && (n.type & PwNodeType.Audio))
 
     // Last seen default-output / mic state, to tell real changes from a
     // device switch or the first read. NaN = not captured yet.
@@ -131,6 +150,26 @@ Singleton {
         }
     }
 
+    // Emit on the next tick so bindings (volume, muted) are updated before
+    // listeners read them; one pending flag per kind so none is lost.
+    property bool _pendingVolume: false
+    property bool _pendingMic: false
+    function queueAdjusted(kind: string): void {
+        if (kind === "mic" ? _pendingMic : _pendingVolume)
+            return;
+        if (kind === "mic")
+            _pendingMic = true;
+        else
+            _pendingVolume = true;
+        Qt.callLater(() => {
+            if (kind === "mic")
+                _pendingMic = false;
+            else
+                _pendingVolume = false;
+            adjusted(kind);
+        });
+    }
+
     function checkOut(): void {
         if (isNaN(_lastVolume)) {
             rebase();
@@ -141,7 +180,7 @@ Singleton {
         if (Math.abs(v - _lastVolume) > 0.0001 || m !== _lastMuted) {
             _lastVolume = v;
             _lastMuted = m;
-            Qt.callLater(adjusted, "volume");
+            queueAdjusted("volume");
         }
     }
 
@@ -153,7 +192,7 @@ Singleton {
         const m = source.audio.muted;
         if (m !== _lastMicMuted) {
             _lastMicMuted = m;
-            Qt.callLater(adjusted, "mic");
+            queueAdjusted("mic");
         }
     }
 
@@ -163,9 +202,22 @@ Singleton {
     // Bind what we read: the default devices, plus the playback streams for
     // the mixer.
     PwObjectTracker {
-        objects: [root.sink, root.source].concat(root.streams).filter(n => n)
+        objects: [root.sink, root.source].concat(root.streams, root.captureStreams).filter(n => n)
     }
 
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name !== "screencast")
+                return;
+            const parts = event.data.split(",");
+            const d = parts[0] === "1" ? 1 : -1;
+            if (parts[1] === "window")
+                root.windowShares = Math.max(0, root.windowShares + d);
+            else
+                root.monitorShares = Math.max(0, root.monitorShares + d);
+        }
+    }
     Connections {
         target: root.sink
         function onReadyChanged() {

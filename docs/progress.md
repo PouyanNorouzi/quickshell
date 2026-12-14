@@ -355,3 +355,7 @@ docs/contracts.md first."
 - The wave 3 "not tested" list above is to be tested later, in a session
   the user arranges.
 
+- User review of wave 3 (2026-12-13): the choices are approved (window
+  title per monitor, hover fill on every clickable bar item, icons only
+  for volume/brightness, 6 px slider track). Wave 3 is closed; the merged
+  builder worktrees and branches are removed.

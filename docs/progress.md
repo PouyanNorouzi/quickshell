@@ -81,3 +81,20 @@ Open for the orchestrator:
 - Not verified: focus going back to the previous window after an
   OnDemand/Exclusive panel closes (no window on the headless screen, no
   click injection). Check at the end-of-wave review on a real window.
+
+### Wave 1b fix round (after review)
+
+- Theme groups typed as inline components (user-approved); whole tree
+  lints clean. Appended `Theme.icons` (glyphs checked against the
+  installed font) and `Theme.controlSize`.
+- Host: surfaces capped to the screen (40 px from the opposite edge and
+  the inner corners), `maxWidth`/`maxHeight` passed to every module; size
+  latched while closing (toasts/OSD slide out whole); size changes while
+  open animate; popouts slide to a new anchor.
+- Fullscreen: tested with a fullscreen kitty on a headless monitor. Before
+  the fix a keybind-opened launcher was hidden yet took the keyboard, and
+  focus did not return after it closed. Now panels don't open on a
+  fullscreen screen and close when their screen goes fullscreen. Focus
+  return after close is verified for normal windows.
+- Debug surfaces and the `debug` IPC need `QS_DEBUG=1`.
+- New `services/OsdState.qml`; `Notifs.setToastHovered`; `Panels.altHeld`.

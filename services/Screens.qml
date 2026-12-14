@@ -40,6 +40,14 @@ Singleton {
         return list.find(s => s.name === name) ?? list.find(s => roleOf(s) === name) ?? list[0] ?? null;
     }
 
+    // The screen's active workspace has a fullscreen window. The overlay is
+    // on the Top layer, under fullscreen windows, so panels must not open
+    // there (they would be hidden but hold the keyboard).
+    function hasFullscreen(screen: ShellScreen): bool {
+        const m = screen ? Hyprland.monitorFor(screen) : null;
+        return m?.activeWorkspace?.hasFullscreen ?? false;
+    }
+
     // Real monitor name this screen acts as ("DP-1", "HDMI-A-1", or its own name).
     function roleOf(screen: ShellScreen): string {
         return screen ? (roles[screen.name] ?? screen.name) : "";

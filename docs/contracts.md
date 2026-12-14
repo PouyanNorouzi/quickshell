@@ -26,6 +26,11 @@ modules/frame/Fillet       concave corner piece (also the frame's inner corners)
   empty input mask. Hyprland reserves 40/34 px top and 6 px elsewhere.
 - Layer choice: Top, like Waybar. A fullscreen window covers the frame, the
   panels, the toasts and the OSD.
+- Fullscreen: `Panels.open` does nothing on a screen whose active
+  workspace has a fullscreen window (`Screens.hasFullscreen(screen)`), and
+  an open panel closes when its screen goes fullscreen. Tested: otherwise a
+  keybind-opened launcher is hidden under the fullscreen window yet takes
+  the keyboard, and focus does not return to the window after it closes.
 
 ### Surfaces the host already has
 

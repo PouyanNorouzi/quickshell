@@ -44,7 +44,9 @@ Singleton {
     function open(name: string, screen: ShellScreen, opts): void {
         const o = opts ?? {};
         const payload = o.payload ?? null;
-        if (!screen)
+        // Not under a fullscreen window: the panel would be hidden but
+        // still take the keyboard (and focus is not given back on close).
+        if (!screen || Screens.hasFullscreen(screen))
             return;
         if (isOpen(name, screen) && root.payload === payload) {
             section = o.section ?? "";
@@ -97,6 +99,11 @@ Singleton {
             section: section
         });
     }
+
+    // Close if the panel's screen gets a fullscreen window.
+    readonly property bool coveredByFullscreen: current !== "" && Screens.hasFullscreen(screen)
+    onCoveredByFullscreenChanged: if (coveredByFullscreen)
+        close()
 
     // Close if the screen the panel is on goes away.
     Connections {
@@ -230,6 +237,7 @@ Singleton {
             return JSON.stringify({
                 current: root.current,
                 screen: root.screen ? root.screen.name : null,
+                fullscreen: Screens.hasFullscreen(Screens.focused),
                 anchorX: root.anchorX,
                 byKeyboard: root.byKeyboard,
                 section: root.section,

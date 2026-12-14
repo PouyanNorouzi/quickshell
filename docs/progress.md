@@ -228,4 +228,32 @@ User review of wave 2 (2026-12-13):
   verified the same day: `focus status --json` prints `"title": null`
   while open, and `svc-focus state` shows `title: ""`.
 
+Brightness, same day (after the wave 2 review): `focus-display` gained
+DDC brightness (`focus` commit `4da6203`): a `brightness` map in
+`status --json` and `focus-display brightness OUTPUT PERCENT`, exit
+codes 0-3. design.md (Brightness), contracts.md and the build plan
+now carry the real contract instead of "disabled until".
+- `services/Brightness.qml` is real (Sonnet 5.5 / medium, merged).
+  It has no poll of its own: NightLight owns the one status poll and
+  exposes `status`; Brightness reads `NightLight.status.brightness` and
+  passes the JSON its sets print to `NightLight.apply()`. One worker
+  per monitor coalesces sets to `Theme.anim.brightnessCoalesce`
+  (latest wins, one in flight), clamps to `limit`, and ignores polls
+  for a monitor until one interval after its last send (stale-poll
+  race found in review). `adjusted` fires for own sets and outside
+  changes, not for the first known value. Dev: `svc-brightness`
+  (`state`, `set`, `step`). The `Instantiator` delegate calls
+  `Brightness.refresh` by name: qmllint rejects `root` there.
+- Tested against a fake `focus-display` (coalescing ~300 ms gaps,
+  clamp to limit, revert on exit 2/3, OSD on outside change only,
+  unavailable = no calls). Not tested against the real companion:
+  `focus-display.service` still doesn't start at login
+  (`ConditionEnvironment=HYPRLAND_INSTANCE_SIGNATURE` unmet, ordering
+  cycle with `hyprsunset.service`). That fix belongs to the focus
+  project and is still open; until it lands, night light and
+  brightness show unavailable. A real end-to-end check needs the
+  companion running (it applies the calendar lighting when started).
+- Brightness keys: rebinding them to go through `focus-display` moved
+  to the switch-over (wave 6), with the user's go-ahead.
+
 Next: wave 3 (bar) in a new session, after the user's review.

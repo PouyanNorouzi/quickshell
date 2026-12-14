@@ -29,6 +29,12 @@ description: How to build, lint, run and visually verify code in this Quickshell
 - Keys: `tools/keys.sh` (wtype). Panels: `qs ipc --pid <PID> call <target> <fn>`.
 
 ## Gotchas
+- Import Hyprland types with `import Quickshell.Hyprland._Ipc` (qmllint
+  can't resolve the umbrella `Quickshell.Hyprland`; runtime is the same).
+- Debug surfaces and the `debug` IPC target exist only with `QS_DEBUG=1`
+  (e.g. `QS_DEBUG=1 tools/snap.sh ... --ipc "debug edges all"`).
+- Read `docs/contracts.md` before building: it is the API every module
+  and service must keep.
 - `/usr/bin/qmllint` and `/usr/bin/qmlformat` are **Qt5** and silently pass
   everything. Use `tools/lint.sh` (it uses `/usr/lib/qt6/bin/`).
 - qmllint cannot resolve Quickshell value-type groups written as

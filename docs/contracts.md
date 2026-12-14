@@ -263,9 +263,18 @@ member; this is the summary.
   first use, so a target exists only once some module references its
   service (Bluetooth and NightLight: from the control center on).
 - **Session**: `actions` (`[{ id, label, command, confirm }]`, the power
-  menu in order); `run(id)`.
-- **Apps**: `search(text)` -> DesktopEntry list, best first;
-  `launch(entry)` (through `uwsm-app --`, records recents).
+  menu in order); `run(id)` (detached). Dev: with `QS_DEBUG=1` and
+  `QS_SESSION_DRYRUN=1` it only logs the argv (both needed, so a stray
+  export can't disable real power actions).
+- **Apps**: `search(text)` -> DesktopEntry list, best first (empty text:
+  recents newest first, then A-Z); `launch(entry)` (through `uwsm-app --`;
+  terminal apps as `uwsm-app -- <Apps.terminal> <command>`, kitty; records
+  recents); `recents`, `terminal`, `argvFor(entry)`. Recents persist in
+  `Quickshell.statePath("apps-recents.json")` (env `QS_APPS_STATE`
+  overrides). Dev: `QS_DEBUG=1` + `QS_APPS_DRYRUN=1` logs the argv instead
+  of launching; `svc-apps` target (`state`, `search`, `all`, `argv`,
+  `launch`) once the launcher has opened; `QS_LAUNCHER_QUERY` pre-fills
+  the field.
 
 ## Bar (`modules/bar/`)
 
@@ -325,6 +334,25 @@ outline when it is true; panels don't manage selection yet.
 windows), `suspended` (never open, content unloaded; the twin that is not
 in use), `animateResize` (default true; off for toasts, which animate their
 own stack height). Defaults keep the old behaviour.
+
+## Wave 4b notes
+
+- Dev IPC (QS_DEBUG=1 only): `svc-osd put <kind> <value> <muted>` (exists
+  while the OSD content is loaded; `debug demo true` first keeps it up),
+  `svc-power` (`key <up|down|enter|esc>`, `state`), `svc-apps` (above).
+- Power menu: ↑/↓ + Enter/Space (auto-repeat ignored), click runs a row;
+  confirm rows arm on the first press, run on the second; moving or Esc
+  disarms (Esc accepted only then); closing clears the armed row.
+- qmllint flags outer ids read inside a delegate as "unqualified": pass
+  state through the model, or wrap one property in `// qmllint disable
+  unqualified`.
+
+## Theme additions (wave 4b)
+
+`Theme.launcher.*` (rows, field, paddings, `maxResults` 6, placeholder
+texts, fallback icon), `Theme.osd.*` (paddings, track, muted text and
+fill opacity), `Theme.powerIcons` (glyph per action id),
+`Theme.calendar.*` (cell and weekday heights).
 
 ## Theme additions (wave 4a)
 

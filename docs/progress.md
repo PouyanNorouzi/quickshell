@@ -425,3 +425,59 @@ explained; waiting for the user's decision on editing hyprland.lua.
   `~/.config/hypr/hyprland.lua` after the commented layer-rule example.
   Hyprland reloaded with no config errors. Still to see in the live
   fullscreen test.
+
+## 2026-12-14 — Wave 4b (launcher, OSD, power menu + calendar)
+
+Housekeeping first: the merged wave 4a worktrees and branches were
+removed (review approved). `.claude/worktrees/notifs.bak` left alone.
+
+Merged: launcher + `Apps` (Sonnet 5.5 / medium), OSD (Sonnet 5.5 / low),
+power menu + `Session` + calendar month grid (Haiku 5.5 / medium). Only
+conflict: the three appended Theme blocks (kept all). Fresh review
+(Sonnet 5.5 / high): no blockers. Fix round by the same builders: power
+menu Enter/Space ignore auto-repeat (a held Enter could arm and then run
+Shut down) and the armed row clears when the panel starts closing; OSD
+was ~3 px off-centre when attached (the host already offsets past the
+frame strip); launcher rows no longer recreated on every ↑/↓, current
+row clamped when results change, held Enter ignored, recents file
+sanitised; calendar grid rebuilds once a day, not every minute; dry runs
+(`QS_SESSION_DRYRUN`, `QS_APPS_DRYRUN`) need `QS_DEBUG=1` too.
+
+Decisions and facts (for the user's review):
+- Launcher: 6 results (scrolls past that), best match just above the
+  field, accent row; empty query = recents newest first, then A-Z.
+  Non-selected rows use `ListRow`'s panel fill (mockup: transparent).
+  The mockup's "> cmd · = calc · : emoji" hint is left out (modes out of
+  scope). Fuzzy matching is loose ("fire" also lists LibreOffice by
+  subsequence, Firefox first). Recents get up to ~150 points, enough to
+  lift a recent word-start match over an unused prefix match.
+- Terminal apps launch as `uwsm-app -- kitty <command>` (`uwsm-app -T`
+  needs `xdg-terminal-exec`, not installed).
+- App set = wofi's drun set (120 entries, no differences), including
+  KDE-only entries (Info Center etc.); Quickshell exposes no OnlyShowIn.
+- Launcher open ~47-76 ms from the IPC call (incl. spawning `qs ipc`);
+  no startup warming needed.
+- OSD: integer percent at the top; muted volume = muted glyph, "mute" in
+  muted text, fill at 40 %; mic = icon only (alert while muted); no
+  monitor label on brightness.
+- Power menu: keyboard selection = 2 px text outline; armed confirm row =
+  2 px alert outline + "Press Enter again to confirm"; Space runs too
+  (design Keyboard section). Glyphs lock/logout/sleep/restart/power_off.
+- Calendar: week starts from `Qt.locale()` (Sunday here), adjacent-month
+  days muted, today accent disc, no navigation.
+
+Verified by the orchestrator: lint clean (67 files), run clean on both
+headless roles, screenshots of launcher + OSD together, power menu, and
+calendar on the compact role; OSD centring fix checked in a zoom crop.
+Builders: dry-run argv for Firefox, a terminal app and power rows
+(nothing real ran); recents persist across restarts.
+
+Not tested (needs the user's live session): a real app launch (incl. a
+terminal app via kitty) and focus return after close; typing, ↑/↓,
+Enter, Esc in the launcher and the power menu through the real focus
+chain (incl. held Enter); clicks and hover on rows; Super+R timing
+(< 100 ms); the OSD from real volume keys, the mic mute key, a real
+brightness change, its 1.2 s hide and slide, and over a real fullscreen
+game; the calendar across midnight; the real look on DP-1 and HDMI-A-1.
+No power action is ever run as a test. Merged builder worktrees are kept
+until the user's review.

@@ -11,6 +11,8 @@ import Quickshell.Hyprland._Ipc
 //   QS_SCREENS       comma list of screen names; only these get windows.
 //   QS_SCREEN_ROLES  "NAME=ROLE,..." so a headless screen acts like a real
 //                    one, e.g. QS-TEST-COMPACT=HDMI-A-1.
+//   QS_FAKE_FULLSCREEN  comma list of screen names that report a fullscreen
+//                    window (read once; for testing the fullscreen host).
 Singleton {
     id: root
 
@@ -40,10 +42,15 @@ Singleton {
         return list.find(s => s.name === name) ?? list.find(s => roleOf(s) === name) ?? list[0] ?? null;
     }
 
+    // Dev override: screens that pretend to have a fullscreen window.
+    readonly property var fakeFullscreen: (Quickshell.env("QS_FAKE_FULLSCREEN") || "").split(",").filter(s => s !== "")
+
     // The screen's active workspace has a fullscreen window. The overlay is
     // on the Top layer, under fullscreen windows, so panels must not open
     // there (they would be hidden but hold the keyboard).
     function hasFullscreen(screen: ShellScreen): bool {
+        if (screen && fakeFullscreen.includes(screen.name))
+            return true;
         const m = screen ? Hyprland.monitorFor(screen) : null;
         return m?.activeWorkspace?.hasFullscreen ?? false;
     }

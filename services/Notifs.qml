@@ -156,6 +156,62 @@ Singleton {
         _changed();
     }
 
+    // The entry's body made safe for a Text with textFormat StyledText: only
+    // plain <b>, <i> and <u> (no attributes) are kept, balanced; every other
+    // tag (images, links, anything else) is dropped and its text kept, and
+    // entities are decoded and escaped again, so unsafe markup shows as plain
+    // text. Line breaks (newline or <br>) become <br>. Works on an entry or
+    // on a Notification.
+    function bodyText(entry): string {
+        const n = entry && entry.notification !== undefined ? entry.notification : entry;
+        const raw = n && n.body ? String(n.body) : "";
+        if (raw === "")
+            return "";
+        const named = {
+            amp: "&",
+            lt: "<",
+            gt: ">",
+            quot: "\"",
+            apos: "'",
+            nbsp: " "
+        };
+        const decode = t => t.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, (m, e) => {
+                if (e[0] === "#") {
+                    const code = e[1] === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+                    return code > 0 && code <= 0x10FFFF ? String.fromCodePoint(code) : "";
+                }
+                return named[e] ?? m;
+            });
+        const escape = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        let out = "";
+        const open = [];
+        // Tags are "<" + a letter or "/" + anything but angle brackets + ">".
+        for (const part of raw.split(/(<\/?[a-zA-Z][^<>]*>)/)) {
+            const tag = /^<(\/?)([a-zA-Z]+)>$/.exec(part);
+            if (/^<\/?[a-zA-Z][^<>]*>$/.test(part)) {
+                const name = tag ? tag[2].toLowerCase() : "";
+                if (name === "br") {
+                    out += "<br>";
+                    continue;
+                }
+                if (!tag || (name !== "b" && name !== "i" && name !== "u"))
+                    continue;
+                if (tag[1] === "") {
+                    open.push(name);
+                    out += "<" + name + ">";
+                } else if (open.length > 0 && open[open.length - 1] === name) {
+                    open.pop();
+                    out += "</" + name + ">";
+                }
+                continue;
+            }
+            out += escape(decode(part)).replace(/\r?\n/g, "<br>");
+        }
+        while (open.length > 0)
+            out += "</" + open.pop() + ">";
+        return out;
+    }
+
     // ---- internals ----
 
     // Dev-only: plain-data view of an entry for the svc-notifs IPC.

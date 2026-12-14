@@ -205,4 +205,23 @@ Singleton {
     readonly property int tooltipGap: 8
     // Stacking order of bar tooltips (above the sibling bar items).
     readonly property int tooltipZ: 100
+
+    // Appended by wave 4a (toasts): toast geometry (px). Padding is inside
+    // one toast block; blocks of a stack are separated by a hairline.
+    readonly property ToastTokens toast: ToastTokens {}
+    component ToastTokens: QtObject {
+        readonly property int pad: 16
+        readonly property int iconSize: 20
+        readonly property int iconRadius: 5
+        readonly property int dismissSize: 22
+        readonly property int buttonHeight: 30
+        readonly property int buttonRadius: 10
+        // Alert outline of a critical toast: width, and gap to the block edge.
+        readonly property int outline: 2
+        readonly property int outlineInset: 6
+        readonly property int maxBodyLines: 2
+        readonly property int maxActions: 3
+        // Standalone card over a fullscreen window: outline width.
+        readonly property int cardBorder: 1
+    }
 }

@@ -36,6 +36,10 @@ PanelWindow {
     required property string role
     required property bool compact
     required property int barHeight
+    // A fullscreen window covers this screen and it is the focused one:
+    // toasts and the OSD are drawn by FullscreenSurface instead, so the
+    // attached copies here are suspended (one live copy of each module).
+    property bool fullscreenHere: false
 
     readonly property bool panelHere: Panels.anyOpen && Panels.screen === screen
     readonly property bool isFocusedScreen: Screens.focused === screen
@@ -263,9 +267,11 @@ PanelWindow {
             openDuration: Theme.anim.toast
             closeDuration: Theme.anim.toast
             takesFocus: false
+            animateResize: false
+            suspended: root.fullscreenHere
             keepLoaded: root.isFocusedScreen
             barHeight: root.barHeight
-            open: root.isFocusedScreen && (Panels.demo || toasts.module?.wantShown === true)
+            open: root.isFocusedScreen && !root.fullscreenHere && (Panels.demo || toasts.module?.wantShown === true)
             content: Component {
                 Toasts {
                     screen: root.screen
@@ -281,9 +287,10 @@ PanelWindow {
             openDuration: Theme.anim.osdSlide
             closeDuration: Theme.anim.osdSlide
             takesFocus: false
+            suspended: root.fullscreenHere
             keepLoaded: root.isFocusedScreen
             barHeight: root.barHeight
-            open: root.isFocusedScreen && (Panels.demo || osd.module?.wantShown === true)
+            open: root.isFocusedScreen && !root.fullscreenHere && (Panels.demo || osd.module?.wantShown === true)
             content: Component {
                 Osd {
                     screen: root.screen

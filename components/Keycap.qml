@@ -1,13 +1,13 @@
 import QtQuick
 import qs.config
 
-// STUB (wave 3, components). A small keycap with a letter, shown on control
-// center tiles only while Alt is held.
+// A small keycap with a letter, e.g. the shortcut hint on a control center
+// tile. Visible only while `shown` (the owner binds it to "Alt held").
 Item {
     id: root
 
     property string letter: ""
-    // Visible only while this is true (the owner binds it to "Alt held").
+    // Visible only while this is true.
     property bool shown: false
 
     visible: shown
@@ -16,14 +16,17 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.hover
+        radius: Theme.keycapRadius
+        color: Theme.frame
+        border.width: Theme.hairline
+        border.color: Theme.outline
     }
     Text {
-        id: label
         anchors.centerIn: parent
         text: root.letter.toUpperCase()
-        color: Theme.muted
+        color: Theme.text
         font.family: Theme.font.mono
+        font.weight: Theme.font.semibold
         font.pixelSize: Theme.font.label
     }
 }

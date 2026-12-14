@@ -1,8 +1,8 @@
 import QtQuick
 import qs.config
 
-// STUB (wave 3, components). A toggle tile for the control center grid:
-// icon, label, optional sub-label; accent fill while `checked`.
+// A toggle tile for the control center grid: icon, label and an optional
+// sublabel. Accent fill while `checked`. Two of them make a grid row.
 Item {
     id: root
 
@@ -25,25 +25,79 @@ Item {
     // Click or Enter/Space; not emitted while disabled or readOnly.
     signal activated
 
-    implicitWidth: Theme.size.controlCenterWidth / 2
+    readonly property bool lit: root.checked && root.enabled
+    readonly property bool interactive: root.enabled && !root.readOnly
+    readonly property color fg: !root.enabled ? Theme.muted : root.lit ? Theme.textOnAccent : Theme.text
+    readonly property color dim: root.lit ? Theme.textOnAccent : Theme.muted
+
+    implicitWidth: (Theme.size.controlCenterWidth - Theme.size.spacing) / 2
     implicitHeight: Theme.controlSize.tileHeight
 
     Rectangle {
+        id: card
         anchors.fill: parent
-        color: root.checked && root.enabled ? Theme.accent : Theme.panel
+        radius: Theme.cardRadius
+        color: root.lit ? Theme.accent : Theme.panel
         border.width: root.selected ? Theme.size.selectionOutline : 0
         border.color: Theme.text
     }
+    Rectangle {
+        anchors.fill: parent
+        radius: Theme.cardRadius
+        color: Theme.hover
+        visible: area.containsMouse && root.interactive
+    }
     Text {
-        anchors.centerIn: parent
-        text: root.label
-        color: !root.enabled ? Theme.muted : root.checked ? Theme.textOnAccent : Theme.text
-        font.family: Theme.font.ui
-        font.pixelSize: Theme.font.body
+        id: glyph
+        anchors.left: parent.left
+        anchors.leftMargin: Theme.size.padding
+        anchors.verticalCenter: parent.verticalCenter
+        width: Theme.font.iconSize
+        horizontalAlignment: Text.AlignHCenter
+        text: root.icon
+        color: root.fg
+        font.family: Theme.font.icon
+        font.pixelSize: Theme.font.iconSize
+    }
+    Column {
+        anchors.left: glyph.right
+        anchors.leftMargin: Theme.size.spacing
+        anchors.right: parent.right
+        anchors.rightMargin: Theme.size.padding
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: Theme.size.spacing / 2
+
+        Text {
+            width: parent.width
+            text: root.label
+            elide: Text.ElideRight
+            color: root.fg
+            font.family: Theme.font.ui
+            font.weight: Theme.font.medium
+            font.pixelSize: Theme.font.body
+        }
+        Text {
+            width: parent.width
+            visible: root.sublabel !== ""
+            text: root.sublabel
+            elide: Text.ElideRight
+            color: root.enabled ? root.dim : Theme.muted
+            font.family: Theme.font.ui
+            font.pixelSize: Theme.font.secondary
+        }
+    }
+    Keycap {
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.margins: Theme.size.spacing / 2
+        letter: root.shortcut
+        shown: root.showHint
     }
     MouseArea {
+        id: area
         anchors.fill: parent
-        enabled: root.enabled && !root.readOnly
+        hoverEnabled: true
+        enabled: root.interactive
         onClicked: root.activated()
     }
 }

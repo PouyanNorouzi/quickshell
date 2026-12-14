@@ -20,7 +20,7 @@ Column {
 
     Slider {
         width: root.width
-        icon: Audio.muted ? Theme.icons.volumeMuted : Audio.volume > 0.66 ? Theme.icons.volumeHigh : Audio.volume > 0.33 ? Theme.icons.volumeMedium : Theme.icons.volumeLow
+        icon: Audio.muted ? Theme.icons.volumeMuted : Audio.volume < Theme.volumeLowAt ? Theme.icons.volumeLow : Audio.volume < Theme.volumeMidAt ? Theme.icons.volumeMedium : Theme.icons.volumeHigh
         value: Audio.volume
         valueText: root.percent(Audio.volume)
         enabled: Audio.sink !== null

@@ -359,3 +359,59 @@ docs/contracts.md first."
   title per monitor, hover fill on every clickable bar item, icons only
   for volume/brightness, 6 px slider track). Wave 3 is closed; the merged
   builder worktrees and branches are removed.
+
+## 2026-12-13 — Wave 4a (control center, popouts, toasts + fullscreen host)
+
+Merged: control center + `components/MediaPlayer.qml` + media popout
+(Sonnet 5.5 / high), popouts mixer / Wi-Fi list / tray menu (Sonnet 5.5 /
+medium), toasts + the host change for toasts/OSD over fullscreen windows
+(Sonnet 5.5 / high). Fresh review (Sonnet 5.5 / high): no blockers; a fix
+round by the same builders fixed a Wi-Fi list binding loop (also the
+`extent` loop it caused in the host), a typed Wi-Fi password lost on
+re-sort, the tray submenu path surviving a change of tray item, rich-text
+parsing of untrusted strings (ListRow and MenuRow are PlainText now; the
+history uses `Notifs.bodyText` as StyledText through `subtitleFormat`),
+`bodyText` dropping `<br/>` and resolving `&constructor;`, the Wi-Fi scan
+flag (now a counter), unread count for notifications arriving while the
+control center is open, and toast/control-center overlap.
+
+Decisions and facts (for the user's review):
+- Focus card: locked -> "Focus locked · title" (title empty -> "Focus
+  locked"), tooltip line in muted; open -> `Focus.text` (+ tooltip unless
+  it repeats the text); unavailable -> hidden. No input handlers.
+- Toasts are the frame-coloured surface itself (blocks separated by a
+  hairline, `Theme.panel` buttons), critical = 2 px alert outline inset.
+  Click on a toast runs "default"; time is HH:mm. While the control
+  center is open on that screen the stack widens to 380 px so the panel's
+  rows don't peek out beside it.
+- Over fullscreen: two small `qs-frame-fullscreen` windows (layer
+  Overlay, keyboard None, mask = card, mapped only while shown); stack =
+  one rounded card with a 1 px outline; OSD = standalone pill. Dev env
+  `QS_FAKE_FULLSCREEN`. A Hyprland `no_anim` layer rule for
+  `^qs-frame-fullscreen$` may be wanted (hyprland.lua: user's go-ahead).
+- Slider values are bare numbers (mockup); brightness sliders carry a
+  "DP-1" / "HDMI" label under the value (mockup shows only the label).
+- Mixer lists every sink/source, default as the accent row. Tray submenus
+  drill in with a back row; tray menu 240 px wide.
+- Wi-Fi list keeps its order while a password field is open.
+- `debug tray <n>` (QS_DEBUG) opens the n-th tray item's menu; it logs an
+  "Unable to assign [undefined]" warning when opened via `debug click
+  tray` without a payload (dev path only).
+- Private-bus tests leave `xdg-desktop-portal-kde` running on the dead
+  bus, holding output pipes open (note added to the qs-dev skill). Three
+  such portals from an earlier session (started 21:03-21:05) are still
+  running; not stopped, they predate this session.
+
+Verified by the orchestrator: lint clean (66 files), run clean on both
+headless roles, control center + toasts + mixer screenshots, popouts at
+x 2430/2540 with no binding loops, standalone fullscreen cards
+(`QS_FAKE_FULLSCREEN`).
+
+Not tested (needs the user's live session): every click, drag, hover and
+key (tiles, sliders, rows, Clear all, media buttons, toast hover-pause,
+actions, dismiss, tray item trigger and submenus, Wi-Fi password
+Enter/Esc), real fullscreen (toasts/OSD above a game, switch while
+shown, maximized vs fullscreen, scanout), Wi-Fi with a device, real
+Bluetooth/keep-awake/night-light/brightness through the controls, the
+mic tile with the headset, the real end-of-wave look on DP-1/HDMI-A-1.
+Merged builder worktrees are kept until the user's review.

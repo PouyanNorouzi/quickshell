@@ -5,7 +5,7 @@ import qs.services
 
 // Read-only focus status next to the clock (design: Focus): locked = lock
 // icon + text, open = muted text, unavailable = hidden, degraded = warning
-// icon. Never a toggle: no click handler.
+// icon. Never a toggle: no click handler. Hover shows Focus.tooltip.
 Item {
     id: root
 
@@ -36,5 +36,26 @@ Item {
             font.family: Theme.font.ui
             font.pixelSize: Theme.font.bar
         }
+    }
+
+    HoverHandler {
+        id: hover
+        onHoveredChanged: {
+            if (!hovered)
+                tip.shown = false;
+        }
+    }
+
+    Timer {
+        interval: Theme.bar.tooltipDelay
+        running: hover.hovered && root.visible
+        onTriggered: tip.shown = true
+    }
+
+    BarTooltip {
+        id: tip
+        text: Focus.tooltip
+        x: (root.width - width) / 2
+        y: root.height + Theme.size.spacing
     }
 }

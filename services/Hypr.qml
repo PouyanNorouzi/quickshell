@@ -37,7 +37,7 @@ Singleton {
     }
     readonly property var _toplevel: Hyprland.activeToplevel ?? (_focusEventSeen ? null : _startupToplevel)
 
-    // Last window that had focus, per monitor role (updated on focus events).
+    // Last window that had focus, per workspace id (updated on focus events).
     property var _lastOn: ({})
 
     Connections {
@@ -45,10 +45,10 @@ Singleton {
         function onActiveToplevelChanged() {
             root._focusEventSeen = true;
             const t = Hyprland.activeToplevel;
-            const m = t?.workspace?.monitor?.name;
-            if (t && m) {
+            const id = t?.workspace?.id;
+            if (t && id !== undefined) {
                 const next = Object.assign({}, root._lastOn);
-                next[root._roleOf(m)] = t;
+                next[id] = t;
                 root._lastOn = next;
             }
         }
@@ -83,7 +83,8 @@ Singleton {
         return Quickshell.iconPath(name, true);
     }
     // The window shown for `monitor` (a role such as "DP-1"): the last
-    // focused window on that monitor's active workspace, else the most
+    // focused window on that monitor's active workspace (the global active
+    // window if it is there, else the remembered one), else the most
     // recently focused one there; null on an empty workspace. Like Waybar's
     // separate-outputs.
     function _toplevelOn(monitor: string): var {
@@ -99,11 +100,11 @@ Singleton {
         const list = ws.toplevels.values;
         if (list.length === 0)
             return null;
-        const last = _lastOn[monitor];
-        if (last && last.workspace === ws && list.indexOf(last) >= 0)
-            return last;
         if (_toplevel && _toplevel.workspace === ws)
             return _toplevel;
+        const last = _lastOn[ws.id];
+        if (last && list.indexOf(last) >= 0)
+            return last;
         let best = list[0];
         for (const t of list) {
             const h = t.lastIpcObject?.focusHistoryID ?? 1000;

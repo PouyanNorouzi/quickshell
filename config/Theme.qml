@@ -155,4 +155,26 @@ Singleton {
     // Appended by wave 2: most notifications kept in the history (the
     // oldest is dismissed when a new one would exceed it).
     readonly property int maxHistory: 100
+
+    // Appended by wave 3 (orchestrator): bar item geometry shared by every
+    // bar widget, so both bar halves look the same. A clickable bar item is
+    // a pill of itemHeight with itemPadX on each side; hover gives a
+    // Theme.panel fill (the workspace hover from design.md, used for every
+    // clickable bar item). The active workspace pill uses activePadX.
+    readonly property BarTokens bar: BarTokens {}
+    component BarTokens: QtObject {
+        readonly property int itemHeight: 26
+        readonly property int itemRadius: 13
+        readonly property int itemPadX: 8
+        readonly property int activePadX: 12
+        // Gap between neighbouring items inside one group (right icons,
+        // workspaces); groups are Theme.size.padding apart.
+        readonly property int itemGap: 4
+        readonly property int trayIconSize: 16
+        // Hover time (ms) before a bar tooltip (privacy apps) shows.
+        readonly property int tooltipDelay: 500
+        // Scroll steps (0..1): volume 5 %, DDC brightness 10 % (as Waybar).
+        readonly property real volumeStep: 0.05
+        readonly property real brightnessStep: 0.1
+    }
 }

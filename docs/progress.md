@@ -221,6 +221,9 @@ User review of wave 2 (2026-12-13):
   are fixed to text/alt/class/tooltip (asserted by its tests); the
   title is only inside `text`. Options put to the user (card headline =
   `text`, recommended; add a field in the focus project; parse text).
-  Waiting for the answer.
+  User chose: add a `title` field to `focus status --json` in the focus
+  project (separate agent, user installs it; null = no title). The
+  shell's Focus service already reads `title` when present: no change
+  here. Wave 4a builds the card for both title and null.
 
 Next: wave 3 (bar) in a new session, after the user's review.

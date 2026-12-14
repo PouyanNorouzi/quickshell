@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.config
 
 // One row of the tray menu: optional check/radio mark, icon, text, and a
@@ -29,6 +30,23 @@ Item {
     // Drop mnemonic underscores: "_File" -> "File", "a__b" -> "a_b".
     function mnemonicFree(t: string): string {
         return t.replace(/__|_/g, m => m === "__" ? "_" : "");
+    }
+
+    // Icon URL actually drawn. Theme icons missing from the Qt theme would
+    // draw the placeholder checker, so fall back to the non-symbolic name
+    // or drop the icon. Other URLs pass through unchanged.
+    readonly property string resolvedIcon: {
+        const prefix = "image://icon/";
+        const src = root.iconSource;
+        if (!src.startsWith(prefix))
+            return src;
+        const name = src.substring(prefix.length).split("?")[0];
+        if (name === "" || name.startsWith("/") || Quickshell.hasThemeIcon(name))
+            return src;
+        const plain = name.replace(/-symbolic$/, "");
+        if (plain !== name && Quickshell.hasThemeIcon(plain))
+            return Quickshell.iconPath(plain);
+        return "";
     }
 
     readonly property bool isBack: glyph === Theme.icons.chevronLeft
@@ -69,11 +87,11 @@ Item {
             font.pixelSize: Theme.font.iconSize
         }
         Image {
-            visible: root.iconSource !== "" && status === Image.Ready
+            visible: root.resolvedIcon !== "" && status === Image.Ready
             anchors.verticalCenter: parent.verticalCenter
             width: Theme.font.iconSize
             height: Theme.font.iconSize
-            source: root.iconSource
+            source: root.resolvedIcon
             sourceSize.width: Theme.font.iconSize
             sourceSize.height: Theme.font.iconSize
         }

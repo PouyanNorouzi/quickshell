@@ -151,4 +151,8 @@ Singleton {
         readonly property int iconButton: 32
         readonly property int keycap: 16
     }
+
+    // Appended by wave 2: most notifications kept in the history (the
+    // oldest is dismissed when a new one would exceed it).
+    readonly property int maxHistory: 100
 }

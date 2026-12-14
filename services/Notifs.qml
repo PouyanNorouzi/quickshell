@@ -30,7 +30,8 @@ import qs.config
 // A replacement (`notify-send -r ID`, replaces_id) updates the same entry in
 // place (the server only changes the Notification's properties): it moves to
 // the top of the history, becomes unread, and shows its toast again with a
-// fresh timeout. A replacement that changes nothing visible is not noticed.
+// fresh timeout. Every replacement counts, even one with identical content
+// (the server re-emits the property signals; checked on a private bus).
 // A sender closing a notification removes the entry.
 //
 // Reload: the server keeps tracked notifications and announces them again;
@@ -259,6 +260,10 @@ Singleton {
         }
         const e = _makeEntry(n, new Date(), false);
         _history = [e].concat(_history);
+        // Cap the history: the oldest entries are dismissed (notification
+        // closed, entry removed, saved state updated).
+        while (_history.length > Theme.maxHistory)
+            dismiss(_history[_history.length - 1]);
         _changed();
         _showToast(e);
         received(e);

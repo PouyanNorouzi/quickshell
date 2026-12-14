@@ -656,3 +656,10 @@ until that qs exits.
   Brightness wants the keys through `focus-display`, OSD at once). Needs
   a small target (e.g. `brightness up|down` on the focused monitor via
   `Brightness.step`) before rebinding XF86MonBrightness*.
+- Follow-ups done (user approved, 2026-12-14): toasts are hidden on a
+  screen while its control center is open (design.md updated; the 380 px
+  widening removed); tray menu rows reserve the icon slot when any entry
+  of that level has an icon (`modules/popouts/MenuIcons.qml` resolves
+  icons for both); dev `svc-osd` moved into `OsdState` (one handler, no
+  more "registered but will not be used"). Not run: a toast coming back
+  after the control center closes, a submenu level with icons.

@@ -265,3 +265,66 @@ now carry the real contract instead of "disabled until".
   unit back to inactive). Both units inactive afterwards, as before.
 
 Next: wave 3 (bar) in a new session, after the user's review.
+
+## 2026-12-13 — Wave 3 (bar and components)
+
+Merged: 3a bar left + centre + compact bar (Sonnet 5.5 / medium), 3b bar
+right modules (Sonnet 5.5 / medium), 3c `components/` + `gallery.qml`
+(Haiku 5.5 / high). The orchestrator appended `Theme.bar` first (shared
+pill geometry, scroll steps 5 % volume / 10 % brightness as in Waybar).
+Fresh review (Sonnet 5.5 / high): no blocking defects. A fix round by the
+same builders fixed the slider selection outline (it was hidden under the
+fill), Hypr's window choice (focused window first, memory per workspace),
+a tray icon that failed to load (now a fallback glyph), wheel stepping
+(reset on reversal, stale reset, max one step per event), and small
+privacy/media/tooltip items. It also added the focus tooltip, and the
+clock now uses `BarPill`.
+
+Decisions and facts:
+- Window title follows Waybar's `separate-outputs: true`: each bar shows
+  the window on its own monitor (`Hypr.activeTitleOn(monitor)` etc.).
+- Every clickable bar item gets the `Theme.panel` hover fill (design only
+  says it for workspaces). Items that do nothing on click get none.
+- Volume and brightness are icons only, as in design.md and the mockup;
+  Waybar shows percentages today. Brightness click opens the control
+  center even while the icon is disabled.
+- Focus status: read-only, hover tooltip shows `Focus.tooltip`; in the
+  open state "degraded" shows only in the text (no icon there).
+- Slider track is 6 px (mockup); `controlSize.sliderTrack` (4) is unused.
+- The control center (4a) must size the tile grid inside its own padding
+  (mockup padding gives ~164 px tiles, the Tile default is 186).
+- The double `brightness DP-1 40` seen in a 3b test was the fake
+  `focus-display` not persisting the value; one wheel step is one send.
+- Testing on a headless screen with role DP-1 shows two active workspace
+  pills (real DP-1 and the test screen share the role). Test artefact.
+
+Verified by the orchestrator: lint clean (57 files), run clean on both
+headless roles and for `gallery.qml`, real DP-1 and HDMI-A-1 bars
+(workspace pill, per-monitor title with icon, clock, "Open" focus, media,
+volume, greyed-out brightness while focus-display is down, wired icon,
+tray, bell, power; compact bar). Gallery compared with the mockup's
+control center.
+
+Not tested: slider drag (wlrctl can't press and hold; clicks tested),
+privacy dot with a real mic or screen share (forced-visible only), Wi-Fi
+states (no device), focus locked/degraded looks, the brightness icon with
+the real companion running.
+
+Tooling, open (user: "apply later"): the agents' test tools move the
+user's cursor. `tools/headless.sh` saves the cursor before creating a
+test monitor and moves it back afterwards, so a mouse moved in between
+jumps back; `tools/click.sh` moves it for every click. Agreed fix:
+restore only if creating the monitor actually moved the cursor onto the
+test monitor. Also from the agents: `click.sh` sometimes missed its
+target, and `click.sh scroll N` gives about 8×N angleDelta (use
+`scroll 15` for one notch, with `--stay` and a delay).
+
+Side effects: DP-1 is on workspace 2 at the end (a 3a test switched it
+and back to 3; it was on 2 afterwards, likely the user). dunst running,
+no test monitors or qs instances left; stuck pipelines from a 3b test
+were stopped by the orchestrator.
+
+Next: user review of wave 3, then wave 4a (control center, popouts,
+toasts + host change) in a new session: "Run wave 4a of
+docs/build-plan.md. Read AGENTS.md, docs/progress.md and
+docs/contracts.md first."

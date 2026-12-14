@@ -179,7 +179,12 @@ member; this is the summary.
   `workspacesOn(monitor)` -> `[{ id, name, icon, active, focused, urgent,
   hasWindows }]` (per monitor: only the workspaces Hyprland has open on
   that monitor, sorted by id, no special workspaces; design: Bar);
-  `activate(id)`.
+  `activate(id)`. Per monitor (role name), like Waybar's
+  `separate-outputs`: `activeTitleOn(monitor)`, `activeAppIdOn(monitor)`,
+  `activeIconOn(monitor)` give the window shown on that monitor ("" for an
+  empty workspace): the focused window if it is on that monitor's active
+  workspace, else the last window focused on that workspace, else the
+  lowest `focusHistoryID` there. Reactive when bound.
 - **Focus** (read-only, never a toggle): `text`, `cls` (`locked` / `open` /
   `unavailable`), `tooltip`, `title`, `degraded`, `locked`, `visible`.
 - **Audio**: `ready`, `volume`, `muted`, `micVolume`, `micMuted`, `sink`,
@@ -258,8 +263,18 @@ member; this is the summary.
   `FocusStatus`; right `Privacy`, `MediaTitle`, `Volume`,
   `BrightnessIcon`, `NetworkIcon`, `Tray`, `NotifBell`, `PowerButton`.
   Compact: `Workspaces`; `Clock`, `FocusStatus`; `BrightnessIcon`.
-- Every widget: `required property ShellScreen screen`. `Workspaces` and
-  `BrightnessIcon` also `required property string monitor` (the role).
+- Every widget: `required property ShellScreen screen`. `Workspaces`,
+  `WindowTitle` and `BrightnessIcon` also `required property string
+  monitor` (the role); `WindowTitle` takes `maxWidth` from `Bar.qml` so the
+  left group never reaches the centre group.
+- Shared helpers (wave 3): `BarPill` is the clickable bar item (pill of
+  `Theme.bar.itemHeight`, `itemPadX` padding, `Theme.panel` hover):
+  `interactive`, `buttons`, `contentSpacing`, `stepWheel`; signals
+  `clicked(button)`, `scrolled(dx, dy)`, `stepped(direction)` (one step
+  per 120 units of wheel, at most one per event, reset on reversal and
+  after `Theme.wheelStaleMs`). `BarTooltip` (`text`, `shown`) is a small
+  card drawn below the bar inside the overlay window; it takes no input.
+  Privacy and FocusStatus show one after `Theme.bar.tooltipDelay`.
 - Each stub already wires its click to `Panels` as the design says; keep
   those calls.
 - Tooltips and hover popups (privacy apps, focus tooltip, window title)
@@ -269,8 +284,11 @@ member; this is the summary.
 
 ## Components (`components/`)
 
-API only for now; wave 3 builds the visuals. All have `selected` (keyboard
-selection, 2 px `Theme.text` outline) and use the built-in `enabled`.
+Visuals built in wave 3; `gallery.qml` at the repo root (dev only, not
+loaded by `shell.qml`) shows every component in every state:
+`tools/snap.sh --tree gallery.qml --headless main --out <png>`. All have
+`selected` (keyboard selection, 2 px `Theme.text` outline around the whole
+control) and use the built-in `enabled`.
 Sizes come from `Theme.controlSize`, glyphs from `Theme.icons`.
 
 Keyboard navigation inside panels (the selection outline moving with
@@ -285,6 +303,19 @@ outline when it is true; panels don't manage selection yet.
 - **ListRow**: `icon`, `image`, `title`, `subtitle`, `trailing`,
   `highlighted`, `dismissable`; signals `activated`, `dismissRequested`.
 - **Keycap**: `letter`, `shown`.
+- Sizing: `Tile`'s default width is half the control center minus a gap;
+  the owner's grid should set the width inside its own padding.
+  `Slider` never sets its own `value`: bind it and write back on `moved`.
+
+## Theme additions (wave 3)
+
+- `Theme.bar.{itemHeight, itemRadius, itemPadX, activePadX, itemGap,
+  trayIconSize, tooltipDelay, volumeStep, brightnessStep}`.
+- Top-level: `cardRadius`, `hairline`, `sliderTrackHeight` (6, the
+  mockup's track; `controlSize.sliderTrack` (4) is unused and stays only
+  because Theme is append-only), `sliderValueWidth`, `rowIconSize`,
+  `rowIconRadius`, `keycapRadius`, `closeIcon`, `wheelStaleMs`,
+  `privacyDotSize`, `tooltipGap`, `tooltipZ`.
 
 ## Theme additions (wave 1b)
 

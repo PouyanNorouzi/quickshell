@@ -310,4 +310,29 @@ Singleton {
         readonly property string mutedText: "mute"
         readonly property real mutedFillOpacity: 0.4
     }
+
+    // Appended by wave 4b (launcher)
+    readonly property LauncherTokens launcher: LauncherTokens {}
+    component LauncherTokens: QtObject {
+        // Most results shown at once (the surface also stays within maxHeight).
+        readonly property int maxResults: 6
+        // Result row and search field height (mockup: 44), field radius (14).
+        readonly property int rowHeight: 44
+        readonly property int fieldHeight: 44
+        readonly property int fieldRadius: 14
+        // Padding top / sides / bottom (mockup: 14 / 14 / 22) and row gap (6).
+        readonly property int paddingTop: 14
+        readonly property int paddingSide: 14
+        readonly property int paddingBottom: 22
+        readonly property int gap: 6
+        // Gap between the search glyph and the text, and the field's side padding.
+        readonly property int fieldPadding: 14
+        readonly property int fieldGap: 10
+        // Search text size (mockup: 14).
+        readonly property int fieldFontSize: 14
+        readonly property string placeholder: "Search apps"
+        readonly property string noResults: "No matching apps"
+        // Fallback icon name for entries without a usable icon.
+        readonly property string fallbackIcon: "application-x-executable"
+    }
 }

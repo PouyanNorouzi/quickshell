@@ -415,3 +415,8 @@ shown, maximized vs fullscreen, scanout), Wi-Fi with a device, real
 Bluetooth/keep-awake/night-light/brightness through the controls, the
 mic tile with the headset, the real end-of-wave look on DP-1/HDMI-A-1.
 Merged builder worktrees are kept until the user's review.
+
+User review of wave 4a (2026-12-13): choices 1, 2, 4, 5 above approved
+(focus card, toasts, slider values and brightness labels, mixer/tray).
+Item 3 (a `no_anim` layer rule for the fullscreen toast/OSD windows) was
+explained; waiting for the user's decision on editing hyprland.lua.

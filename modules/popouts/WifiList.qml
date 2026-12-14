@@ -28,9 +28,22 @@ Item {
     property var ordered: []
 
     implicitWidth: Math.min(Theme.surface.popoutWidth, maxWidth)
-    implicitHeight: Math.min(head.height + Math.max(list.contentHeight, empty.height) + Theme.size.padding * 2 + Theme.size.spacing, maxHeight)
+    implicitHeight: Math.min((head.visible ? head.height : 0) + (list.count > 0 ? list.contentHeight : empty.implicitHeight) + Theme.size.padding * 2 + Theme.size.spacing, maxHeight)
+
+    // Order changed while a password field was open: apply it afterwards.
+    property bool stale: false
+    onPendingNameChanged: {
+        if (pendingName === "" && stale)
+            resort();
+    }
 
     function resort(): void {
+        // Keep rows (and the typed password) while the field is open.
+        if (pendingName !== "") {
+            stale = true;
+            return;
+        }
+        stale = false;
         const l = Network.networks.slice();
         l.sort((a, b) => (b.connected ? 1 : 0) - (a.connected ? 1 : 0) || b.strength - a.strength);
         ordered = l;
@@ -75,6 +88,7 @@ Item {
 
     Row {
         id: head
+        visible: Network.hasWifi
         x: Theme.size.padding
         y: Theme.size.padding
         width: parent.width - Theme.size.padding * 2
@@ -95,6 +109,7 @@ Item {
         }
     }
     IconButton {
+        visible: Network.hasWifi
         anchors.top: head.top
         anchors.right: head.right
         icon: Network.wifiEnabled ? Theme.popout.wifi : Theme.icons.wifiOff
@@ -103,81 +118,92 @@ Item {
         onClicked: Network.toggleWifi()
     }
 
-    ListView {
+    Flickable {
         id: list
+        readonly property int count: rows.count
         anchors.top: head.bottom
         anchors.topMargin: Theme.size.spacing
         anchors.left: parent.left
         anchors.right: parent.right
-        height: Math.min(contentHeight, root.maxHeight - head.height - Theme.size.padding * 2 - Theme.size.spacing)
         anchors.leftMargin: Theme.size.padding
         anchors.rightMargin: Theme.size.padding
-        anchors.bottomMargin: Theme.size.padding
+        height: Math.min(contentHeight, root.maxHeight - head.height - Theme.size.padding * 2 - Theme.size.spacing)
+        contentWidth: width
+        contentHeight: rowsCol.implicitHeight
         clip: true
-        spacing: Theme.size.spacing
         boundsBehavior: Flickable.StopAtBounds
-        model: Network.wifiEnabled ? root.ordered : []
 
-        delegate: Column {
-            id: del
+        Column {
+            id: rowsCol
+            width: list.width
+            spacing: Theme.size.spacing
 
-            required property var modelData
-            readonly property bool asking: root.pendingName === modelData.name
+            Repeater {
+                id: rows
+                model: Network.hasWifi && Network.wifiEnabled ? root.ordered : []
 
-            width: ListView.view.width
-            spacing: Theme.size.spacing / 2
+                delegate: Column {
+                    id: del
 
-            ListRow {
-                width: del.width
-                icon: root.strengthGlyph(del.modelData.strength)
-                title: del.modelData.name
-                subtitle: root.subtitleOf(del.modelData)
-                trailing: del.modelData.secured ? Theme.icons.lock : ""
-                highlighted: del.modelData.connected
-                onActivated: root.choose(del.modelData)
-            }
-            Rectangle {
-                visible: del.asking
-                width: del.width
-                height: Theme.popout.fieldHeight
-                radius: Theme.cardRadius
-                color: Theme.panel
-                border.width: Theme.hairline
-                border.color: Theme.outline
+                    required property var modelData
+                    readonly property bool asking: root.pendingName === modelData.name
 
-                Text {
-                    visible: field.text === ""
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: Theme.size.padding
-                    text: "Password"
-                    color: Theme.muted
-                    font.family: Theme.font.ui
-                    font.pixelSize: Theme.font.body
-                }
-                TextInput {
-                    id: field
-                    anchors.fill: parent
-                    anchors.leftMargin: Theme.size.padding
-                    anchors.rightMargin: Theme.size.padding
-                    verticalAlignment: TextInput.AlignVCenter
-                    echoMode: TextInput.Password
-                    color: Theme.text
-                    font.family: Theme.font.mono
-                    font.pixelSize: Theme.font.body
-                    clip: true
-                    focus: del.asking
-                    onVisibleChanged: if (visible)
-                        forceActiveFocus()
-                    Keys.onEscapePressed: event => {
-                        event.accepted = true;
-                        root.pendingName = "";
+                    width: rowsCol.width
+                    spacing: Theme.size.spacing / 2
+
+                    ListRow {
+                        width: del.width
+                        icon: root.strengthGlyph(del.modelData.strength)
+                        title: del.modelData.name
+                        subtitle: root.subtitleOf(del.modelData)
+                        trailing: del.modelData.secured ? Theme.icons.lock : ""
+                        highlighted: del.modelData.connected
+                        onActivated: root.choose(del.modelData)
                     }
-                    onAccepted: {
-                        if (text === "")
-                            return;
-                        Network.connectTo(del.modelData, text);
-                        root.pendingName = "";
-                        Panels.close();
+                    Rectangle {
+                        visible: del.asking
+                        width: del.width
+                        height: Theme.popout.fieldHeight
+                        radius: Theme.cardRadius
+                        color: Theme.panel
+                        border.width: Theme.hairline
+                        border.color: Theme.outline
+
+                        Text {
+                            visible: field.text === ""
+                            anchors.verticalCenter: parent.verticalCenter
+                            x: Theme.size.padding
+                            text: "Password"
+                            color: Theme.muted
+                            font.family: Theme.font.ui
+                            font.pixelSize: Theme.font.body
+                        }
+                        TextInput {
+                            id: field
+                            anchors.fill: parent
+                            anchors.leftMargin: Theme.size.padding
+                            anchors.rightMargin: Theme.size.padding
+                            verticalAlignment: TextInput.AlignVCenter
+                            echoMode: TextInput.Password
+                            color: Theme.text
+                            font.family: Theme.font.mono
+                            font.pixelSize: Theme.font.body
+                            clip: true
+                            focus: del.asking
+                            onVisibleChanged: if (visible)
+                                forceActiveFocus()
+                            Keys.onEscapePressed: event => {
+                                event.accepted = true;
+                                root.pendingName = "";
+                            }
+                            onAccepted: {
+                                if (text === "")
+                                    return;
+                                Network.connectTo(del.modelData, text);
+                                root.pendingName = "";
+                                Panels.close();
+                            }
+                        }
                     }
                 }
             }
@@ -187,12 +213,11 @@ Item {
     // Empty states.
     Text {
         id: empty
-        height: visible ? implicitHeight : 0
         visible: list.count === 0
-        anchors.top: head.bottom
-        anchors.topMargin: Theme.size.spacing
-        anchors.left: head.left
-        text: !Network.wifiEnabled ? "Wi-Fi is off" : Network.scanning ? "Looking for networks" : "No networks found"
+        anchors.top: head.visible ? head.bottom : parent.top
+        anchors.topMargin: head.visible ? Theme.size.spacing : Theme.size.padding
+        x: Theme.size.padding
+        text: !Network.hasWifi ? "No Wi-Fi device" : !Network.wifiEnabled ? "Wi-Fi is off" : Network.scanning ? "Looking for networks" : "No networks found"
         color: Theme.muted
         font.family: Theme.font.ui
         font.pixelSize: Theme.font.secondary

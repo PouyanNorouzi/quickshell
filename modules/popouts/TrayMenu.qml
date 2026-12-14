@@ -25,6 +25,30 @@ Item {
     implicitWidth: Math.min(Theme.popout.menuWidth, maxWidth)
     implicitHeight: Math.min(flick.contentHeight + Theme.size.spacing * 2, maxHeight)
 
+    onTrayItemChanged: {
+        if (path.length > 0)
+            path = [];
+    }
+
+    function valuesOf(model: var): var {
+        return model.values;
+    }
+    readonly property var entries: valuesOf(opener.children)
+    // A separator is dropped when leading, trailing or doubled.
+    function sepHidden(i: int): bool {
+        const e = entries;
+        if (i < 0 || i >= e.length || !e[i].isSeparator)
+            return false;
+        if (i > 0 && e[i - 1].isSeparator)
+            return true;
+        let before = false, after = false;
+        for (let k = 0; k < i; k++)
+            before = before || !e[k].isSeparator;
+        for (let k = i + 1; k < e.length; k++)
+            after = after || !e[k].isSeparator;
+        return !before || !after;
+    }
+
     QsMenuOpener {
         id: opener
         menu: root.current
@@ -63,9 +87,11 @@ Item {
                     id: item
 
                     required property var modelData
+                    required property int index
 
                     width: col.width
-                    height: modelData.isSeparator ? Theme.popout.separatorHeight : Theme.popout.menuRowHeight
+                    visible: !root.sepHidden(index)
+                    height: !visible ? 0 : modelData.isSeparator ? Theme.popout.separatorHeight : Theme.popout.menuRowHeight
 
                     Rectangle {
                         visible: item.modelData.isSeparator

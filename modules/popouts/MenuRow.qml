@@ -17,6 +17,11 @@ Item {
 
     signal activated
 
+    // Drop mnemonic underscores: "_File" -> "File", "a__b" -> "a_b".
+    function mnemonicFree(t: string): string {
+        return t.replace(/__|_/g, m => m === "__" ? "_" : "");
+    }
+
     readonly property bool isBack: glyph === Theme.icons.chevronLeft
 
     Rectangle {
@@ -59,7 +64,8 @@ Item {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, root.width - Theme.size.padding * 3 - Theme.font.iconSize * 2)
-            text: root.text.replace(/_/g, "")
+            textFormat: Text.PlainText
+            text: root.mnemonicFree(root.text)
             elide: Text.ElideRight
             color: root.enabled ? Theme.text : Theme.muted
             font.family: Theme.font.ui

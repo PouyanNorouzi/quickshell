@@ -39,7 +39,7 @@ Item {
         anchors.right: parent.right
         anchors.rightMargin: Theme.size.frame + Theme.size.padding
         anchors.verticalCenter: parent.verticalCenter
-        spacing: Theme.size.padding
+        spacing: Theme.bar.itemGap
 
         BrightnessIcon {
             screen: root.screen

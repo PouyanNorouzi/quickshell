@@ -35,6 +35,26 @@ Singleton {
         hideTimer.stop();
     }
 
+    // The triggers. Referencing Audio here also instantiates it at startup
+    // (this singleton is read by the always-loaded Osd module).
+    Connections {
+        target: Audio
+        function onAdjusted(kind: string): void {
+            if (kind === "mic")
+                root.show("mic", Audio.micVolume, Audio.micMuted, "");
+            else
+                root.show("volume", Math.min(1, Audio.volume), Audio.muted, "");
+        }
+    }
+    // Brightness stays silent until it is available (waits for focus-display).
+    Connections {
+        target: Brightness
+        function onAdjusted(monitor: string, value: real): void {
+            if (Brightness.available)
+                root.show("brightness", value, false, monitor);
+        }
+    }
+
     Timer {
         id: hideTimer
         interval: Theme.anim.osdHide

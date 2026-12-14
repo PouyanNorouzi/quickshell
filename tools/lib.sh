@@ -23,11 +23,12 @@ take_screen_lock() {
 # Strip ANSI colour codes.
 strip_ansi() { sed -E 's/\x1b\[[0-9;]*m//g'; }
 
-# Log lines that matter. Drops known harmless warnings (Qt version, playerctld).
+# Log lines that matter. Drops known harmless warnings (Qt version, playerctld, notification name taken).
 filter_log() {
     strip_ansi | grep -E 'WARN|ERROR|ReferenceError|TypeError|[Bb]inding loop' \
         | grep -v 'built against Qt' \
-        | grep -v 'playerctld' || true   # playerctld proxy with no player: Quickshell's own D-Bus reads warn
+        | grep -v 'playerctld' \
+        | grep -v 'quickshell.service.notifications: \(Could not register\|Registration will be attempted\)' || true   # dunst (or the real shell) owns the name   # playerctld proxy with no player: Quickshell's own D-Bus reads warn
 }
 
 # ---- instance / headless helpers (used by run.sh and snap.sh) ----

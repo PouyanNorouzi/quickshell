@@ -3,28 +3,34 @@ import Quickshell
 import qs.config
 import qs.services
 
-// STUB (wave 3). Network icon: Wi-Fi strength, wired or disconnected
-// (warning). Click toggles the Wi-Fi list popout (only when Network.hasWifi).
-Item {
+// Network icon: disconnected (warning), wired, or Wi-Fi strength. Wi-Fi
+// states never show on a machine without a Wi-Fi device, and then the icon
+// has no click and no hover fill.
+BarPill {
     id: root
 
     // Screen of the bar this widget is in.
     required property ShellScreen screen
 
-    implicitWidth: icon.implicitWidth
-    implicitHeight: icon.implicitHeight
-
-    Text {
-        id: icon
-        text: !Network.connected ? Theme.icons.disconnected : Network.wifiConnected ? Theme.icons.wifiStrength[Math.round(Network.strength / 100 * (Theme.icons.wifiStrength.length - 1))] : Theme.icons.wired
-        color: Network.connected ? Theme.text : Theme.warning
-        font.family: Theme.font.icon
-        font.pixelSize: Theme.font.iconSize
+    readonly property string glyph: {
+        if (Network.wired)
+            return Theme.icons.wired;
+        if (Network.hasWifi && Network.wifiConnected) {
+            const levels = Theme.icons.wifiStrength;
+            return levels[Math.max(0, Math.min(levels.length - 1, Math.round(Network.strength / 100 * (levels.length - 1))))];
+        }
+        return Theme.icons.disconnected;
     }
 
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: Panels.togglePopout("wifi", root.screen, root, null)
+    interactive: Network.hasWifi
+    buttons: Qt.LeftButton
+    onClicked: Panels.togglePopout("wifi", root.screen, root, null)
+
+    Text {
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.glyph
+        color: Network.wired || Network.wifiConnected ? Theme.text : Theme.warning
+        font.family: Theme.font.icon
+        font.pixelSize: Theme.font.iconSize
     }
 }

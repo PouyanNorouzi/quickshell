@@ -31,7 +31,12 @@ Without asking you can use:
 - Notifications on a private bus: `dbus-run-session -- bash -c '...'`
   around the shell and `notify-send` (`-u low|normal|critical`,
   `-A act=Label`, `-i <icon>`, `-h int:value:40`). `notify-send -A` blocks
-  until the notification closes: background it.
+  until the notification closes: background it. A private bus activates
+  `xdg-desktop-portal-kde`, which outlives the bus and keeps any pipe
+  (`... | tail`) open forever. Afterwards kill only the portals whose
+  `/proc/PID/environ` has `DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/dbus-*`
+  from your run (never the one on `/run/user/1000/bus`), or don't pipe
+  the session's output.
 - Night light / brightness: a fake companion via `QS_FOCUS_DISPLAY`.
 - Workspaces on the headless test monitors only.
 With the user's go-ahead only (the orchestrator relays it):

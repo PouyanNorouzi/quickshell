@@ -25,8 +25,15 @@ modules/frame/DebugSurfaces  dev-only test surfaces (QS_DEBUG=1)
   `Theme.frame`, so the frame and every surface are one continuous shape.
 - Reserved space: four invisible `qs-reserve` windows on the Bottom layer,
   empty input mask. Hyprland reserves 40/34 px top and 6 px elsewhere.
-- Layer choice: Top, like Waybar. A fullscreen window covers the frame, the
-  panels, the toasts and the OSD.
+- Layer choice: Top, like Waybar. A fullscreen window covers the frame,
+  the bar and the panels. Toasts and the OSD are the exception (wave 4a):
+  while `Screens.focused` has a fullscreen window, they move to two small
+  `FullscreenSurface` windows on that screen (layer Overlay, namespace
+  `qs-frame-fullscreen`, keyboard None, no exclusive zone, input only on
+  the visible card, mapped only while the card shows), drawn as standalone
+  rounded cards at the same place. The attached twin is `suspended` then,
+  so only one copy of each module's content is live. `ScreenShell` owns
+  these windows; modules don't change.
 - Fullscreen: `Panels.open` does nothing on a screen whose active
   workspace has a fullscreen window (`Screens.hasFullscreen(screen)`), and
   an open panel closes when its screen goes fullscreen. Tested: otherwise a
@@ -160,6 +167,8 @@ all" ...` (the tools pass the environment through). Off by default.
 - `list`: screens that get a shell (honours `QS_SCREENS`).
 - `focused`: shell screen of Hyprland's focused monitor (by name, then by
   role, else the first).
+- Dev: env `QS_FAKE_FULLSCREEN=<screen names>` (read once) makes
+  `hasFullscreen` true for those screens, to test the standalone toasts/OSD.
 - `roleOf(screen)`: real monitor name it acts as (`QS_SCREEN_ROLES`), else
   its own name. `isCompact(screen)`: role is `HDMI-A-1`.
 - `hasFullscreen(screen)`: its active workspace has a fullscreen window.
@@ -232,7 +241,10 @@ member; this is the summary.
   `Theme.size.maxToasts`), `unread`, `dnd`; signal `received(entry)`;
   `toggleDnd`, `setDnd`, `dismiss(entry)`, `clear`, `invoke(entry,
   identifier)` (`"default"` for a click on the entry), `expireToast(entry)`,
-  `markAllRead`, `setToastHovered(entry, bool)`. Entry = QtObject
+  `markAllRead`, `setToastHovered(entry, bool)`, `bodyText(entry)` (the body
+  made safe for `Text.StyledText`: only b/i/u kept, other tags stripped to
+  their text, entities re-escaped, newlines as `<br>`; use it wherever a
+  body is shown). Entry = QtObject
   `{ notification, time, read }`. Notifs owns the toast timeouts (low and
   normal: `Theme.anim.toastTimeout`, paused while hovered; critical:
   until dismissed). The Toasts module only renders `toasts` and reports
@@ -306,6 +318,22 @@ outline when it is true; panels don't manage selection yet.
 - Sizing: `Tile`'s default width is half the control center minus a gap;
   the owner's grid should set the width inside its own padding.
   `Slider` never sets its own `value`: bind it and write back on `moved`.
+
+## AttachedPanel additions (wave 4a)
+
+`standalone` (draw as a rounded card without the frame, for the fullscreen
+windows), `suspended` (never open, content unloaded; the twin that is not
+in use), `animateResize` (default true; off for toasts, which animate their
+own stack height). Defaults keep the old behaviour.
+
+## Theme additions (wave 4a)
+
+`Theme.toast.*` (toast geometry), `Theme.popout.*` (menu glyphs, tray menu
+row/width, Wi-Fi field), `Theme.controlCenter.*` (padding, section gap,
+media cover and progress, time widths, `timeTick`), `Theme.coverFallbackIcon`.
+Shared media card: `components/MediaPlayer.qml` (control center and the
+media popout). Dev IPC: `debug tray <index>` opens the tray menu of the
+n-th tray item on the first shell screen.
 
 ## Theme additions (wave 3)
 

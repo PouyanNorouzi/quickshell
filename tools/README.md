@@ -58,3 +58,21 @@ those screens) and `QS_SCREEN_ROLES` (`QS-TEST-MAIN=DP-1,...`).
 ## Editor / qmlls
 Quickshell writes `<config>/.qmlls.ini` (symlink into `/run/user/1000/quickshell/vfs/<hash>/`) only if the file
 already exists (`touch .qmlls.ini`) and an instance is running; it is gitignored. The lint script does not use it.
+
+## click.sh — synthetic mouse input
+
+```
+tools/click.sh 1600 900            # left click at global layout coords
+tools/click.sh 2400 20 right       # right click
+tools/click.sh 2400 20 scroll 1    # scroll down one step
+tools/click.sh 1600 900 move       # only move
+```
+
+Moves the cursor with Hyprland (`hl.dsp.cursor.move`) and clicks with
+`wlrctl`'s virtual pointer (no root). The cursor is restored afterwards
+(add `--stay` to leave it). Coordinates are global: DP-1 starts at 0,0,
+HDMI-A-1 at -1920,-220, headless test monitors at 6000,0 / 9000,0.
+
+To see whether a click reached a window, open a scratch QML window that
+logs presses and run it with `QT_FORCE_STDERR_LOGGING=1` (otherwise Qt
+logs to the journal and you see nothing).

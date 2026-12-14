@@ -132,3 +132,18 @@ Open for the orchestrator:
 - Next: wave 2 (services) in a new session. Start it with: "Run wave 2 of
   docs/build-plan.md. Read AGENTS.md, docs/progress.md and
   docs/contracts.md first."
+
+## 2026-12-13 — Click tooling and the outside-click experiment
+
+- `wlrctl` installed (AUR); `tools/click.sh` gives agents real mouse
+  clicks/scrolls via Hyprland's virtual pointer, no root.
+- Experiment (real DP-1, scratch window logging clicks and keys):
+  - Current shell: a click outside an open panel closes it and does not
+    reach the window (confirmed).
+  - `HyprlandFocusGrab`: also swallows the outside click (grab cleared,
+    window got nothing), and it takes the keyboard even for a panel that
+    never asked for focus. Keyboard returns to the window afterwards.
+  - So pass-through is only possible by watching Hyprland focus/workspace
+    events, which can't detect a click on the already-focused window.
+- User decisions: toasts and the OSD **show over fullscreen** windows; no
+  separate toggle, do-not-disturb is the way to silence toasts.

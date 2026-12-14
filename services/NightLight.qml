@@ -34,6 +34,9 @@ Singleton {
     readonly property string hint: state === "wind_down" ? "Following wind-down" : state === "bedtime" ? "Following bedtime" : ""
     // A night-light command is running.
     property bool busy: false
+    // Last parsed status object ({} when unreadable or unavailable). Brightness
+    // reads it; it also passes the JSON printed by its sets to apply().
+    property var status: ({})
 
     // Turn night light on or off (prefer this over toggle). No-op while
     // readOnly, unavailable or busy.
@@ -59,8 +62,10 @@ Singleton {
             state = "off";
             phase = "";
             temperature = 0;
+            status = {};
             return;
         }
+        status = j;
         available = true;
         state = j.night_light ?? "off";
         phase = j.phase ?? "";

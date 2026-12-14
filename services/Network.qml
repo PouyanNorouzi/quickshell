@@ -128,12 +128,13 @@ Singleton {
     // calls scan() when it opens and stopScan() when it closes. If Wi-Fi is
     // off, the request is kept and scanning starts when it is turned on.
     function scan(): void {
-        wantScan = true;
+        scanRequests += 1;
         applyScan();
     }
-    // Scan was requested and has not been stopped; starts as soon as Wi-Fi
+    // Open scan() calls minus stopScan() calls; scanning while > 0. Starts starts as soon as Wi-Fi
     // is on and a device exists.
-    property bool wantScan: false
+    property int scanRequests: 0
+    readonly property bool wantScan: scanRequests > 0
     onWifiEnabledChanged: applyScan()
     onWifiDeviceChanged: applyScan()
     function applyScan(): void {
@@ -142,8 +143,8 @@ Singleton {
     }
     // Stop scanning (no background polling).
     function stopScan(): void {
-        wantScan = false;
-        if (wifiDevice !== null)
+        scanRequests = Math.max(0, scanRequests - 1);
+        if (wifiDevice !== null && scanRequests === 0)
             wifiDevice.scannerEnabled = false;
     }
     // Connect to a network entry; `password` is "" for known/open networks.

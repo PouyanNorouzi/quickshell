@@ -35,7 +35,7 @@ Item {
     function volumeGlyph(muted: bool, v: real): string {
         if (muted)
             return Theme.icons.volumeMuted;
-        return v < 0.34 ? Theme.icons.volumeLow : v < 0.67 ? Theme.icons.volumeMedium : Theme.icons.volumeHigh;
+        return v < Theme.volumeLowAt ? Theme.icons.volumeLow : v < Theme.volumeMidAt ? Theme.icons.volumeMedium : Theme.icons.volumeHigh;
     }
 
     PwObjectTracker {

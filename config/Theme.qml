@@ -273,4 +273,8 @@ Singleton {
     component FullscreenHostTokens: QtObject {
         readonly property int stripDivisor: 4
     }
+
+    // Appended by wave 4a fix (popouts): volume glyph thresholds.
+    readonly property real volumeLowAt: 0.33
+    readonly property real volumeMidAt: 0.66
 }

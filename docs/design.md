@@ -251,6 +251,10 @@ The shell is the notification server: it replaces dunst.
   - critical: stays until dismissed, with an `alert` outline
 - **Do not disturb:** no toasts. Everything still goes to the history.
   Critical notifications still show.
+- **Over fullscreen windows:** toasts show on top of a fullscreen window
+  (game, video). The frame is hidden there, so a toast is drawn as a
+  standalone rounded card at the same place. Do not disturb is the way to
+  silence them; there is no separate setting.
 - **History:** kept in memory for the session. It is listed in the control
   center and keeps its contents across a Quickshell reload
   (`keepOnReload`). Do not save it to disk.
@@ -276,6 +280,9 @@ The shell is the notification server: it replaces dunst.
   - the icon at the bottom
   - mic mute shows only the icon, in `alert` while muted
 - It hides 1.2 s after the last change.
+- It also shows over fullscreen windows, as a standalone rounded pill.
+- Do not disturb does not affect it: it only appears in response to the
+  user's own key presses or changes.
 
 ### Launcher
 
@@ -555,6 +562,11 @@ Quickshell 0.3.2 docs.
 - **Night light vs. bedtime lighting:** night light goes through the
   `focus` display companion (see [Night light](#night-light)).
 - **Workspace indicators:** Nerd Font icons from the Waybar icon map.
+- **Toasts and OSD over fullscreen:** shown, as standalone cards; do not
+  disturb silences toasts, never the OSD (decided 2026-12-13).
+- **Clicking outside an open panel** closes it and the click does not reach
+  the window below. Tested 2026-12-13: Hyprland's focus grab swallows the
+  click too, so pass-through isn't reliably possible.
 - **Rendering:** one overlay window per screen draws the frame and all
   panels as one shape (see [Rendering](#rendering-decided-2026-12-13)).
 - **Network and Wi-Fi:** `Quickshell.Networking` instead of `nmcli`. Wi-Fi

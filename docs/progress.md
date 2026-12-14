@@ -147,3 +147,5 @@ Open for the orchestrator:
     events, which can't detect a click on the already-focused window.
 - User decisions: toasts and the OSD **show over fullscreen** windows; no
   separate toggle, do-not-disturb is the way to silence toasts.
+- OSD keeps showing while do-not-disturb is on (user, 2026-12-13).
+  design.md and the wave 4a row of build-plan.md are updated.

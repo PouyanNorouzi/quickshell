@@ -36,7 +36,7 @@ after wave 1 starts in a fresh session that reads `docs/progress.md` first.
 | | ∥ `components/` + gallery | Haiku 5.5 / high | — |
 | 4a Panels | ∥ control center | Sonnet 5.5 / high | 4 |
 | | ∥ popouts: mixer, Wi-Fi, media card, tray menu | Sonnet 5.5 / medium | 3 |
-| | ∥ toasts | Sonnet 5.5 / medium | 5 |
+| | ∥ toasts, plus the host change that shows toasts and the OSD over fullscreen windows as standalone cards (design: Notifications, OSD). It touches `modules/frame/`, so this agent owns the frame for the round | Sonnet 5.5 / high | 5, 6 |
 | 4b Panels | ∥ launcher | Sonnet 5.5 / medium | 7 |
 | | ∥ OSD | Sonnet 5.5 / low | 6 |
 | | ∥ power menu + calendar month grid | Haiku 5.5 / medium | 3 |

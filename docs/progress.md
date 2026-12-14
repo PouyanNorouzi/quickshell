@@ -208,4 +208,19 @@ Side effects: a Hypr test left DP-1 on workspace 2 (was 3) with keyboard
 focus on DP-1; dunst was restarted during Notifs tests (now a normal
 setsid copy, autostart unchanged).
 
+User review of wave 2 (2026-12-13):
+- Workspaces: each monitor shows only its open workspaces (design.md
+  and contracts updated, Hypr.qml changed and merged). Replaces the
+  "always 1–5" rule above.
+- History cap 100: OK.
+- No default mic is the normal state: the default source is the
+  headset mic, plugged in only sometimes (speakers now). Mic UI must
+  treat "no source" as normal (disabled, not an error) and pick the mic
+  up when it appears.
+- Focus title: checked `~/Projects/focus`: `focus status --json` keys
+  are fixed to text/alt/class/tooltip (asserted by its tests); the
+  title is only inside `text`. Options put to the user (card headline =
+  `text`, recommended; add a field in the focus project; parse text).
+  Waiting for the answer.
+
 Next: wave 3 (bar) in a new session, after the user's review.

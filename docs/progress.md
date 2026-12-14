@@ -690,3 +690,30 @@ Facts found for the switch-over:
 - Hyprland autoreloads `hyprland.lua` on write (`misc:disable_autoreload`
   false), so the edit is staged in the session scratchpad until the user
   has seen the diff.
+
+Applied (user's go-ahead after seeing the diff, 2026-12-14):
+- `~/.config/hypr/hyprland.lua`: `hl.exec_cmd("qs")` in the
+  `hyprland.start` block instead of `dunst` (the commented `quickshell`
+  line removed); `XF86MonBrightnessUp/Down` = `qs ipc call brightness
+  up|down` (were `brightnessctl`), still `locked` + `repeating`. Backup of
+  the old file: `~/.config/hypr/hyprland.lua.pre-quickshell`.
+- `systemctl --user disable waybar.service wob.service wob.socket`;
+  `systemctl --user mask dunst.service` (stops D-Bus activation of dunst
+  grabbing `org.freedesktop.Notifications` before or between shell runs;
+  running `dunst` by hand still works).
+- `hyprctl reload`: no config errors, one bind per brightness key. The
+  running Waybar, wob and dunst were left alone until the re-login.
+- Untouched: `~/.config/waybar`, `~/scripts/wpctl-volume-wob.sh`, the
+  legacy `hyprland.conf`.
+
+Rollback: `systemctl --user enable waybar.service wob.service
+wob.socket`, `systemctl --user unmask dunst.service`, restore
+`hyprland.lua.pre-quickshell` (or put `hl.exec_cmd("dunst")` back), re-login.
+
+Waiting for: the user's re-login, then check `qs` runs on both monitors
+with no Waybar, wob or dunst; live test of the brightness keys (OSD, DDC
+on the focused monitor), a real notification and the volume OSD.
+
+Note for later sessions: with the shell as the live notification daemon,
+AGENTS.md's "stop dunst for notification tests" no longer fits; a test
+shell can't own `org.freedesktop.Notifications` while the live one does.

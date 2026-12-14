@@ -7,12 +7,10 @@ time. Stop for review after each milestone. Follow [AGENTS.md](../AGENTS.md).
 
 - The design for layout, palette, monitors and keyboard is approved. The
   calendar design is a placeholder.
-- No shell code exists yet beyond an early experiment:
-  `Bar.qml`, `Time.qml`, `DateAndTimeWidget.qml`, `PowerWidget.qml` and
-  `PowerMenu.qml`. Replace it; nothing in it needs to be kept.
-  `PowerMenu.qml` has the correct power commands.
-- Waybar and dunst are still running. Quickshell is not started at login:
-  `hl.exec_cmd("quickshell")` is commented out in `hyprland.lua`.
+- Waves 0-5 are built and merged. Wave 6 (switch-over) was applied on
+  2026-12-14: `hyprland.lua` starts `qs`, dunst is out of autostart and
+  `dunst.service` is masked, `waybar.service` and `wob.*` are disabled.
+  See docs/progress.md for the re-login check and the rollback.
 - `mockups/` holds the design canvas sources. Do not ship it and do not edit
   it.
 
@@ -189,12 +187,12 @@ the `IpcHandler`s. Only one panel can be open at a time.
 
 Do this only with the user's go-ahead.
 
-- [ ] Start Quickshell from `hyprland.lua` and remove the Waybar start.
-- [ ] Remove dunst from autostart (if not already done in milestone 5).
-- [ ] Rebind the brightness keys so they go through `focus-display` (for
+- [x] Start Quickshell from `hyprland.lua` and remove the Waybar start.
+- [x] Remove dunst from autostart (if not already done in milestone 5).
+- [x] Rebind the brightness keys so they go through `focus-display` (for
   example through a shell IPC call, so the OSD shows at once) instead of
   the current DDC script (design: Brightness).
-- [ ] Leave `~/.config/waybar` in place so the user can roll back by hand.
+- [x] Leave `~/.config/waybar` in place so the user can roll back by hand.
 - [ ] **Done when:** after a re-login, the shell starts on both monitors
   with no Waybar, dunst or wob.
 

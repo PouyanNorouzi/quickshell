@@ -496,9 +496,10 @@ the shell does not run a second `status --json` loop.
 - The OSD shows brightness when it changes from anywhere: the shell's own
   sets at once, outside changes when the next poll sees them. The first
   value after startup or after the companion comes back is not a change.
-- Brightness keys: the current keybinds don't go through `focus-display`.
-  Rebinding them is part of the switch-over (wave 6) and needs the user's
-  go-ahead for `hyprland.lua`.
+- Brightness keys: `XF86MonBrightnessUp/Down` call `qs ipc call
+  brightness up|down`, which steps the focused monitor by
+  `Theme.bar.brightnessStep` through `focus-display` (since the wave 6
+  switch-over, 2026-12-14).
 
 ### Night light
 

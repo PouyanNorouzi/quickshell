@@ -113,7 +113,9 @@ Item {
 
 Properties (read-only for UI): `current` (panel name or ""), `screen`,
 `anchorX`, `byKeyboard`, `section` ("", "notifications", "brightness"),
-`payload` (e.g. the SystemTrayItem of the open tray menu), `anyOpen`.
+`payload` (e.g. the SystemTrayItem of the open tray menu), `anyOpen`,
+`altHeld` (Alt held while a panel has keyboard focus; set by the host,
+for Keycap hints).
 Dev: `debugEnabled` (QS_DEBUG=1), `debugEdges`, `demo`.
 
 Panel names: `controlcenter`, `calendar`, `power`, `launcher`, `mixer`,
@@ -199,7 +201,17 @@ member; this is the summary.
   `Theme.size.maxToasts`), `unread`, `dnd`; signal `received(entry)`;
   `toggleDnd`, `setDnd`, `dismiss(entry)`, `clear`, `invoke(entry,
   identifier)` (`"default"` for a click on the entry), `expireToast(entry)`,
-  `markAllRead`. Entry = QtObject `{ notification, time, read }`.
+  `markAllRead`, `setToastHovered(entry, bool)`. Entry = QtObject
+  `{ notification, time, read }`. Notifs owns the toast timeouts (low and
+  normal: `Theme.anim.toastTimeout`, paused while hovered; critical:
+  until dismissed). The Toasts module only renders `toasts` and reports
+  hover.
+- **OsdState**: `shown`, `kind` (`volume` / `mic` / `brightness`), `value`
+  (0..1), `muted`, `monitor`; `show(kind, value, muted, monitor)` restarts
+  the `Theme.anim.osdHide` timer, `hide()`. The Osd module only renders it
+  (`wantShown: OsdState.shown`). Wave 2 calls `show()` from
+  `Audio.adjusted` / `Brightness.adjusted`. (Named OsdState because the
+  module is called Osd.)
 - **Session**: `actions` (`[{ id, label, command, confirm }]`, the power
   menu in order); `run(id)`.
 - **Apps**: `search(text)` -> DesktopEntry list, best first;

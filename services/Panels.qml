@@ -30,6 +30,10 @@ Singleton {
     // "tray" popout shows.
     property var payload: null
     readonly property bool anyOpen: current !== ""
+    // Alt is held while a panel has keyboard focus: show Keycap hints. Set by
+    // the host (the overlay sees the key events), reset when the panel closes.
+    property bool altHeld: false
+    onCurrentChanged: altHeld = false
 
     // Dev only, off unless the env var QS_DEBUG=1: the `debug` IPC target and
     // the debug surfaces exist only then.
@@ -244,6 +248,7 @@ Singleton {
                 fullscreen: Screens.hasFullscreen(Screens.focused),
                 anchorX: root.anchorX,
                 byKeyboard: root.byKeyboard,
+                altHeld: root.altHeld,
                 section: root.section,
                 debugEdges: root.debugEdges,
                 demo: root.demo

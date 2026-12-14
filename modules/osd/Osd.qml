@@ -4,9 +4,9 @@ import qs.config
 import qs.services
 
 // STUB (wave 4b). Vertical OSD pill on the left edge (volume, mic mute,
-// brightness once available). Listens to Audio.adjusted and
-// Brightness.adjusted, sets `wantShown` and hides after Theme.anim.osdHide.
-// Shown on the focused screen only.
+// brightness once available). Only renders OsdState (kind, value, muted,
+// monitor); the service owns visibility and the hide timer. Shown on the
+// focused screen only.
 Item {
     id: root
 
@@ -18,7 +18,7 @@ Item {
     required property int maxHeight
 
     // The host shows the surface while this is true.
-    readonly property bool wantShown: false
+    readonly property bool wantShown: OsdState.shown
 
     implicitWidth: Theme.size.osdWidth
     implicitHeight: Theme.size.osdHeight

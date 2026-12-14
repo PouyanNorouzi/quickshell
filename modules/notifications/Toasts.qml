@@ -6,7 +6,8 @@ import qs.services
 // STUB (wave 4a). Notification toasts on the right edge, lower half:
 // Notifs.toasts, max Theme.size.maxToasts, newest at the bottom. The host
 // shows this surface (sliding from the right edge) while `wantShown` is
-// true, on the focused screen only.
+// true, on the focused screen only. Only renders: Notifs owns the toast
+// timeouts; report hover with Notifs.setToastHovered(entry, bool).
 Item {
     id: root
 

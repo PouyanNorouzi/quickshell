@@ -110,6 +110,18 @@ PanelWindow {
         anchors.fill: parent
         focus: true
         Keys.onEscapePressed: Panels.close()
+        // Keycap hints while Alt is held (Panels.altHeld). Not accepted, so
+        // modules still see the key.
+        Keys.onPressed: event => {
+            if (event.key === Qt.Key_Alt)
+                Panels.altHeld = true;
+            event.accepted = false;
+        }
+        Keys.onReleased: event => {
+            if (event.key === Qt.Key_Alt)
+                Panels.altHeld = false;
+            event.accepted = false;
+        }
 
         // Click outside the open panel closes it.
         MouseArea {

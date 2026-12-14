@@ -21,7 +21,9 @@ Singleton {
     readonly property var history: []
     // Entries to show as toasts now (max Theme.size.maxToasts), oldest first,
     // so the newest is at the bottom next to the frame. Empty while DND is on,
-    // except critical ones.
+    // except critical ones. Notifs owns the timeouts: low/normal leave after
+    // Theme.anim.toastTimeout ms (paused while hovered), critical stay until
+    // dismissed.
     readonly property var toasts: []
     // Entries in history not yet seen in the control center.
     readonly property int unread: 0
@@ -52,6 +54,11 @@ Singleton {
 
     // Hide the toast but keep the entry in history (toast timeout or swipe).
     function expireToast(entry): void {
+    }
+
+    // The pointer is over this toast (true) or left it (false): pauses and
+    // resumes its timeout. Called by the Toasts module.
+    function setToastHovered(entry, hovered: bool): void {
     }
 
     // Mark everything read (the control center calls this when it shows the list).

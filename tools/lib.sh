@@ -12,7 +12,10 @@ die() { echo "error: $*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || die "missing command: $1"; }
 
 # Take the shared screen lock (fd 9). Parallel agents queue here.
+# QS_DEV_LOCK_HELD=1: the caller already holds it (a whole test session run
+# under `tools/locked.sh`), so don't wait on it again.
 take_screen_lock() {
+    [ "${QS_DEV_LOCK_HELD:-}" = 1 ] && return 0
     exec 9>"$LOCKFILE"
     flock -w 300 9 || die "could not get screen lock $LOCKFILE within 300s"
 }

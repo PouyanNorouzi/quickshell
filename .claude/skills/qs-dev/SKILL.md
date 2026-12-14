@@ -48,6 +48,9 @@ description: How to build, lint, run and visually verify code in this Quickshell
 - Headless monitors each grab a free empty workspace while they exist; a
   workspace list on them will show it.
 - Screenshots share one screen: only through `tools/snap.sh` (it locks).
+- Multi-step tests (`run.sh --keep`, then ipc calls / events): wrap the whole
+  session in `tools/locked.sh bash <script>` so parallel agents can't remove
+  the shared headless monitors under you.
 - Never leave instances or headless monitors running; the tools clean up.
 - Read-only things: focus status, the night light tile during
   wind_down/bedtime, brightness until focus-display supports it.

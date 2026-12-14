@@ -76,3 +76,9 @@ HDMI-A-1 at -1920,-220, headless test monitors at 6000,0 / 9000,0.
 To see whether a click reached a window, open a scratch QML window that
 logs presses and run it with `QT_FORCE_STDERR_LOGGING=1` (otherwise Qt
 logs to the journal and you see nothing).
+
+## locked.sh — multi-step sessions
+`tools/locked.sh bash session.sh` runs a whole test session under the screen lock. Use it whenever you
+`run.sh --keep` and then trigger events / call ipc: otherwise another agent's run can create or remove the
+shared headless monitors in between. Inside, run.sh and snap.sh skip the lock (`QS_DEV_LOCK_HELD=1`).
+Keep sessions short (others wait up to 300 s) and clean up inside them.

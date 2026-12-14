@@ -31,12 +31,40 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property var _toplevel: Hyprland.activeToplevel
+    // Quickshell only learns the active window from focus events, so right
+    // after start activeToplevel is unset. Until the first such event, use the
+    // most recently focused window (focusHistoryID 0 in the refreshed IPC
+    // data) if it is on the focused workspace. Afterwards trust activeToplevel.
+    property bool _focusEventSeen: false
+    readonly property var _startupToplevel: {
+        const fw = Hyprland.focusedWorkspace;
+        return Hyprland.toplevels.values.find(t => t.lastIpcObject?.focusHistoryID === 0 && fw && t.workspace === fw) ?? null;
+    }
+    readonly property var _toplevel: Hyprland.activeToplevel ?? (_focusEventSeen ? null : _startupToplevel)
+
+    Connections {
+        target: Hyprland
+        function onActiveToplevelChanged() {
+            root._focusEventSeen = true;
+        }
+    }
+
+    // Fill lastIpcObject (class, window counts) shortly after startup; it is
+    // empty until Quickshell has refreshed it.
+    Timer {
+        interval: 300
+        running: true
+        onTriggered: {
+            Hyprland.refreshMonitors();
+            Hyprland.refreshWorkspaces();
+            Hyprland.refreshToplevels();
+        }
+    }
 
     // Title of the focused window ("" when none).
     readonly property string activeTitle: _toplevel?.title ?? ""
     // App id / class of the focused window, for its icon ("" when none).
-    readonly property string activeAppId: _toplevel?.lastIpcObject?.class ?? ""
+    readonly property string activeAppId: _toplevel?.lastIpcObject?.class || (_toplevel?.wayland?.appId ?? "")
     // Icon path for the focused window's app ("" when unknown).
     readonly property string activeIcon: {
         if (activeAppId === "")
@@ -75,7 +103,8 @@ Singleton {
             seen[ws.id] = true;
             if (!ws.monitor || _roleOf(ws.monitor.name) !== monitor)
                 continue;
-            const n = ws.lastIpcObject?.windows ?? 0;
+            // toplevels updates on window open/close; lastIpcObject.windows did not.
+            const n = ws.toplevels.values.length;
             if (ws.id > 5 && n === 0 && !ws.active)
                 continue;
             out.push({

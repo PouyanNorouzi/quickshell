@@ -52,11 +52,19 @@ Singleton {
 
     Process {
         id: proc
-        command: ["/usr/local/bin/focus", "status", "--json"]
+        // QS_FOCUS_BIN overrides the binary (dev only, to test a missing one).
+        command: [Quickshell.env("QS_FOCUS_BIN") || "/usr/local/bin/focus", "status", "--json"]
+        property bool exitSeen: false
         stdout: StdioCollector {
             id: out
         }
+        // A binary that fails to start never emits exited.
+        onRunningChanged: {
+            if (!running && !exitSeen)
+                root._unavailable();
+        }
         onExited: (code, status) => {
+            exitSeen = true;
             if (code === 0)
                 root._parse(out.text);
             else
@@ -71,8 +79,10 @@ Singleton {
         running: true
         triggeredOnStart: true
         onTriggered: {
-            if (!proc.running)
+            if (!proc.running) {
+                proc.exitSeen = false;
                 proc.running = true;
+            }
         }
     }
 

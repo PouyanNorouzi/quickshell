@@ -59,7 +59,9 @@ headless_env() {
 start_qs() {
     QS_LOG="$2"
     : > "$QS_LOG"
-    qs --no-color -p "$1" >"$QS_LOG" 2>&1 &
+    # 9>&-: qs must not inherit the screen lock (fd 9), or a `--keep`
+    # instance holds it until it exits.
+    qs --no-color -p "$1" >"$QS_LOG" 2>&1 9>&- &
     QS_PID=$!
 }
 

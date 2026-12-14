@@ -23,10 +23,11 @@ take_screen_lock() {
 # Strip ANSI colour codes.
 strip_ansi() { sed -E 's/\x1b\[[0-9;]*m//g'; }
 
-# Log lines that matter. Drops the known harmless Qt-version warning.
+# Log lines that matter. Drops known harmless warnings (Qt version, playerctld).
 filter_log() {
     strip_ansi | grep -E 'WARN|ERROR|ReferenceError|TypeError|[Bb]inding loop' \
-        | grep -v 'built against Qt' || true
+        | grep -v 'built against Qt' \
+        | grep -v 'playerctld' || true   # playerctld proxy with no player: Quickshell's own D-Bus reads warn
 }
 
 # ---- instance / headless helpers (used by run.sh and snap.sh) ----

@@ -2,8 +2,10 @@ import QtQuick
 import Quickshell
 import qs.config
 import qs.services
+import qs.components
 
-// STUB (wave 4a). Media card popout under the media title (reads Media).
+// Media card popout under the media title in the bar: the shared media
+// player card inside the popout padding.
 Item {
     id: root
 
@@ -15,26 +17,11 @@ Item {
     required property int maxHeight
 
     implicitWidth: Theme.surface.popoutWidth
-    implicitHeight: Theme.surface.placeholderHeight
+    implicitHeight: player.implicitHeight + 2 * Theme.size.padding
 
-    Column {
+    MediaPlayer {
+        id: player
         anchors.fill: parent
         anchors.margins: Theme.size.padding
-        spacing: Theme.size.spacing
-
-        Text {
-            text: "Media"
-            color: Theme.muted
-            font.family: Theme.font.ui
-            font.pixelSize: Theme.font.label
-            font.weight: Theme.font.semibold
-            font.capitalization: Font.AllUppercase
-        }
-        Text {
-            text: "Placeholder"
-            color: Theme.text
-            font.family: Theme.font.ui
-            font.pixelSize: Theme.font.body
-        }
     }
 }

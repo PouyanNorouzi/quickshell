@@ -42,7 +42,17 @@ Singleton {
         }
     ]
 
-    // Run the action with this id (detached).
+    // Run the action with this id, detached from the shell. Unknown ids do
+    // nothing. Dev: QS_SESSION_DRYRUN=1 only logs the exact argv, so tests
+    // can trigger rows without ending the session.
     function run(id: string): void {
+        const action = root.actions.find(a => a.id === id);
+        if (!action)
+            return;
+        if (Quickshell.env("QS_SESSION_DRYRUN") === "1") {
+            console.log("Session dry run (" + action.id + "): " + JSON.stringify(action.command));
+            return;
+        }
+        Quickshell.execDetached(action.command);
     }
 }

@@ -277,4 +277,24 @@ Singleton {
     // Appended by wave 4a fix (popouts): volume glyph thresholds.
     readonly property real volumeLowAt: 0.33
     readonly property real volumeMidAt: 0.66
+
+    // Appended by wave 4b (power + calendar)
+    // Power menu glyphs (Symbols Nerd Font, Material Design range), by action id.
+    readonly property var powerIcons: ({
+            "lock": "\u{F033E}"      // md-lock
+            ,
+            "logout": "\u{F0343}"    // md-logout
+            ,
+            "suspend": "\u{F04B2}"   // md-sleep
+            ,
+            "reboot": "\u{F0709}"    // md-restart
+            ,
+            "shutdown": "\u{F0901}"   // md-power_off
+        })
+    // Calendar placeholder grid: cell and weekday-row heights (px).
+    readonly property CalendarTokens calendar: CalendarTokens {}
+    component CalendarTokens: QtObject {
+        readonly property int cellHeight: 32
+        readonly property int weekdayHeight: 18
+    }
 }

@@ -297,4 +297,17 @@ Singleton {
         readonly property int cellHeight: 32
         readonly property int weekdayHeight: 18
     }
+
+    // Appended by wave 4b (OSD)
+    readonly property OsdTokens osd: OsdTokens {}
+    component OsdTokens: QtObject {
+        readonly property int padTop: 18
+        readonly property int padBottom: 16
+        readonly property int gap: 12
+        readonly property int trackWidth: 6
+        readonly property int trackRadius: 3
+        // Percent suffix-free value text; the muted volume shows this instead.
+        readonly property string mutedText: "mute"
+        readonly property real mutedFillOpacity: 0.4
+    }
 }

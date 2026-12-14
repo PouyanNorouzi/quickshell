@@ -529,3 +529,61 @@ move 4 0`). Separate `keys.sh -P` / `-p` calls don't auto-repeat (each
 wtype run is its own virtual keyboard and can leave odd key state); hold
 inside one call: `keys.sh -P Return -s 1500 -p Return`. Don't `pkill -f`
 a pattern that appears in the same command line.
+
+## 2026-12-14 — Wave 5 (keyboard)
+
+One builder (Opus 5.5 / medium). Fresh review (Sonnet 5.5 / high): no
+blockers, no foundation or service edits, Theme append-only. Fix round by
+the same builder: keys the Wi-Fi password field doesn't use (Enter, ↑/↓,
+Tab) no longer reach the network list (could connect another network or
+close the field); a held →/←/Backspace in the tray menu no longer drills
+through nested submenus or back several levels; selection after a
+drill-in lands on the first entry even when rows load late; scrolling to
+the first/last item reaches the very top/bottom; `brightness` section
+with both sliders disabled selects nothing; a selected item that hides
+(Clear all) hands the selection on.
+
+Built: `components/KeyNav.qml` (shared selection helper; items offer
+`keyActivate`, `keyStep`, `keyDismiss`, `navKey`), keyboard use in the
+control center and the mixer, Wi-Fi, media and tray popouts; power menu
+confirm text now "Click again to confirm" when armed by a click.
+`Theme.keyNav.*` appended. Dev IPC `svc-keys` (`key`, `alt`, `state`) and
+`svc-power click <i>` (QS_DEBUG=1 only). Details in contracts.md "Wave 5
+notes".
+
+Decisions (for the user's review):
+1. Delete dismisses the selected notification.
+2. Enter/Space on the volume or mic slider toggles mute; nothing on a
+   brightness slider.
+3. Letters W B D N K M work plain and with Alt held.
+4. Letter shortcuts don't move the selection.
+5. ←/→ don't wrap to the next row; Tab/Shift+Tab wrap.
+6. Opened by keyboard: first tile selected (`notifications` section:
+   newest notification; `brightness`: first enabled brightness slider).
+   Opened by mouse (incl. every popout): nothing until the first key.
+7. Power menu keeps its first row selected even when opened by mouse
+   (not reworked).
+8. Tray: → or Enter opens a submenu, ← or Backspace goes back.
+
+Bind check (`hyprctl binds -j`, read-only): Super+A, Super+D, Super+N,
+Super+Esc, Super+Shift+N are free; Super+R is only the wofi bind (the
+intended takeover); no Alt binds. Binds not added yet: needs the user's
+go-ahead for hyprland.lua.
+
+Verified by the orchestrator: lint clean (68 files), run clean on both
+headless roles after the merge, screenshots of selection, slider step,
+Alt keycaps, notification selection and Clear all hand-off.
+
+Not tested (needs the user's live session): every real key through the
+real focus chain (Super+A/N/Esc open with first item selected once the
+binds exist; arrows/Tab/Enter/Space/Delete after a mouse open + click);
+real Alt hold and release (hints stuck if Alt is released outside the
+panel?); held ←/→ on volume with real auto-repeat and the OSD; W B K M
+on real services, N with manual night light; held → in a real tray
+submenu; Wi-Fi password field keys (no Wi-Fi device here); "Click again
+to confirm" after a real click.
+
+Notes: nm-applet "VPN Connections" submenu shows no entries (likely
+pre-existing); toasts can cover a notification selected near the bottom
+of a tall control center (existing layout). Builder worktree kept until
+the user's review.

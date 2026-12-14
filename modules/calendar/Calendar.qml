@@ -19,28 +19,39 @@ Item {
 
     readonly property int pad: Theme.size.padding
 
-    // Today. The clock ticks every minute, so the grid moves on at midnight.
+    // The clock ticks every minute, but the grid only depends on the day:
+    // dayKey is a string, so the grid is rebuilt once a day, at midnight.
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
     }
-    readonly property date today: clock.date
+    readonly property string dayKey: Qt.formatDate(clock.date, "yyyy-MM-dd")
+    readonly property date shownDay: root.parseDay(root.dayKey)
 
-    // Qt numbering: Monday = 1 .. Sunday = 7.
-    readonly property int firstDayQt: Qt.locale().firstDayOfWeek
-    // JS getDay() numbering (Sunday = 0) of the first column.
-    readonly property int weekStart: root.firstDayQt % 7
+    // Locale.firstDayOfWeek is 0 (Sunday) .. 6 (Saturday), the same numbers
+    // as JS getDay(), so it is used as the first column directly.
+    readonly property int weekStart: Qt.locale().firstDayOfWeek
 
-    // Narrow day names (one letter), first column first. Delegates read
-    // only their own model entry (qmllint flags outer ids inside delegates).
-    readonly property var weekdayNames: [0, 1, 2, 3, 4, 5, 6].map(i => Qt.locale().standaloneDayName(((root.firstDayQt - 1 + i) % 7) + 1, Locale.NarrowFormat))
+    // Narrow day names, first column first. standaloneDayName takes Qt
+    // numbering (Monday = 1 .. Sunday = 7), so JS 0 (Sunday) becomes 7.
+    // Delegates read only their own model entry (qmllint flags outer ids
+    // inside delegates).
+    readonly property var weekdayNames: [0, 1, 2, 3, 4, 5, 6].map(i => {
+        const jsDay = (root.weekStart + i) % 7;
+        return Qt.locale().standaloneDayName(jsDay === 0 ? 7 : jsDay, Locale.NarrowFormat);
+    })
 
-    readonly property string monthTitle: Qt.formatDate(root.today, "MMMM yyyy")
+    readonly property string monthTitle: Qt.formatDate(root.shownDay, "MMMM yyyy")
 
     // Six weeks of days, starting on the first column that holds the 1st or
     // earlier. Each entry: day of month, whether it is in the current month,
     // whether it is today.
-    readonly property var cells: root.monthCells(root.today)
+    readonly property var cells: root.monthCells(root.shownDay)
+
+    function parseDay(key: string): date {
+        const p = key.split("-");
+        return new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2]));
+    }
 
     function monthCells(now: date): var {
         const year = now.getFullYear();

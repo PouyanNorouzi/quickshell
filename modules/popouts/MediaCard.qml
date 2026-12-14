@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import qs.config
-import qs.services
 import qs.components
 
 // Media card popout under the media title in the bar: the shared media

@@ -11,8 +11,9 @@ Column {
     // The first brightness slider, for "scroll to brightness".
     readonly property Item brightnessFirst: dpSlider
 
+    // The value as a bare number (0..100), like the mockup.
     function percent(value: real): string {
-        return Math.round(Math.max(0, value) * 100) + "%";
+        return String(Math.round(Math.max(0, value) * 100));
     }
 
     spacing: Theme.size.spacing
@@ -39,6 +40,7 @@ Column {
         icon: Theme.icons.brightness
         value: Brightness.level("DP-1")
         valueText: Brightness.known("DP-1") ? root.percent(Brightness.level("DP-1")) : ""
+        label: "DP-1"
         enabled: Brightness.known("DP-1")
         onMoved: v => Brightness.setLevel("DP-1", v)
     }
@@ -47,6 +49,7 @@ Column {
         icon: Theme.icons.brightness
         value: Brightness.level("HDMI-A-1")
         valueText: Brightness.known("HDMI-A-1") ? root.percent(Brightness.level("HDMI-A-1")) : ""
+        label: "HDMI"
         enabled: Brightness.known("HDMI-A-1")
         onMoved: v => Brightness.setLevel("HDMI-A-1", v)
     }

@@ -47,6 +47,14 @@ Item {
         Qt.callLater(() => root.scrollToSection(false));
     }
 
+    // Notifications arriving while the panel is open are seen at once.
+    Connections {
+        target: Notifs
+        function onReceived() {
+            Notifs.markAllRead();
+        }
+    }
+
     // Super+N while the control center is open scrolls it to the list.
     Connections {
         target: Panels

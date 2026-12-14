@@ -58,25 +58,52 @@ Singleton {
     // SSID and signal 0-100 of the connected Wi-Fi network.
     readonly property string ssid: connectedEntry ? connectedEntry.name : ""
     readonly property int strength: connectedEntry ? connectedEntry.strength : 0
-    // Visible Wi-Fi networks, strongest first.
-    readonly property var networks: {
+    // Visible Wi-Fi networks, strongest first. One entry object per Network,
+    // kept for as long as the network is visible: its fields update in place
+    // (bind to them), so a ListView does not recreate delegates on signal
+    // ticks. The array itself is replaced (and re-sorted) only when networks
+    // appear or disappear, so the order can drift from the live strengths
+    // until then.
+    property var networks: []
+    // Network objects of the Wi-Fi device (membership only; drives rebuild).
+    readonly property var members: wifiDevice === null ? [] : valuesOf(wifiDevice.networks)
+    onMembersChanged: rebuild()
+    Component.onCompleted: rebuild()
+
+    // One entry; the fields follow the Network.
+    Component {
+        id: entryComp
+
+        QtObject {
+            required property var network
+            readonly property string name: network.name
+            readonly property int strength: Math.round(network.signalStrength * 100)
+            readonly property bool secured: network.security !== WifiSecurityType.Open
+            readonly property bool connected: network.connected
+            readonly property bool known: network.known
+        }
+    }
+
+    // Keep existing entries, create new ones, destroy the gone, then sort.
+    function rebuild(): void {
+        const old = networks;
         const list = [];
-        if (wifiDevice === null)
-            return list;
-        for (const n of valuesOf(wifiDevice.networks)) {
+        for (const n of members) {
             if (n.name === "")
                 continue;
-            list.push({
-                name: n.name,
-                strength: Math.round(n.signalStrength * 100),
-                secured: n.security !== WifiSecurityType.Open,
-                connected: n.connected,
-                known: n.known,
-                network: n
-            });
+            let e = old.find(x => x.network === n);
+            if (!e)
+                e = entryComp.createObject(root, {
+                    network: n
+                });
+            list.push(e);
+        }
+        for (const e of old) {
+            if (list.indexOf(e) < 0)
+                e.destroy();
         }
         list.sort((a, b) => b.strength - a.strength);
-        return list;
+        networks = list;
     }
     // A scan is running.
     readonly property bool scanning: wifiDevice !== null && wifiDevice.scannerEnabled
@@ -98,13 +125,24 @@ Singleton {
         setWifiEnabled(!wifiEnabled);
     }
     // Start scanning. Scanning continues until stopScan(); the Wi-Fi list
-    // calls scan() when it opens and stopScan() when it closes.
+    // calls scan() when it opens and stopScan() when it closes. If Wi-Fi is
+    // off, the request is kept and scanning starts when it is turned on.
     function scan(): void {
-        if (wifiDevice !== null && wifiEnabled)
+        wantScan = true;
+        applyScan();
+    }
+    // Scan was requested and has not been stopped; starts as soon as Wi-Fi
+    // is on and a device exists.
+    property bool wantScan: false
+    onWifiEnabledChanged: applyScan()
+    onWifiDeviceChanged: applyScan()
+    function applyScan(): void {
+        if (wifiDevice !== null && wantScan && wifiEnabled)
             wifiDevice.scannerEnabled = true;
     }
     // Stop scanning (no background polling).
     function stopScan(): void {
+        wantScan = false;
         if (wifiDevice !== null)
             wifiDevice.scannerEnabled = false;
     }

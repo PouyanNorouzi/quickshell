@@ -80,6 +80,8 @@ notification daemon.
   change: an edit or merge on `main` goes live on the user's desktop at
   once. Edit only in worktrees; lint and run headless before merging, and
   merge only when the orchestrator says so.
+- The repo is on GitHub (`origin`, private). Pushes require the user's
+  explicit request; never force-push `main`.
 - Screenshots share one screen: always go through `tools/snap.sh`, which
   takes a lock. Look at the PNG yourself before claiming a visual result.
 - Notification tests: the live shell owns `org.freedesktop.Notifications`,

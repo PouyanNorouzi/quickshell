@@ -738,3 +738,9 @@ and never owns it; dunst's file is still ignored and dunst stays masked.
 
 Waiting for: the user's live test (brightness keys on each monitor, a
 real notify-send, volume OSD).
+
+Live test by the user (2026-12-14): a real notification (toast) and the
+volume OSD from the volume keys work. This desktop keyboard has no
+brightness keys (they're on the laptop, whose Hyprland config is
+separate and keeps `brightnessctl`), so the XF86MonBrightness binds are
+untested by key press; the IPC they call can be run by hand.

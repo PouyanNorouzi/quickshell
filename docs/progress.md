@@ -717,3 +717,24 @@ on the focused monitor), a real notification and the volume OSD.
 Note for later sessions: with the shell as the live notification daemon,
 AGENTS.md's "stop dunst for notification tests" no longer fits; a test
 shell can't own `org.freedesktop.Notifications` while the live one does.
+
+### Wave 6 re-login check (2026-12-14)
+
+After the user's re-login: `qs` started from autostart; `qs-frame` and
+`qs-reserve` layers on DP-1 and HDMI-A-1, reserved [6, 40, 6, 6] and
+[6, 34, 6, 6]; no Waybar, wob or dunst.
+
+Found: swaync (installed 2026-10-17 by a setup script, unused) owned
+`org.freedesktop.Notifications`. dbus-broker had picked its service file
+as the name's activator (dunst's and KDE's ignored as duplicates), and
+something asked for the name ~1 s before the shell registered, so masking
+dunst had not mattered. Quickshell logged "Could not register ... will be
+attempted again if the active service is unregistered". The user removed
+swaync (and dux-shell/dms, an older Quickshell shell, unused; quickshell
+itself is explicitly installed and stays). Stopping the running swaync
+(user's go-ahead) let the shell take the name at once, no restart. The
+activator is now KDE's `plasma_waitforname`, which only waits for the name
+and never owns it; dunst's file is still ignored and dunst stays masked.
+
+Waiting for: the user's live test (brightness keys on each monitor, a
+real notify-send, volume OSD).

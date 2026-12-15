@@ -2,8 +2,10 @@
 
 ## What this is
 A Quickshell desktop shell for one user on Arch Linux and Hyprland, with two
-monitors: DP-1 at 1440p (main) and HDMI-A-1 at 1080p. It replaces Waybar,
-dunst, the wob volume script and wofi.
+monitors: DP-1 at 1440p (main) and HDMI-A-1 at 1080p. It replaced Waybar,
+dunst, the wob volume script and wofi at the switch-over (2026-12-14): the
+live shell (`qs`, started from `hyprland.lua`) is the user's bar and
+notification daemon.
 - Full design: `docs/design.md`. Read it before changing anything, and do not
   contradict it.
 - Milestones: `docs/build-plan.md`.
@@ -32,7 +34,8 @@ dunst, the wob volume script and wofi.
 - **Ask the user first before you:**
   - edit `~/.config/hypr/hyprland.lua`
   - change autostart
-  - remove dunst or Waybar
+  - stop, restart or reload the live shell
+  - re-enable or remove Waybar, dunst or wob
 - Do not delete `~/.config/waybar`. It is the rollback.
 - Do not touch `mockups/`. It holds design sources, not shell code.
 - Never run anything with sudo.
@@ -45,7 +48,9 @@ dunst, the wob volume script and wofi.
   - switch workspaces or focus on the real monitors
   - change volume, mute, brightness or night light
   - open windows on the real monitors
-  - stop dunst, or send notifications to the real daemon
+  - send notifications on the session bus (the live shell shows them)
+  - call the live shell's IPC: a bare `qs ipc call` reaches it; address a
+    test shell with `qs ipc --pid PID` (the tools already do)
   - show test frames on the real DP-1/HDMI-A-1 (`--real`)
 
   Fine without asking: headless test monitors (`tools/run.sh`,
@@ -69,11 +74,18 @@ dunst, the wob volume script and wofi.
 - **Dev tools** (`tools/README.md`): `tools/lint.sh` before every commit;
   `tools/run.sh` and `tools/snap.sh` to run and screenshot your worktree.
   Test on the hidden headless monitors (`QS_SCREENS`, `QS_SCREEN_ROLES`).
-  End-of-wave checks run on the real DP-1 and HDMI-A-1, alongside Waybar.
+  End-of-wave checks on the real DP-1 and HDMI-A-1 use the live shell after
+  the merge (with the user's go-ahead), not a second `--real` shell on top.
+- **The live shell runs from this checkout** and reloads when its files
+  change: an edit or merge on `main` goes live on the user's desktop at
+  once. Edit only in worktrees; lint and run headless before merging, and
+  merge only when the orchestrator says so.
 - Screenshots share one screen: always go through `tools/snap.sh`, which
   takes a lock. Look at the PNG yourself before claiming a visual result.
-- Notification tests may stop dunst (`pkill -x dunst`) for the test and must
-  restart it afterwards (`setsid dunst >/dev/null 2>&1 9>&- & disown`). Autostart stays unchanged.
+- Notification tests: the live shell owns `org.freedesktop.Notifications`,
+  so a test shell on the session bus gets no notifications. Run the test
+  shell and `notify-send` inside one private bus (`dbus-run-session`).
+  Never stop the live shell to free the name.
 - Check Quickshell APIs in `/usr/lib/qt6/qml/Quickshell/**/*.qmltypes`
   (exactly 0.3.2) before Context7 or the web.
 - Prefer small, plain QML over clever code. If something in the design is

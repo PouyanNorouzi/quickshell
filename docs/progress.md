@@ -758,3 +758,12 @@ read (up to 30 s); the shell steps from that stale value. Fix belongs in
 ~/Projects/focus (skip storing the read if `key in self.pending` after
 the read); reported to the user, not changed from here. Both monitors
 ended at 50.
+
+Wave 6 wrap-up (2026-12-14): bug report for the focus companion's read
+race written to `~/Projects/focus/docs/bugs/brightness-read-overwrites-accepted-set.md`
+(uncommitted in that repo). Brightness builder worktree removed (no
+worktrees left). AGENTS.md updated for the live shell: no more dunst test
+steps; notification tests on a private bus; `qs ipc --pid` for test
+shells; ask before stopping or reloading the live shell; the live shell
+runs from this checkout and reloads on change, so edits happen only in
+worktrees and merges to main go live.

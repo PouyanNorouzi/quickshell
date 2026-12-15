@@ -744,3 +744,17 @@ volume OSD from the volume keys work. This desktop keyboard has no
 brightness keys (they're on the laptop, whose Hyprland config is
 separate and keeps `brightnessctl`), so the XF86MonBrightness binds are
 untested by key press; the IPC they call can be run by hand.
+
+Brightness IPC live check (user's go-ahead): `qs ipc call brightness
+up` on the focused HDMI-A-1 went 50 -> 60 with the OSD; `down` brought
+the monitor back to 50 (user saw it), but `focus-display status` kept
+saying 60, so a second `down` re-sent 50 and changed nothing. Cause is
+in the companion, not the shell: `refresh()` in focus/display.py (the 30 s
+DDC read) holds the monitor's lock during the ~1 s read and then stores
+the value it read in `current`, overwriting a set accepted during the
+read (`current` = the queued value). The writer then writes the queued
+value, so the monitor is right but the status is stale until the next
+read (up to 30 s); the shell steps from that stale value. Fix belongs in
+~/Projects/focus (skip storing the read if `key in self.pending` after
+the read); reported to the user, not changed from here. Both monitors
+ended at 50.

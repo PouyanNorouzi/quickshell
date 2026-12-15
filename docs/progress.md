@@ -767,3 +767,9 @@ steps; notification tests on a private bus; `qs ipc --pid` for test
 shells; ask before stopping or reloading the live shell; the live shell
 runs from this checkout and reloads on change, so edits happen only in
 worktrees and merges to main go live.
+
+Companion fix (2026-12-14): focus `cdc57fe` (merged `6cf35fb`) adds
+`store_level()`, so a DDC read (or a failed one) no longer overwrites a
+shell set waiting to be written. 38 display tests pass; installed to
+/opt/focus and `focus-display.service` restarted 17:28:45. Not re-run
+live (needs a set timed to land inside a 30 s read).

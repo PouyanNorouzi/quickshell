@@ -534,6 +534,13 @@ the bar's `PowerButton`.
   selected if a key was used or the panel was opened by keyboard). On the
   page letters do nothing. Opened by keyboard on the page, Lock (row 0) is
   selected. KeyNav items on the page: back, then the rows.
+  While open, the control center keeps `Panels.section` naming the shown
+  page: a page opened from inside (a tile's `›`, Shift+B / Shift+L) calls
+  `Panels.setSection(name)` (ignored by its own section handler), so the
+  `power` toggle also closes a page opened that way. Shift+B / Shift+L act
+  only in the main view (on a page they do nothing). The page is set from
+  `Panels.section` once on creation, then only by `showPage()` (no binding,
+  so a later section change always selects the page's start).
 - `Toggles.qml`: a split Lock tile, always last: icon
   `Theme.powerIcons.lock`, label "Lock", shortcut `L`, never `checked`.
   `activated` (click, Enter/Space on the tile, the L key) runs
@@ -543,14 +550,25 @@ the bar's `PowerButton`.
 - `components/Tile.qml` (optional, old tiles unchanged): `property string
   expandIcon` shows that glyph before the `›` in the split part (the Lock
   tile passes `Theme.icons.power`, the bar's old power glyph); the split
-  part widens to fit it.
+  part widens to fit it (`Theme.tileSplitIconExtra`, glyph gap
+  `Theme.tileSplitIconGap`, both appended).
 - `services/Panels.qml`: the `power` IPC target maps to the control center
   with section "power" (see the IPC table). The `power` panel name is gone.
+  New `setSection(name)` (used by the control center only, see above).
+- `PowerRow` wraps a `ListRow` (it is not one): KeyNav sets its own
+  `selected` and calls its `keyActivate()`, and `picked(byClick)` tells the
+  page whether a click or Enter/Space armed the row. Any selection change
+  on the page (a row or the back button) disarms. A click on a row moves a
+  keyboard selection there first (only if one is shown).
 - Removed: `modules/bar/PowerButton.qml`, the power surface in
   `Overlay.qml`, `modules/power/` (the page and row live in
   `modules/controlcenter/`). `Theme.surface.powerMenuWidth` stays
   (Theme is append-only) but is unused.
-- Dev IPC (QS_DEBUG=1): `svc-power` (`key <up|down|enter|esc>`, `state`,
-  `click <index>`) exists while the page is shown. Test shells run
+- Dev IPC (QS_DEBUG=1): `svc-power` (`key <up|down|enter|space|esc>`,
+  `state`, `click <index>`) exists while the page is shown in an open
+  control center. `key` goes through the control center's key handling
+  (KeyNav); `esc` only disarms ("disarmed", else "bubble": it never
+  closes). `state.current` is the selected row's index, -1 for none or
+  the back button. Test shells run
   Session actions for real unless `QS_DEBUG=1 QS_SESSION_DRYRUN=1`
   (tools/lib.sh forces both).

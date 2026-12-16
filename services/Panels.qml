@@ -10,8 +10,9 @@ import qs.config
 // panel is open at a time; opening one closes the other. Holds the
 // IpcHandlers for the global keybinds (`qs ipc call <target> <fn>`).
 //
-// Panel names: "controlcenter", "calendar", "power", "launcher" (panels) and
-// "mixer", "wifi", "media", "tray" (popouts under a bar module).
+// Panel names: "controlcenter", "calendar", "launcher" (panels) and
+// "mixer", "wifi", "media", "tray" (popouts under a bar module). The power
+// actions are a page of the control center (section "power").
 //
 // UI reads the properties; only call the functions to change them.
 Singleton {
@@ -26,7 +27,8 @@ Singleton {
     // Opened from a keybind (IPC): the panel takes keyboard focus.
     property bool byKeyboard: false
     // Where the control center should open: "" (the top), "notifications"
-    // (scrolled to the list) or "bluetooth" (on its Bluetooth page).
+    // (scrolled to the list), "bluetooth" or "power" (on that page). While
+    // it is open, the control center keeps this naming its shown page.
     property string section: ""
     // Extra data for the open panel, e.g. the SystemTrayItem whose menu the
     // "tray" popout shows.
@@ -80,6 +82,11 @@ Singleton {
     // Bluetooth page was left), so asking again changes `section`.
     function clearSection(): void {
         section = "";
+    }
+    // The control center shows the page `name` ("bluetooth", "power"),
+    // opened from inside it (a tile's `›`, Shift+letter).
+    function setSection(name: string): void {
+        section = name;
     }
 
     // Closes the panel if it is open on `screen` (same payload), else opens it.
@@ -200,17 +207,26 @@ Singleton {
         }
     }
 
+    // The control center's power page (Super+Esc; the target name stays, so
+    // the Hyprland bind is unchanged).
     IpcHandler {
         target: "power"
 
+        // Closes only if the control center already shows the power page on
+        // the focused screen; otherwise opens it there (or swaps an open
+        // control center to the page).
         function toggle(): void {
-            root.toggleFromKeyboard("power", "");
+            if (root.isOpen("controlcenter", Screens.focused) && root.section === "power")
+                root.close();
+            else
+                root.openFromKeyboard("controlcenter", "power");
         }
         function open(): void {
-            root.openFromKeyboard("power", "");
+            root.openFromKeyboard("controlcenter", "power");
         }
+        // Closes only while the control center shows the power page.
         function close(): void {
-            if (root.current === "power")
+            if (root.current === "controlcenter" && root.section === "power")
                 root.close();
         }
     }

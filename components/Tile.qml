@@ -5,7 +5,8 @@ import qs.config
 // sublabel. Accent fill while `checked`. Two of them make a grid row.
 // With `split` the tile gets a `›` part at its right end, behind a faint
 // divider: it fires `expanded` (the Bluetooth tile opens its page) and is its
-// own keyboard stop, `expandItem`.
+// own keyboard stop, `expandItem`. `expandIcon` adds a glyph before the `›`
+// (the Lock tile's power icon); the part widens to fit it.
 Item {
     id: root
 
@@ -26,6 +27,8 @@ Item {
     property bool selected: false
     // Shows the `›` part at the right end.
     property bool split: false
+    // Optional glyph shown before the `›` in the split part.
+    property string expandIcon: ""
 
     // Click or Enter/Space; not emitted while disabled or readOnly.
     signal activated
@@ -41,7 +44,7 @@ Item {
     // The `›` part as a keyboard item for KeyNav (own `selected` outline).
     readonly property Item expandItem: expandPart
     // Width of the `›` part, 0 without `split`.
-    readonly property real splitWidth: root.split ? Theme.tileSplitWidth : 0
+    readonly property real splitWidth: root.split ? Theme.tileSplitWidth + (root.expandIcon !== "" ? Theme.tileSplitIconExtra : 0) : 0
 
     readonly property bool lit: root.checked && root.enabled
     readonly property bool interactive: root.enabled && !root.readOnly
@@ -96,17 +99,29 @@ Item {
         height: root.height - 2 * Theme.tileSplitInset
         color: root.lit ? Theme.tileDividerOnAccent : Theme.separator
     }
-    Text {
+    Row {
         visible: root.split
-        x: root.width - root.splitWidth
-        width: root.splitWidth
+        x: root.width - root.splitWidth + (root.splitWidth - width) / 2
         height: root.height
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-        text: Theme.icons.chevronRight
-        color: root.fg
-        font.family: Theme.font.icon
-        font.pixelSize: Theme.font.iconSize
+        spacing: Theme.tileSplitIconGap
+
+        Text {
+            visible: root.expandIcon !== ""
+            height: parent.height
+            verticalAlignment: Text.AlignVCenter
+            text: root.expandIcon
+            color: root.fg
+            font.family: Theme.font.icon
+            font.pixelSize: Theme.font.iconSize
+        }
+        Text {
+            height: parent.height
+            verticalAlignment: Text.AlignVCenter
+            text: Theme.icons.chevronRight
+            color: root.fg
+            font.family: Theme.font.icon
+            font.pixelSize: Theme.font.iconSize
+        }
     }
     Text {
         id: glyph

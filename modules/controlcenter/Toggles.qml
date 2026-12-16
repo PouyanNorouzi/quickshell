@@ -4,21 +4,26 @@ import qs.services
 import qs.components
 
 // The toggle tiles in a 2-column grid. Each tile only calls its service;
-// the tiles follow the services (never remembered state).
+// the tiles follow the services (never remembered state). The Lock tile is
+// always last: an action, never lit; its `›` part opens the power page.
 Grid {
     id: root
 
     readonly property real tileWidth: (width - spacing) / 2
     // The tiles in reading order, for the control center's KeyNav.
-    // The Bluetooth tile's `›` part is its own stop, right after the tile.
-    readonly property list<Item> navItems: [wifiTile, bluetoothTile, bluetoothTile.expandItem, dndTile, nightTile, awakeTile, micTile]
+    // A split tile's `›` part is its own stop, right after the tile.
+    readonly property list<Item> navItems: [wifiTile, bluetoothTile, bluetoothTile.expandItem, dndTile, nightTile, awakeTile, micTile, lockTile, lockTile.expandItem]
     // The Bluetooth tile, to select it again when coming back from its page.
     readonly property Item bluetoothItem: bluetoothTile
+    // The Lock tile, to select it again when coming back from the power page.
+    readonly property Item lockItem: lockTile
 
     // The `›` part of the Bluetooth tile was used: open the Bluetooth page.
     signal bluetoothExpanded
+    // The `›` part of the Lock tile was used: open the power page.
+    signal lockExpanded
 
-    // The tile with this letter shortcut (W B D N K M), or null.
+    // The tile with this letter shortcut (W B D N K M L), or null.
     function tileFor(letter: string): Tile {
         return navItems.find(t => (t as Tile)?.shortcut === letter) as Tile ?? null;
     }
@@ -101,5 +106,22 @@ Grid {
         shortcut: "M"
         showHint: Panels.altHeld
         onActivated: Audio.toggleMicMute()
+    }
+    // Locks at once and closes the panel; the power actions that end the
+    // session are on the power page behind the `›` part.
+    Tile {
+        id: lockTile
+        width: root.tileWidth
+        icon: Theme.powerIcons.lock
+        label: "Lock"
+        split: true
+        expandIcon: Theme.icons.power
+        shortcut: "L"
+        showHint: Panels.altHeld
+        onActivated: {
+            Session.run("lock");
+            Panels.close();
+        }
+        onExpanded: root.lockExpanded()
     }
 }

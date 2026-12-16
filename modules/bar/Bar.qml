@@ -68,8 +68,5 @@ Item {
         ControlCenterButton {
             screen: root.screen
         }
-        PowerButton {
-            screen: root.screen
-        }
     }
 }

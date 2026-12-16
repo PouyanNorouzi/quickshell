@@ -418,4 +418,10 @@ Singleton {
     // Appended 2026-12-16 (tray-hide). Tray items with these StatusNotifier ids
     // are hidden in the bar (blueman's tray icon; its plugin can't be disabled).
     readonly property var trayHiddenIds: ["blueman"]
+
+    // Appended 2026-12-16 (power page). A split tile with an `expandIcon`
+    // (the Lock tile's power glyph before the `›`): extra width of its split
+    // part and the gap between the glyph and the `›` (px).
+    readonly property int tileSplitIconExtra: 20
+    readonly property int tileSplitIconGap: 2
 }

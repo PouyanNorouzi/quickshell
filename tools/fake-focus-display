@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Fake focus-display for test shells (tools/lib.sh sets QS_FOCUS_DISPLAY to this).
+# Keeps night light and brightness in a state file so tests see their own changes,
+# and never touches the real night light or DDC brightness.
+#   status --json | night-light on|off|toggle | brightness OUTPUT PERCENT
+# Each command prints the status JSON, like the real one.
+set -euo pipefail
+state="${QS_FAKE_FOCUS_STATE:-${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/qs-fake-focus-display.state}"
+nl=off; dp=50; hdmi=50
+# shellcheck disable=SC1090
+[ -f "$state" ] && . "$state"
+case "${1:-status}" in
+    night-light)
+        case "${2:-}" in
+            on) nl=manual ;;
+            off) nl=off ;;
+            toggle) [ "$nl" = off ] && nl=manual || nl=off ;;
+            *) echo "usage: night-light on|off|toggle" >&2; exit 2 ;;
+        esac ;;
+    brightness)
+        pct="${3:?usage: brightness OUTPUT PERCENT}"
+        case "${2:-}" in
+            DP-1) dp="$pct" ;;
+            HDMI-A-1) hdmi="$pct" ;;
+            *) echo "unknown output: ${2:-}" >&2; exit 2 ;;
+        esac ;;
+    status) ;;
+    *) echo "unknown command: $1" >&2; exit 2 ;;
+esac
+printf 'nl=%s\ndp=%s\nhdmi=%s\n' "$nl" "$dp" "$hdmi" > "$state"
+temp=null; [ "$nl" = off ] || temp=4000
+printf '{"available": true, "phase": "day", "night_light": "%s", "temperature": %s, "ddc_unavailable": [], "brightness": {"DP-1": {"percent": %s, "limit": 100}, "HDMI-A-1": {"percent": %s, "limit": 100}}}\n' "$nl" "$temp" "$dp" "$hdmi"

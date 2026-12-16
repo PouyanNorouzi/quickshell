@@ -53,12 +53,32 @@ headless_env() {
     export QS_SCREENS="${names[*]}" QS_SCREEN_ROLES="${roles[*]}"
 }
 
+# safe_env : test shells must not change the user's live session. Headless
+# monitors only move windows; commands still run for real. So by default:
+# dev mode with dry-run power actions and app launches, a fake focus-display
+# (night light, DDC brightness) and fake Bluetooth devices. Set
+# QS_REAL_SIDE_EFFECTS=1 only with the user's go-ahead for that test.
+safe_env() {
+    if [ "${QS_REAL_SIDE_EFFECTS:-0}" = 1 ]; then
+        echo "warning: QS_REAL_SIDE_EFFECTS=1: power actions, night light, brightness and Bluetooth are real" >&2
+        return 0
+    fi
+    [ "${QS_DEBUG:-1}" = 1 ] || die "QS_DEBUG=${QS_DEBUG} would turn off the dry runs; use QS_REAL_SIDE_EFFECTS=1 (user's go-ahead only)"
+    export QS_DEBUG=1 QS_SESSION_DRYRUN=1 QS_APPS_DRYRUN=1 QS_BT_FAKE=1
+    export QS_FOCUS_DISPLAY="${QS_FOCUS_DISPLAY:-$TOOLS_DIR/fake-focus-display}"
+    case "$QS_FOCUS_DISPLAY" in
+        */focus-display | focus-display) die "QS_FOCUS_DISPLAY points at the real focus-display" ;;
+    esac
+    return 0
+}
+
 # start_qs TREE LOGFILE : starts `qs -p TREE` in the background, sets QS_PID.
 # Logs (stdout+stderr, no colour) go to LOGFILE. The PID is the real qs PID ($!),
 # usable with `qs ipc --pid` / `qs kill --pid`.
 start_qs() {
     QS_LOG="$2"
     : > "$QS_LOG"
+    safe_env
     # 9>&-: qs must not inherit the screen lock (fd 9), or a `--keep`
     # instance holds it until it exits.
     qs --no-color -p "$1" >"$QS_LOG" 2>&1 9>&- &

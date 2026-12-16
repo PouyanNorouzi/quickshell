@@ -229,7 +229,7 @@ member; this is the summary.
   Hide every Wi-Fi control while `hasWifi` is false.
 - **Bluetooth**: `available`, `enabled`, `connectedCount`,
   `connectedName`; `setEnabled`, `toggle`. Device page (2026-12-16):
-  `connected`, `paired` (paired, not connected), `available` (unpaired
+  `connected`, `paired` (paired, not connected), `discovered` (unpaired
   with a real name) — arrays of entries sorted by name, rebuilt when
   devices come and go; `scanning`; `scan()` / `stopScan()` (the page
   calls them on show / hide, like the Wi-Fi list); `activate(entry)`

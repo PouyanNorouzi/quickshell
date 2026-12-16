@@ -543,12 +543,18 @@ the bar's `PowerButton`.
   `Panels.section` once on creation, then only by `showPage()` (no binding,
   so a later section change always selects the page's start).
 - Session buttons (C2): a right-aligned row at the top of the main view,
-  above `Toggles`, in `ControlCenter.qml` (or a small
-  `modules/controlcenter/SessionButtons.qml` it owns): an `IconButton`
-  Lock (`Theme.powerIcons.lock`, tooltip "Lock") that runs
-  `Session.run("lock")` then `Panels.close()`, and a Power › button
-  (`Theme.icons.power`, "Power", `Theme.icons.chevronRight`, same height
-  as `IconButton`) that opens the power page. Both are KeyNav items, first
+  above `Toggles`: `modules/controlcenter/SessionButtons.qml`, owned by
+  `ControlCenter.qml` (`navItems` [lock, power], `powerItem`, `lock()`,
+  signal `powerRequested`). An `IconButton` Lock
+  (`Theme.powerIcons.lock`, tooltip "Lock") runs `Session.run("lock")`
+  then `Panels.close()`; a Power › button (`IconButton` with `icon:
+  Theme.icons.power`, `text: "Power"`, `trailingIcon:
+  Theme.icons.chevronRight`) opens the power page through the same
+  `showPage("power", …)` path. `components/IconButton.qml` (optional, old
+  uses unchanged): `property string text` and `property string
+  trailingIcon` turn it into a pill of the same height and fill (side
+  padding `Theme.iconButtonPadX`, glyph/text gap `Theme.iconButtonGap`,
+  both appended). Both are KeyNav items, first
   in the main view's order (before the tiles); a keyboard open still
   selects the first tile. The L key runs the Lock button; Alt shows an
   `L` keycap on it. `Toggles.qml` has no Lock tile; `Tile.expandIcon` is

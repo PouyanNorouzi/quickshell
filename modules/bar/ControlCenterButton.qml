@@ -3,8 +3,10 @@ import Quickshell
 import qs.config
 import qs.services
 
-// Bell (crossed out while do-not-disturb) with the unread count beside it.
-// Click opens the control center at the notifications.
+// The control-center button at the right end of the full bar (design: Bar,
+// decision 2026-12-15): tune glyph, or the crossed-out bell while
+// do-not-disturb is on, with the unread count beside it. Click toggles the
+// control center at the top.
 BarPill {
     id: root
 
@@ -12,13 +14,11 @@ BarPill {
     required property ShellScreen screen
 
     buttons: Qt.LeftButton
-    onClicked: Panels.toggle("controlcenter", root.screen, {
-        section: "notifications"
-    })
+    onClicked: Panels.toggle("controlcenter", root.screen, {})
 
     Text {
         anchors.verticalCenter: parent.verticalCenter
-        text: Notifs.dnd ? Theme.icons.bellOff : Theme.icons.bell
+        text: Notifs.dnd ? Theme.icons.bellOff : Theme.iconControlCenter
         color: Theme.text
         font.family: Theme.font.icon
         font.pixelSize: Theme.font.iconSize

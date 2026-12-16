@@ -75,7 +75,7 @@ out of its edge.
 |---|---|---|
 | Workspaces, window title | bar, left | — |
 | Clock, focus status | bar, centre | — |
-| Privacy, media, volume, brightness, network, tray, notifications, power | bar, right | — |
+| Privacy, media, volume, network, tray, control center button, power | bar, right (DP-1 only) | — |
 | Calendar popup | under the clock | bar, centre |
 | Control center | under the right end of the bar | bar, top-right corner. Its right side merges with the right frame edge |
 | Launcher | bottom centre | bottom frame edge, rising upward |
@@ -93,7 +93,8 @@ bar with fillets, the same way the calendar does.
 - **HDMI-A-1:** the same frame with a **compact bar**:
   - left: workspaces
   - centre: clock and focus status
-  - right: DDC brightness for HDMI-A-1
+  - right: nothing (Super+A opens the control center here; decided
+    2026-12-15)
 - A panel opens on the monitor where it was triggered:
   - by a mouse click: the monitor that was clicked
   - by a keyboard shortcut: the monitor with the focused window
@@ -193,26 +194,27 @@ Sizes:
   - Click opens the mixer popout: output and input device, a slider for each
     app, and mute.
   - When muted, the icon turns `warning`.
-- **Brightness:** an icon for DP-1.
-  - Scroll moves the DDC brightness up or down.
-  - Click opens the control center at the brightness sliders.
-  - Brightness goes through `focus-display`. While it can't report this
-    monitor's brightness, the icon is shown disabled and scroll does
-    nothing (see [Brightness](#brightness)).
 - **Network:** an icon (Wi-Fi strength, wired or disconnected).
   - Click opens the Wi-Fi list.
   - When disconnected, the icon turns `warning`.
 - **Tray:** system tray icons. Left-click activates the app, right-click
   opens its menu as an attached popout.
-- **Notifications:** a bell with the unread count.
-  - Click opens the control center scrolled to notifications.
-  - When do-not-disturb is on, show a crossed-out bell.
+- **Control center:** a tune icon (md-tune) with the unread notification
+  count beside it, just before Power.
+  - Click toggles the control center, opened at the top.
+  - When do-not-disturb is on, it shows a crossed-out bell instead of the
+    tune icon.
+  - Decided 2026-12-15: it replaces the old bell and brightness icons,
+    which both opened the control center. Brightness has no bar icon; it
+    is set with the control center sliders and the brightness keys, and
+    the OSD shows changes.
 - **Power:** an icon. Click opens the power menu.
 
 ### Bar (HDMI-A-1, compact)
 
-Workspaces, clock with focus status, and DDC brightness for HDMI-A-1. Same
-behaviour as on DP-1.
+Workspaces and the clock with focus status, same behaviour as on DP-1.
+No right group and no control center button (decided 2026-12-15):
+Super+A opens the control center on this monitor.
 
 ### Control center
 
@@ -472,7 +474,7 @@ the shell does not run a second `status --json` loop.
 - `ddc_unavailable` lists monitors whose last DDC call failed. Their
   `percent` is `null` too, so the shell needs only `percent`.
 
-**Set**, for the bar scroll, the sliders and (later) the brightness keys:
+**Set**, for the sliders and the brightness keys:
 
 ```
 /usr/local/bin/focus-display brightness DP-1 45   # output, whole percent 0-100
@@ -499,10 +501,10 @@ the shell does not run a second `status --json` loop.
   value that would be refused.
 
 **What the shell shows**
-- A monitor's brightness controls (its bar icon and scroll, its slider)
-  are enabled while its `percent` and `limit` are both known, and disabled
-  otherwise. While the companion is down every brightness control is
-  disabled and the OSD has no brightness case.
+- A monitor's brightness slider in the control center is enabled while
+  its `percent` and `limit` are both known, and disabled otherwise (there
+  is no bar icon since 2026-12-15). While the companion is down every
+  brightness slider is disabled and the OSD has no brightness case.
 - The OSD shows brightness when it changes from anywhere: the shell's own
   sets at once, outside changes when the next poll sees them. The first
   value after startup or after the companion comes back is not a change.

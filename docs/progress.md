@@ -809,3 +809,30 @@ bar clock and the toast timestamps. Changed `modules/bar/Clock.qml`,
 `modules/notifications/Toasts.qml` and the Clock line in docs/design.md.
 Lint clean; headless snaps show `6:28 PM  Tue 15 Dec` centred on the main
 and compact bars, and a private-bus toast showing `6:28 PM`.
+
+### Control center button (2026-12-15)
+
+User decision: one dedicated control-center button instead of two bar icons
+that both opened the control center. On the DP-1 (full) bar the bell is
+replaced by `ControlCenterButton` (before Power): md-tune glyph
+(`Theme.iconControlCenter`, U+F062E, appended to Theme.qml as a plain
+property), the unread count beside it, the crossed-out bell while DND is
+on. Click toggles the control center at the top (no section). The
+brightness icon is gone from both bars (`NotifBell.qml` and
+`BrightnessIcon.qml` removed); brightness stays in the CC sliders, the
+`brightness up|down` IPC keys and the OSD. The HDMI-A-1 compact bar has no
+right group any more (Super+A opens the CC there). The unused
+`"brightness"` section is removed from ControlCenter/Sliders/Panels
+comments; Super+N (`notifications` section) is unchanged. design.md and
+contracts.md updated.
+
+Tested headless: lint clean, `run.sh --headless both` no warnings; snaps
+of both bars (tune before power, no brightness icon; compact bar left +
+centre only); on a private bus two notify-sends show "2" beside the tune
+glyph and `dnd enable` swaps it for the crossed-out bell;
+`controlcenter toggle` opens at the top with the first tile selected,
+`notifications toggle` (25 notifications) scrolls to the notifications
+with the newest selected.
+
+Live check left: clicking the button on DP-1 (opens/closes the CC at the
+top), and the look on the real DP-1 and HDMI-A-1 bars.

@@ -8,12 +8,9 @@ import qs.components
 Column {
     id: root
 
-    // The first brightness slider, for "scroll to brightness".
-    readonly property Item brightnessFirst: dpSlider
     // The sliders in order, for the control center's KeyNav (disabled ones
     // are skipped there).
     readonly property list<Item> navItems: [volumeSlider, micSlider, dpSlider, hdmiSlider]
-    readonly property list<Item> brightnessSliders: [dpSlider, hdmiSlider]
 
     // The value as a bare number (0..100), like the mockup.
     function percent(value: real): string {

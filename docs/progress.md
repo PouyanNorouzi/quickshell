@@ -876,3 +876,28 @@ the bar's tray hides `Theme.trayHiddenIds` (blueman) instead (0ecfe0b);
 the real DP-1 bar shows no blueman icon. The user then clicked through
 connect/disconnect and the rest and reported it OK. Not exercised: a real
 failed disconnect and a PIN pairing.
+
+### Power page in the control center (2026-12-16)
+
+The user found the centred power menu (opened from the far-right bar icon)
+weird. Options were drawn on the canvas "Power menu placement"
+(https://claude.ai/artifact/RREpnRtVzwqPV8bjakQNyF): A corner drop, B icon
+strip, C power inside the control center (variants C2–C6), D full-screen
+session screen. The user approved **C3** as drawn: no bar power button; a
+split Lock tile (always last; main part locks, power `›` opens the power
+page); a power page in the control center like the Bluetooth page;
+Super+Esc (same `power` IPC target) opens/swaps to it or closes it there;
+L locks, Shift+L opens the page. design.md and contracts.md updated
+(6ed516a), built by one qs-builder (2a5af5d).
+
+A qs-reviewer found a double-click-through: a page swap is instant, so the
+second click on the Lock tile's `›` landed on a page row (Suspend or
+Reboot); the same applied to the Bluetooth `›` and `‹`. Fixed with a click
+guard after every swap (373d152). Tested headless with dry-run Session
+actions: all paths (keys, IPC toggle/swap/close, arming, Backspace, L),
+guard timing via `svc-power state`. Lint clean, no warnings.
+
+Live check left (DP-1, needs the user): real clicks on both halves of the
+Lock tile, click-to-arm on Reboot/Shut down, a real double/triple-click on
+the Lock and Bluetooth `›` and on `‹` (must be swallowed), a real
+Super+Esc, one real lock, and the look of the tile and page.

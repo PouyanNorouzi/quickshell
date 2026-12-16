@@ -57,12 +57,11 @@ services/                 singletons, no UI
   NightLight.qml  KeepAwake.qml  Focus.qml  Notifs.qml  Media.qml  Panels.qml
 modules/frame/            frame, bar shape, fillet helper, reserved-space windows
 modules/bar/              bar widgets (workspaces, clock, status icons, tray…)
-modules/controlcenter/
+modules/controlcenter/    control center, its Bluetooth and power pages
 modules/notifications/    toasts
 modules/osd/
 modules/launcher/
 modules/calendar/         placeholder month grid for now
-modules/power/
 components/               shared: Tile, Slider, IconButton, ListRow, Keycap, AttachedPanel
 ```
 

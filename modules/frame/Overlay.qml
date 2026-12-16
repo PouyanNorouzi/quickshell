@@ -12,7 +12,6 @@ import qs.modules.launcher
 import qs.modules.notifications
 import qs.modules.osd
 import qs.modules.popouts
-import qs.modules.power
 
 // The full-screen, transparent overlay of one screen. It draws the frame, the
 // bar and every surface as one shape in the frame colour, and owns the input
@@ -43,7 +42,7 @@ PanelWindow {
 
     readonly property bool panelHere: Panels.anyOpen && Panels.screen === screen
     readonly property bool isFocusedScreen: Screens.focused === screen
-    readonly property list<AttachedPanel> panels: [controlCenter, calendar, power, launcher, mixer, wifi, media, tray]
+    readonly property list<AttachedPanel> panels: [controlCenter, calendar, launcher, mixer, wifi, media, tray]
     readonly property bool needsKeyboard: panels.some(p => p.open && p.module?.needsKeyboard === true)
 
     anchors.top: true
@@ -152,19 +151,6 @@ PanelWindow {
                     screen: root.screen
                     maxWidth: calendar.maxWidth
                     maxHeight: calendar.maxHeight
-                }
-            }
-        }
-        AttachedPanel {
-            id: power
-            edge: "top"
-            barHeight: root.barHeight
-            open: Panels.isOpen("power", root.screen)
-            content: Component {
-                PowerMenu {
-                    screen: root.screen
-                    maxWidth: power.maxWidth
-                    maxHeight: power.maxHeight
                 }
             }
         }

@@ -16,17 +16,21 @@ import qs.components
 // Keyboard (design: Keyboard): KeyNav moves the selection over the tiles,
 // the enabled sliders, the media buttons, "Clear all" and each notification
 // (Enter runs its default action, Delete dismisses it). The letters W B D N
-// K M act on their tile at once, also with Alt held (the hints show then).
+// K M L act on their tile at once, also with Alt held (the hints show then).
 // Opened by keyboard, the first tile is selected (the first notification
 // for the "notifications" section); opened by mouse, nothing is until the
 // first key.
 //
-// Bluetooth page (design: Control center, Bluetooth page): `page` is ""
-// (the control center) or "bluetooth". The page replaces the content in
-// place, fading in as on open; the size follows the shown page. The tile's
-// `›` part, Shift+B and Panels.section "bluetooth" open it; the ‹ button or
-// Backspace go back (the Bluetooth tile is selected again after a keyboard
-// use); B still toggles Bluetooth there; Esc closes the panel.
+// Pages (design: Control center, Bluetooth page; Power page): `page` is ""
+// (the control center), "bluetooth" or "power". A page replaces the content
+// in place, fading in as on open; the size follows the shown page. A split
+// tile's `›` part, Shift+B / Shift+L and Panels.section "bluetooth" /
+// "power" open them; the ‹ button or Backspace go back (the page's tile is
+// selected again after a keyboard use); Esc closes the panel (on the power
+// page it first disarms an armed row). On the Bluetooth page B still toggles
+// Bluetooth; other letters do nothing on a page. Panels.section follows the
+// shown page (also when opened from inside), so the `power` IPC toggle knows
+// whether the power page is shown.
 Item {
     id: root
 
@@ -39,8 +43,14 @@ Item {
 
     readonly property int pad: Theme.controlCenter.padding
 
-    // What is shown: "" (the control center) or "bluetooth".
-    property string page: Panels.section === "bluetooth" ? "bluetooth" : ""
+    // What is shown: "" (the control center), "bluetooth" or "power". Set
+    // from Panels.section on creation, then only by showPage().
+    property string page: ""
+
+    // The page a Panels.section asks for ("" for none).
+    function pageFor(section: string): string {
+        return section === "bluetooth" || section === "power" ? section : "";
+    }
 
     // Scroll so that the section starts at the top of the view (clamped).
     function scrollToSection(animated: bool): void {
@@ -57,36 +67,54 @@ Item {
     }
 
     // Swap to a page ("" = back to the control center). `keyboard`: the
-    // selection moves to the page's first item (back: the Bluetooth tile).
+    // selection moves to the page's start (back: the page's tile).
     function showPage(name: string, keyboard: bool): void {
         if (root.page === name)
             return;
+        const from = root.page;
         nav.select(null);
         root.page = name;
+        // Panels.section names the shown page, also when it was opened from
+        // inside (tile, Shift+letter).
+        if (name !== "" && Panels.section !== name) {
+            root.resettingSection = true;
+            Panels.setSection(name);
+            root.resettingSection = false;
+        }
         if (!keyboard)
             return;
         if (name === "")
-            nav.later(() => nav.select(toggles.bluetoothItem));
+            nav.later(() => nav.select(from === "power" ? toggles.lockItem : toggles.bluetoothItem));
         else
-            nav.later(nav.selectFirst);
+            nav.later(root.selectPageStart);
     }
-    // The page's own reset of Panels.section ("bluetooth" -> "") is not a
-    // request to scroll or select anything.
+    // The control center's own changes of Panels.section (going back, a page
+    // opened from inside) are not requests to scroll or select anything.
     property bool resettingSection: false
 
     function goBack(): void {
         const keyboard = Panels.byKeyboard || nav.current !== null;
-        // Forget "bluetooth", so a new request for the page is a change.
+        // Forget the page, so a new request for it is a change.
         root.resettingSection = true;
         Panels.clearSection();
         root.resettingSection = false;
         root.showPage("", keyboard);
     }
 
+    // The power page starts on its first row (Lock), other pages on their
+    // first item.
+    function selectPageStart(): void {
+        const first = (pageLoader.item as PowerPage)?.firstRow ?? null;
+        if (first && nav.usable(first))
+            nav.select(first);
+        else
+            nav.selectFirst();
+    }
+
     // Select where a keyboard open should start (Panels.section).
     function selectSection(): void {
         if (root.page !== "") {
-            nav.selectFirst();
+            root.selectPageStart();
             return;
         }
         if (Panels.section === "notifications") {
@@ -104,22 +132,24 @@ Item {
     // held). Returns true when the key was a shortcut (held keys repeat
     // nothing).
     function shortcut(key: int, modifiers: int, autoRepeat: bool): bool {
-        // Shift+B opens the Bluetooth page.
-        if (key === Qt.Key_B && modifiers === Qt.ShiftModifier) {
-            if (!autoRepeat)
-                root.showPage("bluetooth", true);
+        // Shift+B opens the Bluetooth page, Shift+L the power page (from
+        // the control center itself; on a page they do nothing).
+        if ((key === Qt.Key_B || key === Qt.Key_L) && modifiers === Qt.ShiftModifier) {
+            if (!autoRepeat && root.page === "")
+                root.showPage(key === Qt.Key_B ? "bluetooth" : "power", true);
             return true;
         }
         if ((modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.ShiftModifier)) !== 0)
             return false;
         if (key < Qt.Key_A || key > Qt.Key_Z)
             return false;
-        // On the page the tiles are not shown: B toggles Bluetooth itself,
-        // the other letters do nothing.
+        // On a page the tiles are not shown: on the Bluetooth page B toggles
+        // Bluetooth itself; other letters do nothing.
         if (root.page !== "") {
-            if (key === Qt.Key_B && !autoRepeat && Bluetooth.available)
+            const btKey = root.page === "bluetooth" && key === Qt.Key_B;
+            if (btKey && !autoRepeat && Bluetooth.available)
                 Bluetooth.toggle();
-            return key === Qt.Key_B;
+            return btKey;
         }
         const tile = toggles.tileFor(String.fromCharCode(key));
         if (!tile)
@@ -135,6 +165,9 @@ Item {
                 root.goBack();
             return true;
         }
+        // Esc on the power page disarms an armed row; otherwise it closes.
+        if (key === Qt.Key_Escape && root.page === "power")
+            return (pageLoader.item as PowerPage)?.cancel() ?? false;
         return root.shortcut(key, modifiers, autoRepeat) || nav.handle(key, modifiers, autoRepeat);
     }
 
@@ -148,18 +181,51 @@ Item {
         id: nav
         flick: root.page === "" ? flick : root.pageFlick
         live: Panels.isOpen("controlcenter", root.screen)
-        collect: () => root.page === "" ? [].concat(toggles.navItems, sliders.navItems, mediaPlayer.visible ? mediaPlayer.navItems : [], notifications.navItems()) : (btLoader.item as BluetoothPage)?.navItems() ?? []
+        collect: () => root.page === "" ? [].concat(toggles.navItems, sliders.navItems, mediaPlayer.visible ? mediaPlayer.navItems : [], notifications.navItems()) : root.pageNavItems()
         onKeyFed: (key, modifiers) => root.onKey(key, modifiers, false)
     }
 
-    // The page's scrolling part (null while it is not shown).
-    readonly property Flickable pageFlick: (btLoader.item as BluetoothPage)?.flick ?? null
+    // The shown page's selectable items.
+    function pageNavItems(): var {
+        const bt = pageLoader.item as BluetoothPage;
+        if (bt)
+            return bt.navItems();
+        const power = pageLoader.item as PowerPage;
+        return power ? power.navItems() : [];
+    }
+
+    // The page's scrolling part (null while it is not shown, or for a page
+    // that does not scroll).
+    readonly property Flickable pageFlick: (pageLoader.item as BluetoothPage)?.flick ?? null
 
     implicitWidth: Theme.size.controlCenterWidth
-    implicitHeight: Math.min(root.maxHeight, root.page === "" ? column.implicitHeight + 2 * root.pad : btLoader.implicitHeight)
+    implicitHeight: Math.min(root.maxHeight, root.page === "" ? column.implicitHeight + 2 * root.pad : pageLoader.implicitHeight)
 
-    // The content fades in again after a page swap, as on open.
-    onPageChanged: fade.restart()
+    // The content fades in again after a page swap, as on open (not on the
+    // first assignment in onCompleted: the panel fades its content in then).
+    property bool created: false
+    onPageChanged: {
+        if (!root.created)
+            return;
+        fade.restart();
+        root.guardClicks();
+    }
+
+    // After a page swap the new content sits where the old one was, at
+    // once: the second click of a double-click (or a quick second click)
+    // would land on it (e.g. on Suspend under the Lock tile's `›`). For a
+    // double-click interval, or the fade if longer, mouse presses over the
+    // content are swallowed. Keys are not affected.
+    readonly property bool clickGuard: guardTimer.running
+    function guardClicks(): void {
+        guardTimer.restart();
+    }
+    // Qt.styleHints untyped (qmllint types it as a plain QObject).
+    readonly property var styleHints: Qt.styleHints
+    Timer {
+        id: guardTimer
+        interval: Math.max(root.styleHints.mouseDoubleClickInterval, Theme.contentFade)
+    }
     NumberAnimation {
         id: fade
         target: stage
@@ -171,6 +237,8 @@ Item {
     }
 
     Component.onCompleted: {
+        root.page = root.pageFor(Panels.section);
+        root.created = true;
         Notifs.markAllRead();
         // After the first layout pass, so the sections have their positions.
         nav.later(() => {
@@ -194,8 +262,9 @@ Item {
         function onSectionChanged() {
             if (root.resettingSection)
                 return;
-            if (Panels.section === "bluetooth") {
-                root.showPage("bluetooth", Panels.byKeyboard);
+            const page = root.pageFor(Panels.section);
+            if (page !== "") {
+                root.showPage(page, Panels.byKeyboard);
                 return;
             }
             root.showPage("", false);
@@ -239,6 +308,7 @@ Item {
                     id: toggles
                     width: column.width
                     onBluetoothExpanded: root.showPage("bluetooth", Panels.byKeyboard || nav.current !== null)
+                    onLockExpanded: root.showPage("power", Panels.byKeyboard || nav.current !== null)
                 }
                 Sliders {
                     id: sliders
@@ -259,15 +329,42 @@ Item {
             }
         }
 
-        // The Bluetooth page exists only while it is shown, so it searches
-        // for devices only then.
+        // A page exists only while it is shown (the Bluetooth page searches
+        // for devices only then).
         Loader {
-            id: btLoader
+            id: pageLoader
             anchors.fill: parent
-            active: root.page === "bluetooth"
-            sourceComponent: BluetoothPage {
+            sourceComponent: root.page === "bluetooth" ? btPage : root.page === "power" ? powerPage : null
+        }
+        Component {
+            id: btPage
+            BluetoothPage {
                 onBackRequested: root.goBack()
             }
         }
+        Component {
+            id: powerPage
+            PowerPage {
+                live: nav.live
+                clickGuard: root.clickGuard
+                onBackRequested: root.goBack()
+                // A click moves a keyboard selection to the clicked row.
+                onSelectRequested: item => {
+                    if (nav.current)
+                        nav.select(item);
+                }
+                onKeyFed: key => root.onKey(key, Qt.NoModifier, false)
+            }
+        }
+    }
+
+    // The click guard (see guardClicks): over the whole content, above the
+    // pages, only while the guard runs.
+    MouseArea {
+        anchors.fill: parent
+        enabled: root.clickGuard
+        acceptedButtons: Qt.AllButtons
+        preventStealing: true
+        onWheel: wheel => wheel.accepted = true
     }
 }

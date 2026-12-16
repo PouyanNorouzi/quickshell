@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.config
 
-// A row in a list: notifications, Wi-Fi networks, audio devices, power menu
-// items, launcher results. Icon or image at the left, title and one subtitle
+// A row in a list: notifications, Wi-Fi networks, audio devices, power page
+// rows, launcher results. Icon or image at the left, title and one subtitle
 // line in the middle, trailing text and an optional dismiss button on the right.
 // `extras` (a named list, not the default property) puts items at the right
 // end, after the trailing text (action buttons, a spinner): the Bluetooth

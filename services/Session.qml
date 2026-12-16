@@ -3,12 +3,12 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Runs the power menu's actions; the UI never runs commands itself.
-// Commands from design.md, Power menu.
+// Runs the power actions (the control center's power page and Lock tile);
+// the UI never runs commands itself. Commands from design.md, Power page.
 Singleton {
     id: root
 
-    // The power menu's items in order. `confirm`: needs a second Enter.
+    // The power page's rows in order. `confirm`: needs a second Enter.
     readonly property var actions: [
         {
             id: "lock",

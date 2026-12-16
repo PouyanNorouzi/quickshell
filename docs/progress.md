@@ -867,3 +867,12 @@ focus-display and fake Bluetooth for every test shell unless
 Live checks left: hover and clicks on the split tile and rows, real
 scan/connect/disconnect/pair (incl. blueman PIN dialogs), the stopScan
 race, a real failed disconnect, `blueman-manager` launching, the DP-1 look.
+
+Merged 2026-12-16 (1e1bed9). Live: the page lists the real devices on
+HDMI-A-1, scanning starts on open and stops on close (also a 0.15 s
+open/close). blueman's StatusIcon plugin can't be disabled (its
+dependencies are not unloadable), so the gsettings change was reverted and
+the bar's tray hides `Theme.trayHiddenIds` (blueman) instead (0ecfe0b);
+the real DP-1 bar shows no blueman icon. The user then clicked through
+connect/disconnect and the rest and reported it OK. Not exercised: a real
+failed disconnect and a PIN pairing.

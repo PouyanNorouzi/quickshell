@@ -994,3 +994,16 @@ Live check left (DP-1, needs the user):
 Real Ethernet Disconnect/Connect only if the user wants it (it cuts the
 network). Never exercised (no Wi-Fi hardware): every real Wi-Fi path, EAP
 prompting through nm-applet, the hardware switch.
+
+Live check (2026-12-16, after the merge 1044721): the user went through
+the checks below and reported all good. Real Ethernet Disconnect/Connect
+was not exercised. Real Wi-Fi, EAP prompts and the hardware switch can't
+be tested on this PC (no Wi-Fi hardware). The Network page work is done.
+- the Ethernet tile and both of its parts;
+- the page's real row ("Wired connection 1 · Connected · 1 Gb/s"),
+  hovering it, and clicking the row;
+- the network icon opening and closing the page;
+- the `›` double-click;
+- nm-connection-editor;
+- the tray without nm-applet;
+- the look on DP-1 and HDMI-A-1.

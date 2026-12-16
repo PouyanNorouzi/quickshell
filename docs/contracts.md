@@ -147,7 +147,7 @@ Functions:
 Bar widgets: mouse = the widget's own `screen`. Examples:
 `Panels.toggle("calendar", root.screen, {})`,
 `Panels.togglePopout("mixer", root.screen, root, null)`,
-`Panels.toggle("controlcenter", root.screen, { section: "notifications" })`.
+`Panels.toggle("controlcenter", root.screen, {})`.
 
 IPC (`qs ipc call <target> <fn>`):
 
@@ -418,8 +418,8 @@ n-th tray item on the first shell screen.
   closes in the host).
 - Start: opened by keyboard (`Panels.byKeyboard`) the control center
   selects its first tile, or the newest notification for the
-  `notifications` section (nothing if the list is empty); opened by mouse (all popouts) nothing is
-  selected until the first key, which selects the first item (↑ and
+  `notifications` section (nothing if the list is empty); opened by
+  mouse (all popouts) nothing is selected until the first key, which selects the first item (↑ and
   Shift+Tab: the last). `KeyNav.afterShown(fn)` runs `fn` once the
   growing surface is visible (hidden items can't be selected).
 - Additions: `Slider.activated` (Enter/Space; the control center mutes

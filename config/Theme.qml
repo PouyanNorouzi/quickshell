@@ -355,10 +355,7 @@ Singleton {
     }
 
     // Appended for the notification sound
-    readonly property SoundTokens sound: SoundTokens {}
-    component SoundTokens: QtObject {
-        readonly property string file: "/usr/share/sounds/ocean/stereo/message-new-email.oga"
-        // Minimum gap between two sounds (ms).
-        readonly property int minGap: 1000
-    }
+    readonly property string soundFile: "/usr/share/sounds/ocean/stereo/message-new-email.oga"
+    // Minimum gap between two sounds (ms).
+    readonly property int soundMinGap: 1000
 }

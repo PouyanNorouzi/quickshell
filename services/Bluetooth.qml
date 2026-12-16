@@ -24,6 +24,8 @@ Singleton {
     // Fake mode (dev): fake devices, no adapter calls.
     property bool fake: Quickshell.env("QS_DEBUG") === "1" && Quickshell.env("QS_BT_FAKE") === "1"
     property bool fakeEnabled: true
+    // Fake mode: pretend there is no adapter.
+    property bool fakeAvailable: true
     property bool fakeScanning: false
     // Next simulated connect/pair fails.
     property bool failNextAction: false
@@ -82,6 +84,8 @@ Singleton {
             address: "AA:00:00:00:00:05",
             name: "Logitech MX Keys",
             deviceName: "Logitech MX Keys",
+            // Fake: connects by itself once paired.
+            autoConnect: true,
             icon: "input-keyboard",
             state: 0,
             connected: false,
@@ -108,15 +112,15 @@ Singleton {
     readonly property var adapter: root.bt.defaultAdapter
 
     // A Bluetooth adapter exists. The tile is disabled when false.
-    readonly property bool available: fake || adapter !== null
+    readonly property bool available: fake ? fakeAvailable : adapter !== null
     // The adapter is powered on.
-    readonly property bool enabled: fake ? fakeEnabled : (adapter !== null && adapter.enabled)
+    readonly property bool enabled: fake ? (fakeAvailable && fakeEnabled) : (adapter !== null && adapter.enabled)
     // The adapter is searching for devices.
-    readonly property bool scanning: fake ? fakeScanning : (adapter !== null && adapter.discovering)
+    readonly property bool scanning: fake ? (fakeScanning && enabled) : (adapter !== null && adapter.discovering)
 
     // Per-address attempt state, kept across list rebuilds:
     // { op: "connect"|"pair"|"disconnect"|"", seenBusy, startedAt,
-    //   failKind: "connect"|"pair"|"", failUntil }.
+    //   failKind: "connect"|"pair"|"disconnect"|"", failUntil }.
     property var _track: ({})
     // Bumped when _track changes, so the lists rebuild.
     property int _rev: 0
@@ -124,7 +128,8 @@ Singleton {
     // All entries, in no particular order.
     readonly property var _entries: {
         const rev = _rev;
-        const src = fake ? fakeDevices : (adapter !== null ? valuesOf(adapter.devices) : []);
+        // Nothing is listed while Bluetooth is off (stale lists, tile sub-label).
+        const src = !enabled ? [] : fake ? fakeDevices : valuesOf(adapter.devices);
         const now = Date.now();
         const out = [];
         for (const d of src)
@@ -132,13 +137,46 @@ Singleton {
         out.sort((a, b) => a.name.localeCompare(b.name));
         return rev >= 0 ? out : [];
     }
+    // The three lists. They are reassigned only when what the page shows
+    // changes (see _signature), so the page's rows are not rebuilt on every
+    // change of the service.
     // Connected devices.
-    readonly property var connected: _entries.filter(e => e.section === "connected")
+    property var connected: []
     // Paired devices that are not connected.
-    readonly property var paired: _entries.filter(e => e.section === "paired")
+    property var paired: []
     // Unpaired devices with a real name (the contract calls this list
     // "available", but that name is the adapter-present bool).
-    readonly property var discovered: _entries.filter(e => e.section === "available" && e.hasName)
+    property var discovered: []
+
+    property string _connectedSig: ""
+    property string _pairedSig: ""
+    property string _discoveredSig: ""
+
+    function _signature(list: var): string {
+        return list.map(e => [e.address, e.name, e.kind, e.status, e.busy, e.failed, e.battery].join("|")).join("\n");
+    }
+    function _refreshLists(): void {
+        const c = _entries.filter(e => e.section === "connected");
+        const p = _entries.filter(e => e.section === "paired");
+        const d = _entries.filter(e => e.section === "available" && e.hasName);
+        const cs = _signature(c);
+        const ps = _signature(p);
+        const ds = _signature(d);
+        if (cs !== _connectedSig) {
+            _connectedSig = cs;
+            connected = c;
+        }
+        if (ps !== _pairedSig) {
+            _pairedSig = ps;
+            paired = p;
+        }
+        if (ds !== _discoveredSig) {
+            _discoveredSig = ds;
+            discovered = d;
+        }
+    }
+    on_EntriesChanged: _refreshLists()
+    Component.onCompleted: _refreshLists()
 
     // Number of connected devices.
     readonly property int connectedCount: connected.length
@@ -180,7 +218,7 @@ Singleton {
         const busy = !failed && (pairingNow || connecting || disconnecting);
         let status;
         if (failed)
-            status = t.failKind === "pair" ? "Couldn't pair. Try again" : "Couldn't connect. Try again";
+            status = "Couldn't " + t.failKind + ". Try again";
         else if (pairingNow)
             status = "Pairing…";
         else if (connecting)
@@ -256,9 +294,25 @@ Singleton {
         t.op = "";
         t.failKind = kind;
         t.failUntil = Date.now() + Theme.btErrorShowMs;
-        failTimer.interval = Theme.btErrorShowMs;
-        failTimer.restart();
+        _armFailTimer();
         _rev++;
+    }
+
+    // Wakes up when the next error status is due to expire.
+    function _armFailTimer(): void {
+        const now = Date.now();
+        let next = 0;
+        for (const address of Object.keys(_track)) {
+            const until = _track[address].failUntil;
+            if (until > now && (next === 0 || until < next))
+                next = until;
+        }
+        if (next === 0) {
+            failTimer.stop();
+            return;
+        }
+        failTimer.interval = next - now + 1;
+        failTimer.restart();
     }
 
     function _end(address: string): void {
@@ -284,14 +338,25 @@ Singleton {
             else if (d.state === 0 && t.seenBusy)
                 _fail(address, "connect");
         } else if (t.op === "disconnect") {
+            if (d.state === 2)
+                t.seenBusy = true;
             if (!d.connected && d.state === 0)
                 _end(address);
+            else if (d.state === 1 && t.seenBusy)
+                // Quickshell sets the state back to Connected on failure.
+                _fail(address, "disconnect");
         } else if (t.op === "pair") {
             if (d.pairing)
                 t.seenBusy = true;
             if (d.paired) {
                 if (!fake)
                     d.trusted = true;
+                if (d.connected) {
+                    // Some devices connect by themselves once paired;
+                    // connect() would do nothing and the row would hang.
+                    _end(address);
+                    return;
+                }
                 t.op = "connect";
                 t.seenBusy = false;
                 t.startedAt = Date.now();
@@ -301,8 +366,33 @@ Singleton {
                 else
                     d.connect();
             } else if (!d.pairing && t.seenBusy) {
-                _fail(address, "pair");
+                // `paired` may flip just after `pairing` ends: look again
+                // before calling it a failure.
+                _recheckPair(address);
             }
+        }
+    }
+
+    // Addresses whose pairing ended without `paired`; looked at again after
+    // Theme.btPairRecheckMs.
+    property var _recheck: []
+    function _recheckPair(address: string): void {
+        if (_recheck.indexOf(address) < 0)
+            _recheck = _recheck.concat([address]);
+        recheckTimer.restart();
+    }
+    function _recheckDone(): void {
+        const list = _recheck;
+        _recheck = [];
+        for (const address of list) {
+            const t = _track[address];
+            if (t === undefined || t.op !== "pair")
+                continue;
+            const d = _source(address);
+            if (d !== null && d.paired)
+                _advance(address);
+            else
+                _fail(address, "pair");
         }
     }
 
@@ -336,24 +426,49 @@ Singleton {
         setEnabled(!enabled);
     }
 
+    // The page wants discovery (between scan() and stopScan()).
+    property bool scanWanted: false
+    // stopScan() ran while discovery was not on yet: stop it once it starts.
+    property bool _stopPending: false
+
     // Start or stop searching for devices (the page calls these on show / hide).
     function scan(): void {
+        scanWanted = true;
+        _stopPending = false;
         if (fake)
-            fakeScanning = fakeEnabled;
+            fakeScanning = enabled;
         else if (adapter !== null && adapter.enabled)
             adapter.discovering = true;
     }
     function stopScan(): void {
-        if (fake)
+        scanWanted = false;
+        if (fake) {
             fakeScanning = false;
-        else if (adapter !== null)
+        } else if (adapter !== null) {
+            // BlueZ starts discovery asynchronously: it may only turn on
+            // after this call.
+            _stopPending = !adapter.discovering;
             adapter.discovering = false;
+        }
+    }
+
+    // Discovery came on after stopScan(): stop it.
+    Connections {
+        target: root.adapter
+        function onDiscoveringChanged(): void {
+            if (root.adapter.discovering && root._stopPending && !root.scanWanted) {
+                root._stopPending = false;
+                root.adapter.discovering = false;
+            } else if (!root.adapter.discovering) {
+                root._stopPending = false;
+            }
+        }
     }
 
     function connectDevice(entry: var): void {
         const address = _entryAddress(entry);
         const d = _source(address);
-        if (d === null)
+        if (d === null || d.connected)
             return;
         _begin(address, "connect");
         if (fake)
@@ -449,7 +564,11 @@ Singleton {
         _fakePending = [];
         const failing = failNextAction;
         for (const x of p) {
-            if (x.op === "disconnect") {
+            if (x.op === "disconnect" && failing) {
+                _fakePatch(x.address, {
+                    state: 1
+                });
+            } else if (x.op === "disconnect") {
                 _fakePatch(x.address, {
                     state: 0,
                     connected: false,
@@ -466,7 +585,13 @@ Singleton {
                     connected: true
                 });
             } else {
-                _fakePatch(x.address, {
+                const src = _source(x.address);
+                _fakePatch(x.address, src !== null && src.autoConnect ? {
+                    pairing: false,
+                    paired: true,
+                    state: 1,
+                    connected: true
+                } : {
                     pairing: false,
                     paired: true
                 });
@@ -486,7 +611,16 @@ Singleton {
     // Drops expired error statuses.
     Timer {
         id: failTimer
-        onTriggered: root._rev++
+        onTriggered: {
+            root._rev++;
+            root._armFailTimer();
+        }
+    }
+
+    Timer {
+        id: recheckTimer
+        interval: Theme.btPairRecheckMs
+        onTriggered: root._recheckDone()
     }
 
     // An attempt with no result for too long counts as failed.
@@ -501,7 +635,7 @@ Singleton {
                 if (t.op === "")
                     continue;
                 if (now - t.startedAt >= Theme.btOpTimeoutMs)
-                    root._fail(address, t.op === "pair" ? "pair" : "connect");
+                    root._fail(address, t.op);
                 else
                     again = true;
             }
@@ -542,6 +676,7 @@ Singleton {
                 fake: root.fake,
                 available: root.available,
                 enabled: root.enabled,
+                scanWanted: root.scanWanted,
                 scanning: root.scanning,
                 connectedCount: root.connectedCount,
                 connectedName: root.connectedName,
@@ -554,6 +689,10 @@ Singleton {
         // Switch fake mode (the fake devices are reset).
         function fake(on: bool): void {
             root.fake = on;
+        }
+        // Fake mode: pretend there is no adapter.
+        function fakeAdapter(on: bool): void {
+            root.fakeAvailable = on;
         }
         function failNext(on: bool): void {
             root.failNextAction = on;

@@ -52,8 +52,8 @@ Item {
                     centerY: root.height / 2
                     radiusX: root.ringRadius
                     radiusY: root.ringRadius
-                    startAngle: -90
-                    sweepAngle: 90
+                    startAngle: Theme.spinnerStartAngle
+                    sweepAngle: Theme.spinnerSweepAngle
                 }
             }
         }

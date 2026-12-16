@@ -279,11 +279,15 @@ top again.
   - Busy: "Connecting…", "Disconnecting…" or "Pairing…" with a small
     spinner in place of the buttons.
   - Failure: the status line says "Couldn't connect. Try again" (or
-    "Couldn't pair. Try again") in `warning`, for a few seconds.
+    "Couldn't pair. Try again", "Couldn't disconnect. Try again") in
+    `warning`, for a few seconds (on an accent row it stays in
+    `textOnAccent`).
 - **Scanning** runs only while the page is shown, and stops when it is
   left or the panel closes.
 - **Bluetooth off:** the sections are replaced by a card "Bluetooth is
   off" / "Turn it on to see your devices"; the header button turns it on.
+  With no Bluetooth adapter the card says "No Bluetooth adapter" (muted)
+  and the header button is disabled.
 - **Footer:** under a separator, a "More Bluetooth settings" row with an
   open-external icon. It starts `blueman-manager` and closes the control
   center.

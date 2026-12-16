@@ -132,7 +132,7 @@ Item {
             width: root.width - 2 * root.pad
             spacing: Theme.controlCenter.sectionGap
 
-            // Bluetooth is off: the card replaces the sections.
+            // No adapter, or Bluetooth is off: a card replaces the sections.
             Rectangle {
                 visible: !Bluetooth.enabled
                 width: body.width
@@ -146,14 +146,15 @@ Item {
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "Bluetooth is off"
-                        color: Theme.text
+                        text: Bluetooth.available ? "Bluetooth is off" : "No Bluetooth adapter"
+                        color: Bluetooth.available ? Theme.text : Theme.muted
                         font.family: Theme.font.ui
                         font.weight: Theme.font.medium
                         font.pixelSize: Theme.font.body
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
+                        visible: Bluetooth.available
                         text: "Turn it on to see your devices"
                         color: Theme.muted
                         font.family: Theme.font.ui
@@ -259,32 +260,35 @@ Item {
                             icon: root.glyphOf(modelData.kind)
                             title: modelData.name
                             subtitle: modelData.status
-                            subtitleWarning: modelData.failed
-                            hasExtras: true
+                            subtitleWarning: modelData.failed && !highlighted
+                            // A failure text is long: it gets the room while no buttons show.
+                            extrasWidth: modelData.failed && !showActions ? 0 : Theme.btRowActionsWidth
                             highlighted: sec.key === "connected"
                             dismissOnDelete: !sec.isAvailable
                             onActivated: Bluetooth.activate(modelData)
                             onDismissRequested: Bluetooth.forget(modelData)
 
-                            PillButton {
-                                visible: row.showActions
-                                text: root.actionOf(sec.key)
-                                accentRow: row.highlighted
-                                onClicked: Bluetooth.activate(row.modelData)
-                            }
-                            GhostButton {
-                                visible: row.showActions && !sec.isAvailable
-                                icon: Theme.iconForget
-                                tooltip: "Forget " + row.modelData.name
-                                accentRow: row.highlighted
-                                onClicked: Bluetooth.forget(row.modelData)
-                            }
-                            Spinner {
-                                visible: row.modelData.busy
-                                Layout.preferredWidth: Theme.controlSize.iconButton
-                                Layout.preferredHeight: Theme.controlSize.iconButton
-                                color: row.highlighted ? Theme.textOnAccent : Theme.muted
-                            }
+                            extras: [
+                                PillButton {
+                                    visible: row.showActions
+                                    text: root.actionOf(sec.key)
+                                    accentRow: row.highlighted
+                                    onClicked: Bluetooth.activate(row.modelData)
+                                },
+                                GhostButton {
+                                    visible: row.showActions && !sec.isAvailable
+                                    icon: Theme.iconForget
+                                    tooltip: "Forget " + row.modelData.name
+                                    accentRow: row.highlighted
+                                    onClicked: Bluetooth.forget(row.modelData)
+                                },
+                                Spinner {
+                                    visible: row.modelData.busy
+                                    Layout.preferredWidth: Theme.controlSize.iconButton
+                                    Layout.preferredHeight: Theme.controlSize.iconButton
+                                    color: row.highlighted ? Theme.textOnAccent : Theme.muted
+                                }
+                            ]
                         }
                     }
 
@@ -321,11 +325,5 @@ Item {
                 }
             }
         }
-    }
-
-    // One section: its label row, device rows and empty text. `rowRep` is
-    // the Repeater of its rows, for navItems().
-    component DeviceSection: Column {
-        property Repeater rowRep: null
     }
 }

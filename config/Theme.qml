@@ -405,4 +405,13 @@ Singleton {
     readonly property int btOffCardHeight: 96
     readonly property int btFooterRowHeight: 36
     readonly property int btFooterGap: 6
+
+    // Appended 2026-12-16 (Bluetooth fix round). After a pairing ends without
+    // `paired`, wait this long for `paired` before calling it failed (ms).
+    readonly property int btPairRecheckMs: 1500
+    // Reserved width of the action buttons at the right of a device row (px).
+    readonly property int btRowActionsWidth: 128
+    // Spinner arc: where it starts and how far it reaches (degrees).
+    readonly property int spinnerStartAngle: -90
+    readonly property int spinnerSweepAngle: 90
 }

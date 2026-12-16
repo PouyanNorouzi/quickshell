@@ -6,12 +6,17 @@ import qs.config
 // A row in a list: notifications, Wi-Fi networks, audio devices, power menu
 // items, launcher results. Icon or image at the left, title and one subtitle
 // line in the middle, trailing text and an optional dismiss button on the right.
-// Children declared inside a ListRow go to the right end, after the trailing
-// text (action buttons, a spinner): the Bluetooth page.
+// `extras` (a named list, not the default property) puts items at the right
+// end, after the trailing text (action buttons, a spinner): the Bluetooth
+// page. `extrasWidth` reserves their place; 0 = none.
 Item {
     id: root
 
-    default property alias extras: extraRow.data
+    // Items shown at the right end, e.g. `extras: [PillButton {...}]`.
+    property alias extras: extraRow.data
+    // Width reserved for the extras (px), so the title does not change its
+    // elision when they appear. 0: no extras, no space.
+    property real extrasWidth: 0
 
     // Nerd Font glyph, or an image URL in `image` (image wins if set).
     property string icon: ""
@@ -26,8 +31,6 @@ Item {
     property bool selected: false
     // Shows a dismiss button (notification history).
     property bool dismissable: false
-    // Reserves the place of the children declared inside the row.
-    property bool hasExtras: false
     // Delete (KeyNav) also emits `dismissRequested`, without a dismiss button.
     property bool dismissOnDelete: false
     // The subtitle shows in the warning colour (a failed attempt).
@@ -163,9 +166,15 @@ Item {
         RowLayout {
             id: extraRow
             // Without extras the row takes no space here (not even a gap).
-            visible: root.hasExtras
+            visible: root.extrasWidth > 0
             Layout.alignment: Qt.AlignVCenter
+            Layout.preferredWidth: root.extrasWidth
             spacing: Theme.size.spacing / 2
+
+            // Pushes the extras to the right end of the reserved width.
+            Item {
+                Layout.fillWidth: true
+            }
         }
         IconButton {
             visible: root.dismissable

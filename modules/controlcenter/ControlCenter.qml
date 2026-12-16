@@ -70,8 +70,17 @@ Item {
         else
             nav.later(nav.selectFirst);
     }
+    // The page's own reset of Panels.section ("bluetooth" -> "") is not a
+    // request to scroll or select anything.
+    property bool resettingSection: false
+
     function goBack(): void {
-        root.showPage("", Panels.byKeyboard || nav.current !== null);
+        const keyboard = Panels.byKeyboard || nav.current !== null;
+        // Forget "bluetooth", so a new request for the page is a change.
+        root.resettingSection = true;
+        Panels.clearSection();
+        root.resettingSection = false;
+        root.showPage("", keyboard);
     }
 
     // Select where a keyboard open should start (Panels.section).
@@ -183,6 +192,8 @@ Item {
     Connections {
         target: Panels
         function onSectionChanged() {
+            if (root.resettingSection)
+                return;
             if (Panels.section === "bluetooth") {
                 root.showPage("bluetooth", Panels.byKeyboard);
                 return;

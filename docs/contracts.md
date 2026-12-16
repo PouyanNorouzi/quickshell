@@ -464,9 +464,9 @@ n-th tray item on the first shell screen.
   shown page. `Panels.section === "bluetooth"` opens on the page (a later
   change of `section` swaps while open: to "bluetooth" opens the page, to
   anything else goes back). `controlcenter bluetooth` (IPC) = open with
-  keyboard on the page. Known gap: after ‹ the panel's `section` still says
-  "bluetooth", so a second `controlcenter bluetooth` does nothing until the
-  section changes.
+  keyboard on the page. Going back calls `Panels.clearSection()` (sets
+  `section` to "", the control center ignores that one change), so asking
+  for the page again works.
 - Keys: Shift+B opens the page; Backspace or the ‹ button goes back (the
   Bluetooth tile is selected if a key was used or the panel was opened by
   keyboard); B toggles Bluetooth on the page, other letters do nothing
@@ -480,16 +480,30 @@ n-th tray item on the first shell screen.
   `bluetoothTile.expandItem` right after the tile, `Toggles.bluetoothExpanded`
   is the signal for the control center, `Toggles.bluetoothItem` the tile.
 - `components/ListRow.qml` additions (all optional, old rows unchanged):
-  children declared inside a row go to its right end (`hasExtras: true`
-  reserves their place), `hovered`, `dismissOnDelete` (Delete emits
-  `dismissRequested` without a dismiss button), `subtitleWarning`.
+  `extras` (a named list, not the default property: `extras: [PillButton
+  {...}]`) puts items at the right end, `extrasWidth` reserves their width
+  (0 = none), `hovered`, `dismissOnDelete` (Delete emits `dismissRequested`
+  without a dismiss button), `subtitleWarning`.
+- `modules/controlcenter/DeviceSection.qml`: a Column with `rowRep`, one
+  section of the page.
+- Bluetooth service (fix round): `connected` / `paired` / `discovered` are
+  reassigned only when their content (address, name, kind, status, busy,
+  failed, battery) changes, so rows are not rebuilt on unrelated changes;
+  they and `connectedCount` / `connectedName` are empty while `!enabled`.
+  Entry `status` may be "Couldn't disconnect. Try again" (failed
+  disconnect, found by the state going back to Connected); a pair that
+  ends without `paired` is re-checked after `Theme.btPairRecheckMs`; a pair
+  or connect on an already connected device just ends; `scanWanted` and a
+  pending stop make `stopScan()` win over a late discovery start. Dev:
+  `svc-bluetooth fakeAdapter <bool>` (no adapter), `scanWanted` in `state`.
 - New components: `PillButton` (outline text button, `accentRow` for an
   accent row), `GhostButton` (fill-less round icon button), `Spinner`.
 - Theme (appended, plain properties): `iconBt*` device glyphs, `iconForget`,
   `iconOpenExternal`, `tileSplitWidth`, `tileSplitInset`,
   `tileDividerOnAccent`, `pillHeight`, `pillPadding`, `pillOutlineOnAccent`,
   `btPulseDot`, `btPulseMinOpacity`, `btPulseMs`, `spinnerSize`,
-  `spinnerStroke`, `spinnerMs`, `btOffCardHeight`, `btFooterRowHeight`,
+  `spinnerStroke`, `spinnerMs`, `spinnerStartAngle`, `spinnerSweepAngle`,
+  `btPairRecheckMs`, `btRowActionsWidth`, `btOffCardHeight`, `btFooterRowHeight`,
   `btFooterGap`; `btErrorShowMs` from the service (no new inline
   components: they break hot reload).
 - The Available section shows while searching even with no devices (so

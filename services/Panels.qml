@@ -76,6 +76,12 @@ Singleton {
         current = "";
     }
 
+    // Forget where the control center was asked to open (e.g. after the
+    // Bluetooth page was left), so asking again changes `section`.
+    function clearSection(): void {
+        section = "";
+    }
+
     // Closes the panel if it is open on `screen` (same payload), else opens it.
     function toggle(name: string, screen: ShellScreen, opts): void {
         const o = opts ?? {};

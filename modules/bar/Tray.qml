@@ -31,7 +31,7 @@ Item {
 
                 required property var modelData
 
-                visible: pill.modelData.status !== Status.Passive
+                visible: pill.modelData.status !== Status.Passive && Theme.trayHiddenIds.indexOf(pill.modelData.id) < 0
                 buttons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                 stepWheel: false
                 onScrolled: (dx, dy) => {

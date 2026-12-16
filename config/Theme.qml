@@ -414,4 +414,8 @@ Singleton {
     // Spinner arc: where it starts and how far it reaches (degrees).
     readonly property int spinnerStartAngle: -90
     readonly property int spinnerSweepAngle: 90
+
+    // Appended 2026-12-16 (tray-hide). Tray items with these StatusNotifier ids
+    // are hidden in the bar (blueman's tray icon; its plugin can't be disabled).
+    readonly property var trayHiddenIds: ["blueman"]
 }

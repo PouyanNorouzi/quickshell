@@ -512,9 +512,10 @@ change all these keys make.
 - 0.3.2 has no pairing-agent API, so `blueman-applet` stays running as the
   agent and shows PIN/passkey prompts in its own dialogs (decided
   2026-12-16).
-- blueman's tray icon is turned off, preferably in blueman itself (its
-  `StatusIcon` plugin, through `org.blueman.general plugin-list`), which
-  is outside this repo and needs the user's go-ahead.
+- blueman's tray icon is hidden by the bar: blueman's `StatusIcon` plugin
+  cannot be disabled (its dependencies are not unloadable), so the tray
+  hides items whose id is in `Theme.trayHiddenIds` (blueman) (decided
+  2026-12-16).
 - "More Bluetooth settings" starts `blueman-manager`.
 
 ### Brightness

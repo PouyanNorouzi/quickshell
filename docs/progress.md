@@ -773,3 +773,31 @@ Companion fix (2026-12-14): focus `cdc57fe` (merged `6cf35fb`) adds
 shell set waiting to be written. 38 display tests pass; installed to
 /opt/focus and `focus-display.service` restarted 17:28:45. Not re-run
 live (needs a set timed to land inside a 30 s read).
+
+### Notification sound (2026-12-15)
+
+The user picked Ocean `message-new-email.oga` (installed by
+`ocean-sound-theme`) after previewing installed themes and Yaru, Pop!_OS,
+elementary and Deepin sounds. Design: docs/design.md, Notifications,
+"Sound" (984f281). Built by one qs-builder: `Notifs._playSound()` runs
+`pw-play` from a Process on truly new arrivals only (not replacements or
+the rebuilt history), silent under DND unless critical, silent with the
+`suppress-sound` hint (added to `extraHints`), at most one per
+`Theme.soundMinGap` ms. Tested headless on a private bus with a fake
+`pw-play` first in PATH (no real audio); all cases passed.
+
+Live problems on merge, both worth knowing:
+- A new inline component in `config/Theme.qml` (`component SoundTokens`)
+  fails the live shell's hot reload ("SoundTokens is not a type") and keeps
+  failing on later reloads; fresh starts are fine. Fixed with plain
+  properties (`soundFile`, `soundMinGap`); Theme.qml now carries a comment
+  saying new tokens must be plain properties.
+- After that, reloads failed with `module "qs.config" is not installed`:
+  the live shell's generated module dir
+  (`/run/user/1000/quickshell/vfs/<shell id>/qs/config`) held only a bare
+  qmldir. Likely cause: a headless test shell run with `tools/run.sh .` from
+  the main checkout shares the live shell's shell ID (hash of the config
+  path) and damaged that dir on exit. Not proven. Rule from now on: test
+  only worktrees or clones, never `tools/run.sh .` on the main checkout.
+  The user restarted the shell (`qs kill && qs -d`, 17:43); it loaded
+  cleanly. The restart cleared the notification history and DND.

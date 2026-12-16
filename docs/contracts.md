@@ -457,12 +457,41 @@ n-th tray item on the first shell screen.
 ## Bluetooth page (2026-12-16)
 
 - `modules/controlcenter/BluetoothPage.qml`: the page (design: Control
-  center, Bluetooth page). `ControlCenter.qml` holds a `page` property
-  (`""` or `"bluetooth"`) and swaps its content; its implicit size follows
-  the shown page. `Panels.section === "bluetooth"` opens on the page.
-  Leaving the page selects the Bluetooth tile when opened by keyboard.
+  center, Bluetooth page). `ControlCenter.qml` holds `page` (`""` or
+  `"bluetooth"`), shows the page in a Loader (it exists only while shown:
+  `Bluetooth.scan()` on creation, `stopScan()` on destruction), fades the
+  content on a swap (`Theme.contentFade`), and its implicit size follows the
+  shown page. `Panels.section === "bluetooth"` opens on the page (a later
+  change of `section` swaps while open: to "bluetooth" opens the page, to
+  anything else goes back). `controlcenter bluetooth` (IPC) = open with
+  keyboard on the page. Known gap: after ‹ the panel's `section` still says
+  "bluetooth", so a second `controlcenter bluetooth` does nothing until the
+  section changes.
+- Keys: Shift+B opens the page; Backspace or the ‹ button goes back (the
+  Bluetooth tile is selected if a key was used or the panel was opened by
+  keyboard); B toggles Bluetooth on the page, other letters do nothing
+  there; Enter/Space = a row's action (`Bluetooth.activate`), Delete =
+  forget (paired and connected rows). KeyNav items on the page, in order:
+  back, on/off, the rows (`navKey` = address), the settings row.
 - `components/Tile.qml`: optional split. `property bool split` shows the
-  `›` part; `signal expanded` fires on a click on it. The `›` part is a
-  separate KeyNav item (`Tile.expandItem`) with `keyActivate()`.
-- Theme (appended, plain properties): device icons, the forget and
-  open-external glyphs, the split width, `btErrorShowMs` (no new inline components: they break hot reload).
+  `›` part (`Theme.tileSplitWidth`, faint divider); `signal expanded`
+  fires on a click on it or Enter on `Tile.expandItem`, a separate KeyNav
+  item (`selected` outline, `keyActivate()`). `Toggles.navItems` lists
+  `bluetoothTile.expandItem` right after the tile, `Toggles.bluetoothExpanded`
+  is the signal for the control center, `Toggles.bluetoothItem` the tile.
+- `components/ListRow.qml` additions (all optional, old rows unchanged):
+  children declared inside a row go to its right end (`hasExtras: true`
+  reserves their place), `hovered`, `dismissOnDelete` (Delete emits
+  `dismissRequested` without a dismiss button), `subtitleWarning`.
+- New components: `PillButton` (outline text button, `accentRow` for an
+  accent row), `GhostButton` (fill-less round icon button), `Spinner`.
+- Theme (appended, plain properties): `iconBt*` device glyphs, `iconForget`,
+  `iconOpenExternal`, `tileSplitWidth`, `tileSplitInset`,
+  `tileDividerOnAccent`, `pillHeight`, `pillPadding`, `pillOutlineOnAccent`,
+  `btPulseDot`, `btPulseMinOpacity`, `btPulseMs`, `spinnerSize`,
+  `spinnerStroke`, `spinnerMs`, `btOffCardHeight`, `btFooterRowHeight`,
+  `btFooterGap`; `btErrorShowMs` from the service (no new inline
+  components: they break hot reload).
+- The Available section shows while searching even with no devices (so
+  "Searching" is visible); "No devices found" shows under it only when all
+  three lists are empty.

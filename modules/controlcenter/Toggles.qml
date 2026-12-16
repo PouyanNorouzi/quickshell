@@ -10,11 +10,17 @@ Grid {
 
     readonly property real tileWidth: (width - spacing) / 2
     // The tiles in reading order, for the control center's KeyNav.
-    readonly property list<Item> navItems: [wifiTile, bluetoothTile, dndTile, nightTile, awakeTile, micTile]
+    // The Bluetooth tile's `›` part is its own stop, right after the tile.
+    readonly property list<Item> navItems: [wifiTile, bluetoothTile, bluetoothTile.expandItem, dndTile, nightTile, awakeTile, micTile]
+    // The Bluetooth tile, to select it again when coming back from its page.
+    readonly property Item bluetoothItem: bluetoothTile
+
+    // The `›` part of the Bluetooth tile was used: open the Bluetooth page.
+    signal bluetoothExpanded
 
     // The tile with this letter shortcut (W B D N K M), or null.
     function tileFor(letter: string): Tile {
-        return navItems.find(t => (t as Tile).shortcut === letter) as Tile ?? null;
+        return navItems.find(t => (t as Tile)?.shortcut === letter) as Tile ?? null;
     }
 
     columns: 2
@@ -41,9 +47,11 @@ Grid {
         sublabel: Bluetooth.connectedName !== "" ? Bluetooth.connectedName : Bluetooth.connectedCount > 1 ? Bluetooth.connectedCount + " devices" : ""
         enabled: Bluetooth.available
         checked: Bluetooth.enabled
+        split: true
         shortcut: "B"
         showHint: Panels.altHeld
         onActivated: Bluetooth.toggle()
+        onExpanded: root.bluetoothExpanded()
     }
     Tile {
         id: dndTile

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 import qs.config
@@ -18,6 +20,13 @@ import qs.components
 // Opened by keyboard, the first tile is selected (the first notification
 // for the "notifications" section); opened by mouse, nothing is until the
 // first key.
+//
+// Bluetooth page (design: Control center, Bluetooth page): `page` is ""
+// (the control center) or "bluetooth". The page replaces the content in
+// place, fading in as on open; the size follows the shown page. The tile's
+// `›` part, Shift+B and Panels.section "bluetooth" open it; the ‹ button or
+// Backspace go back (the Bluetooth tile is selected again after a keyboard
+// use); B still toggles Bluetooth there; Esc closes the panel.
 Item {
     id: root
 
@@ -29,6 +38,9 @@ Item {
     required property int maxHeight
 
     readonly property int pad: Theme.controlCenter.padding
+
+    // What is shown: "" (the control center) or "bluetooth".
+    property string page: Panels.section === "bluetooth" ? "bluetooth" : ""
 
     // Scroll so that the section starts at the top of the view (clamped).
     function scrollToSection(animated: bool): void {
@@ -44,8 +56,30 @@ Item {
         }
     }
 
+    // Swap to a page ("" = back to the control center). `keyboard`: the
+    // selection moves to the page's first item (back: the Bluetooth tile).
+    function showPage(name: string, keyboard: bool): void {
+        if (root.page === name)
+            return;
+        nav.select(null);
+        root.page = name;
+        if (!keyboard)
+            return;
+        if (name === "")
+            nav.later(() => nav.select(toggles.bluetoothItem));
+        else
+            nav.later(nav.selectFirst);
+    }
+    function goBack(): void {
+        root.showPage("", Panels.byKeyboard || nav.current !== null);
+    }
+
     // Select where a keyboard open should start (Panels.section).
     function selectSection(): void {
+        if (root.page !== "") {
+            nav.selectFirst();
+            return;
+        }
         if (Panels.section === "notifications") {
             // The newest notification; with none, nothing (selecting a tile
             // would scroll away from the section just opened).
@@ -61,10 +95,23 @@ Item {
     // held). Returns true when the key was a shortcut (held keys repeat
     // nothing).
     function shortcut(key: int, modifiers: int, autoRepeat: bool): bool {
+        // Shift+B opens the Bluetooth page.
+        if (key === Qt.Key_B && modifiers === Qt.ShiftModifier) {
+            if (!autoRepeat)
+                root.showPage("bluetooth", true);
+            return true;
+        }
         if ((modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.ShiftModifier)) !== 0)
             return false;
         if (key < Qt.Key_A || key > Qt.Key_Z)
             return false;
+        // On the page the tiles are not shown: B toggles Bluetooth itself,
+        // the other letters do nothing.
+        if (root.page !== "") {
+            if (key === Qt.Key_B && !autoRepeat && Bluetooth.available)
+                Bluetooth.toggle();
+            return key === Qt.Key_B;
+        }
         const tile = toggles.tileFor(String.fromCharCode(key));
         if (!tile)
             return false;
@@ -74,6 +121,11 @@ Item {
     }
 
     function onKey(key: int, modifiers: int, autoRepeat: bool): bool {
+        if (key === Qt.Key_Backspace && root.page !== "") {
+            if (!autoRepeat)
+                root.goBack();
+            return true;
+        }
         return root.shortcut(key, modifiers, autoRepeat) || nav.handle(key, modifiers, autoRepeat);
     }
 
@@ -85,14 +137,29 @@ Item {
 
     KeyNav {
         id: nav
-        flick: flick
+        flick: root.page === "" ? flick : root.pageFlick
         live: Panels.isOpen("controlcenter", root.screen)
-        collect: () => [].concat(toggles.navItems, sliders.navItems, mediaPlayer.visible ? mediaPlayer.navItems : [], notifications.navItems())
+        collect: () => root.page === "" ? [].concat(toggles.navItems, sliders.navItems, mediaPlayer.visible ? mediaPlayer.navItems : [], notifications.navItems()) : (btLoader.item as BluetoothPage)?.navItems() ?? []
         onKeyFed: (key, modifiers) => root.onKey(key, modifiers, false)
     }
 
+    // The page's scrolling part (null while it is not shown).
+    readonly property Flickable pageFlick: (btLoader.item as BluetoothPage)?.flick ?? null
+
     implicitWidth: Theme.size.controlCenterWidth
-    implicitHeight: Math.min(root.maxHeight, column.implicitHeight + 2 * root.pad)
+    implicitHeight: Math.min(root.maxHeight, root.page === "" ? column.implicitHeight + 2 * root.pad : btLoader.implicitHeight)
+
+    // The content fades in again after a page swap, as on open.
+    onPageChanged: fade.restart()
+    NumberAnimation {
+        id: fade
+        target: stage
+        property: "opacity"
+        from: 0
+        to: 1
+        duration: Theme.contentFade
+        easing.type: Theme.anim.easeOpen
+    }
 
     Component.onCompleted: {
         Notifs.markAllRead();
@@ -116,55 +183,79 @@ Item {
     Connections {
         target: Panels
         function onSectionChanged() {
+            if (Panels.section === "bluetooth") {
+                root.showPage("bluetooth", Panels.byKeyboard);
+                return;
+            }
+            root.showPage("", false);
             root.scrollToSection(true);
             if (Panels.byKeyboard)
                 nav.afterShown(root.selectSection);
         }
     }
 
-    Flickable {
-        id: flick
+    // Both pages live in the stage, which fades on a page swap.
+    Item {
+        id: stage
         anchors.fill: parent
-        clip: true
-        contentWidth: width
-        contentHeight: column.implicitHeight + 2 * root.pad
-        boundsBehavior: Flickable.StopAtBounds
-        interactive: contentHeight > height
 
-        NumberAnimation {
-            id: scroll
-            target: flick
-            property: "contentY"
-            duration: Theme.anim.panelOpen
-            easing.type: Theme.anim.easeOpen
+        Flickable {
+            id: flick
+            anchors.fill: parent
+            visible: root.page === ""
+            clip: true
+            contentWidth: width
+            contentHeight: column.implicitHeight + 2 * root.pad
+            boundsBehavior: Flickable.StopAtBounds
+            interactive: contentHeight > height
+
+            NumberAnimation {
+                id: scroll
+                target: flick
+                property: "contentY"
+                duration: Theme.anim.panelOpen
+                easing.type: Theme.anim.easeOpen
+            }
+
+            Column {
+                id: column
+                x: root.pad
+                y: root.pad
+                width: root.width - 2 * root.pad
+                spacing: Theme.controlCenter.sectionGap
+
+                Toggles {
+                    id: toggles
+                    width: column.width
+                    onBluetoothExpanded: root.showPage("bluetooth", Panels.byKeyboard || nav.current !== null)
+                }
+                Sliders {
+                    id: sliders
+                    width: column.width
+                }
+                FocusCard {
+                    width: column.width
+                }
+                MediaPlayer {
+                    id: mediaPlayer
+                    width: column.width
+                    visible: Media.available
+                }
+                NotificationSection {
+                    id: notifications
+                    width: column.width
+                }
+            }
         }
 
-        Column {
-            id: column
-            x: root.pad
-            y: root.pad
-            width: root.width - 2 * root.pad
-            spacing: Theme.controlCenter.sectionGap
-
-            Toggles {
-                id: toggles
-                width: column.width
-            }
-            Sliders {
-                id: sliders
-                width: column.width
-            }
-            FocusCard {
-                width: column.width
-            }
-            MediaPlayer {
-                id: mediaPlayer
-                width: column.width
-                visible: Media.available
-            }
-            NotificationSection {
-                id: notifications
-                width: column.width
+        // The Bluetooth page exists only while it is shown, so it searches
+        // for devices only then.
+        Loader {
+            id: btLoader
+            anchors.fill: parent
+            active: root.page === "bluetooth"
+            sourceComponent: BluetoothPage {
+                onBackRequested: root.goBack()
             }
         }
     }

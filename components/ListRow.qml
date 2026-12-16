@@ -6,8 +6,12 @@ import qs.config
 // A row in a list: notifications, Wi-Fi networks, audio devices, power menu
 // items, launcher results. Icon or image at the left, title and one subtitle
 // line in the middle, trailing text and an optional dismiss button on the right.
+// Children declared inside a ListRow go to the right end, after the trailing
+// text (action buttons, a spinner): the Bluetooth page.
 Item {
     id: root
+
+    default property alias extras: extraRow.data
 
     // Nerd Font glyph, or an image URL in `image` (image wins if set).
     property string icon: ""
@@ -22,6 +26,12 @@ Item {
     property bool selected: false
     // Shows a dismiss button (notification history).
     property bool dismissable: false
+    // Reserves the place of the children declared inside the row.
+    property bool hasExtras: false
+    // Delete (KeyNav) also emits `dismissRequested`, without a dismiss button.
+    property bool dismissOnDelete: false
+    // The subtitle shows in the warning colour (a failed attempt).
+    property bool subtitleWarning: false
     // Text format of the subtitle. Title, subtitle and trailing are plain
     // text by default, because callers pass untrusted strings (SSIDs, device
     // and app names). Use Text.StyledText only for a string already made
@@ -40,9 +50,12 @@ Item {
     }
     // Delete while selected (KeyNav): dismiss, if the row can be dismissed.
     function keyDismiss(): void {
-        if (root.enabled && root.dismissable)
+        if (root.enabled && (root.dismissable || root.dismissOnDelete))
             root.dismissRequested();
     }
+
+    // The pointer is over the row (also over its buttons).
+    readonly property bool hovered: hover.hovered
 
     readonly property bool lit: root.highlighted && root.enabled
     readonly property bool hasImage: root.image !== ""
@@ -71,6 +84,9 @@ Item {
         hoverEnabled: true
         enabled: root.enabled
         onClicked: root.activated()
+    }
+    HoverHandler {
+        id: hover
     }
     RowLayout {
         anchors.fill: parent
@@ -128,7 +144,7 @@ Item {
                 textFormat: root.subtitleFormat
                 maximumLineCount: 1
                 elide: Text.ElideRight
-                color: root.enabled ? root.dim : Theme.muted
+                color: root.subtitleWarning ? Theme.warning : root.enabled ? root.dim : Theme.muted
                 font.family: Theme.font.ui
                 font.pixelSize: Theme.font.secondary
             }
@@ -143,6 +159,13 @@ Item {
             color: root.enabled ? root.dim : Theme.muted
             font.family: Theme.font.ui
             font.pixelSize: Theme.font.secondary
+        }
+        RowLayout {
+            id: extraRow
+            // Without extras the row takes no space here (not even a gap).
+            visible: root.hasExtras
+            Layout.alignment: Qt.AlignVCenter
+            spacing: Theme.size.spacing / 2
         }
         IconButton {
             visible: root.dismissable

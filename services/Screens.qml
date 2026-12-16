@@ -9,6 +9,8 @@ import Quickshell.Hyprland._Ipc
 // Which screens get a shell, what role each plays, and which one has focus.
 // Dev env vars (see tools/README.md):
 //   QS_SCREENS       comma list of screen names; only these get windows.
+//                    Unset: every screen except the hidden QS-TEST-* test
+//                    monitors, so the live shell ignores them.
 //   QS_SCREEN_ROLES  "NAME=ROLE,..." so a headless screen acts like a real
 //                    one, e.g. QS-TEST-COMPACT=HDMI-A-1.
 //   QS_FAKE_FULLSCREEN  comma list of screen names that report a fullscreen
@@ -18,6 +20,9 @@ Singleton {
 
     // Role name of the screen that gets the compact bar.
     readonly property string compactRole: "HDMI-A-1"
+
+    // Name prefix of the headless monitors made by tools/headless.sh.
+    readonly property string testPrefix: "QS-TEST-"
 
     readonly property var allowed: (Quickshell.env("QS_SCREENS") || "").split(",").filter(s => s !== "")
 
@@ -31,8 +36,8 @@ Singleton {
         return m;
     }
 
-    // Screens that get a shell (all of them unless QS_SCREENS is set).
-    readonly property var list: Quickshell.screens.filter(s => root.allowed.length === 0 || root.allowed.includes(s.name))
+    // Screens that get a shell (all but QS-TEST-* unless QS_SCREENS is set).
+    readonly property var list: Quickshell.screens.filter(s => root.allowed.length === 0 ? !s.name.startsWith(root.testPrefix) : root.allowed.includes(s.name))
 
     // The shell screen with Hyprland's focused monitor. Matched by name, then
     // by role (so a headless test screen stands in for DP-1), else the first.

@@ -40,8 +40,11 @@ Grid {
         icon: Network.hasWifi ? (Network.wifiEnabled ? Theme.icons.wifiStrength[Network.wifiConnected ? Math.max(1, Math.min(4, Math.round(Network.strength / 25))) : 0] : Theme.icons.wifiOff) : (Network.wired ? Theme.icons.wired : Theme.icons.disconnected)
         iconWarning: !Network.hasWifi && !Network.wired
         label: Network.hasWifi ? "Wi-Fi" : "Ethernet"
-        sublabel: Network.hasWifi ? (Network.wifiEnabled ? Network.ssid : "Off") : (Network.wiredName !== "" ? Network.wiredName : "Not connected")
+        sublabel: Network.hasWifi ? (Network.wifiEnabled ? (Network.ssid !== "" ? Network.ssid : "Not connected") : "Off") : (Network.wiredName !== "" ? Network.wiredName : "Not connected")
         checked: Network.hasWifi ? Network.wifiEnabled : Network.wired
+        // A hardware switch has Wi-Fi off: the main part can't turn it on
+        // (the `›` part still opens the page).
+        readOnly: Network.hasWifi && Network.wifiHardwareOff
         split: true
         shortcut: "W"
         showHint: Panels.altHeld

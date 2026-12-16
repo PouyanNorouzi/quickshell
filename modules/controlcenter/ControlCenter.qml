@@ -175,9 +175,16 @@ Item {
             if (btKey && !autoRepeat && Bluetooth.available)
                 Bluetooth.toggle();
             const wifiKey = root.page === "network" && key === Qt.Key_W;
-            if (wifiKey && !autoRepeat && Network.hasWifi)
+            if (wifiKey && !autoRepeat && Network.hasWifi && !Network.wifiHardwareOff)
                 Network.toggleWifi();
             return btKey || wifiKey;
+        }
+        // Without a Wi-Fi device W opens the Network page, as a keyboard
+        // action (the page's start is selected, like Shift+W).
+        if (key === Qt.Key_W && !Network.hasWifi) {
+            if (!autoRepeat)
+                root.showPage("network", true);
+            return true;
         }
         // L runs the Lock button.
         if (key === Qt.Key_L) {

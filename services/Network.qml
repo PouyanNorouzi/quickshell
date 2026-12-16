@@ -16,6 +16,9 @@ import qs.config
 // device or network exists: their fields update in place (bind to them).
 // The arrays are replaced only when their members change.
 //   wired: { device, name, connected, linkSpeed, hasProfile, status, busy, failed }
+//          name: the id of the first connection profile (nmSettings[0].id:
+//          "Wired connection 1"; WiredDevice.network.name is the interface
+//          name), else the device name.
 //   Wi-Fi: { network, name, strength, secured, known, connected,
 //            needsPassword, status, busy, failed }
 //
@@ -41,6 +44,8 @@ Singleton {
     property bool fakeWifi: false
     // Fake mode: the Wi-Fi radio is on.
     property bool fakeWifiEnabled: true
+    // Fake mode: the hardware (rfkill) switch has Wi-Fi off.
+    property bool fakeWifiHardwareOff: false
     // Fake mode: the next operation fails.
     property bool fakeFail: false
 
@@ -62,8 +67,11 @@ Singleton {
     readonly property bool wired: wiredDevices.some(d => d.connected)
     // A Wi-Fi device exists.
     readonly property bool hasWifi: wifiDevice !== null
-    // Wi-Fi radio is on (software switch).
-    readonly property bool wifiEnabled: hasWifi && (fake ? fakeWifiEnabled : Networking.wifiEnabled)
+    // A hardware switch has Wi-Fi off: Wi-Fi counts as off and can't be
+    // turned on from here.
+    readonly property bool wifiHardwareOff: hasWifi && (fake ? fakeWifiHardwareOff : !Networking.wifiHardwareEnabled)
+    // Wi-Fi radio is on (software and hardware switch).
+    readonly property bool wifiEnabled: hasWifi && !wifiHardwareOff && (fake ? fakeWifiEnabled : Networking.wifiEnabled)
     // Connected to a Wi-Fi network.
     readonly property bool wifiConnected: wifiDevice !== null && wifiDevice.connected
     // Any connection is up.
@@ -125,19 +133,26 @@ Singleton {
             required property var device
             readonly property var source: device
             readonly property bool isWifi: false
+            // The device's one generic network (exists while hasLink; its
+            // name is the interface name).
             readonly property var profile: device.network ?? null
-            readonly property string name: profile && profile.name !== "" ? profile.name : device.name
+            // Its NetworkManager connection profiles (NMSettings, untyped:
+            // not in the qmltypes), each with `id` and `uuid`.
+            readonly property var settings: profile ? (profile.nmSettings ?? null) : null
+            readonly property string profileName: settings && settings.length > 0 && settings[0] ? (settings[0].id ?? "") : ""
+            readonly property string name: profileName !== "" ? profileName : device.name
             readonly property bool connected: device.connected
             readonly property int linkSpeed: device.linkSpeed ?? 0
             // A connection profile exists (else there is nothing to connect).
-            readonly property bool hasProfile: profile !== null
+            readonly property bool hasProfile: profile !== null && settings !== null && settings.length > 0
             readonly property int state: device.state
             property string op: ""
             property bool seenBusy: false
             property real startedAt: 0
             property string failKind: ""
             property real failUntil: 0
-            readonly property bool failed: failKind !== ""
+            // A failure the state has since overtaken doesn't show.
+            readonly property bool failed: failKind !== "" && !(failKind === "connect" && connected) && !(failKind === "disconnect" && !connected)
             readonly property bool busy: !failed && (op !== "" || state === ConnectionState.Connecting || state === ConnectionState.Disconnecting)
             readonly property string status: root.wiredStatus(we)
             onStateChanged: root.advance(we)
@@ -155,17 +170,23 @@ Singleton {
             readonly property bool isWifi: true
             readonly property string name: network.name
             readonly property int strength: Math.round(network.signalStrength * 100)
-            readonly property bool secured: network.security !== WifiSecurityType.Open
+            // Open and Owe (enhanced open) take no credentials.
+            readonly property bool secured: network.security !== WifiSecurityType.Open && network.security !== WifiSecurityType.Owe
+            // Pre-shared key or WEP key: the page's password field. Other
+            // secured types (EAP / enterprise, unknown) connect plainly and
+            // nm-applet, NetworkManager's secret agent, asks.
+            readonly property bool takesKey: [WifiSecurityType.Wpa2Psk, WifiSecurityType.WpaPsk, WifiSecurityType.Sae, WifiSecurityType.StaticWep].includes(network.security)
             readonly property bool known: network.known
             readonly property bool connected: network.connected
-            readonly property bool needsPassword: secured && !known && !connected
+            readonly property bool needsPassword: takesKey && !known && !connected
             readonly property int state: network.state
             property string op: ""
             property bool seenBusy: false
             property real startedAt: 0
             property string failKind: ""
             property real failUntil: 0
-            readonly property bool failed: failKind !== ""
+            // A failure the state has since overtaken doesn't show.
+            readonly property bool failed: failKind !== "" && !(failKind === "connect" && connected) && !(failKind === "disconnect" && !connected)
             readonly property bool busy: !failed && (op !== "" || network.stateChanging || state === ConnectionState.Connecting || state === ConnectionState.Disconnecting)
             readonly property string status: root.wifiStatus(ne)
             onStateChanged: root.advance(ne)
@@ -300,6 +321,10 @@ Singleton {
 
     // Moves an attempt on after a state change of its entry.
     function advance(e: var): void {
+        // Connected after all (e.g. NetworkManager retried): the old connect
+        // failure goes; likewise a disconnect failure once disconnected.
+        if ((e.failKind === "connect" && e.connected) || (e.failKind === "disconnect" && !e.connected))
+            e.failKind = "";
         if (e.op === "connect") {
             if (e.state === ConnectionState.Connecting)
                 e.seenBusy = true;
@@ -317,8 +342,10 @@ Singleton {
         }
     }
     // NetworkManager reported a failed activation.
+    // Only an attempt this shell started shows the failure (not an
+    // autoconnect of a row nobody touched).
     function connectionFailed(e: var): void {
-        if (e.op === "connect" || e.op === "")
+        if (e.op === "connect")
             fail(e, "connect");
     }
 
@@ -339,7 +366,7 @@ Singleton {
     // ---- Actions ----
 
     function setWifiEnabled(value: bool): void {
-        if (!hasWifi)
+        if (!hasWifi || wifiHardwareOff)
             return;
         if (fake)
             fakeSetWifiEnabled(value);
@@ -448,7 +475,15 @@ Singleton {
     QtObject {
         id: fakeWiredProfile
         signal connectionFailed(int reason)
-        property string name: "Wired connection 1"
+        // Like the real one: the interface name; the profile name comes from
+        // nmSettings.
+        property string name: "eno1"
+        property var nmSettings: [
+            {
+                id: "Wired connection 1",
+                uuid: "00000000-0000-4000-8000-000000000001"
+            }
+        ]
         property int state: ConnectionState.Connected
         property bool connected: true
     }
@@ -509,6 +544,12 @@ Singleton {
         {
             name: "Neighbour",
             signalStrength: 0.38
+        },
+        // Enterprise (EAP): no password field, nm-applet asks.
+        {
+            name: "Campus",
+            signalStrength: 0.3,
+            security: WifiSecurityType.Wpa2Eap
         },
         {
             name: "",
@@ -648,6 +689,7 @@ Singleton {
                 wiredName: root.wiredName,
                 hasWifi: root.hasWifi,
                 wifiEnabled: root.wifiEnabled,
+                wifiHardwareOff: root.wifiHardwareOff,
                 wifiConnected: root.wifiConnected,
                 ssid: root.ssid,
                 strength: root.strength,
@@ -689,6 +731,17 @@ Singleton {
         function fakeWifiEnabled(on: bool): void {
             root.fakeSetWifiEnabled(on);
         }
+        // Fake mode: a hardware switch has Wi-Fi off.
+        function fakeWifiHardwareOff(on: bool): void {
+            root.fakeWifiHardwareOff = on;
+            // The radio goes dark: nothing stays connected.
+            if (on) {
+                for (const n of root.fakeNetworks) {
+                    n.connected = false;
+                    n.state = ConnectionState.Disconnected;
+                }
+            }
+        }
         // Fake mode: the next operation fails.
         function fakeFail(on: bool): void {
             root.fakeFail = on;
@@ -718,8 +771,39 @@ Singleton {
             root.forget(find(name));
             return "ok";
         }
-        function settings(): void {
+        // Fake mode only: "More network settings" (fake: only logs).
+        function settings(): string {
+            if (!root.fake)
+                return "refused: not in fake mode";
             root.openSettings();
+            return "ok";
+        }
+        // Fake mode: NetworkManager changes a Wi-Fi network by itself
+        // (autoconnect, network lost), without an action from this shell.
+        function fakeExternal(name: string, connected: bool): string {
+            const n = root.fakeNetworks.find(x => x.name === name);
+            if (!n)
+                return "no such fake network";
+            if (connected) {
+                for (const o of root.fakeNetworks) {
+                    if (o !== n && o.connected) {
+                        o.connected = false;
+                        o.state = ConnectionState.Disconnected;
+                    }
+                }
+            }
+            n.connected = connected;
+            n.state = connected ? ConnectionState.Connected : ConnectionState.Disconnected;
+            return "ok";
+        }
+        // Fake mode: NetworkManager reports a failed activation of a network
+        // (connectionFailed) that this shell may not have started.
+        function fakeFailSignal(name: string): string {
+            const n = root.fakeNetworks.find(x => x.name === name);
+            if (!n)
+                return "no such fake network";
+            n.connectionFailed(ConnectionFailReason.WifiClientFailed);
+            return "ok";
         }
     }
 }

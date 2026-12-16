@@ -56,6 +56,14 @@ Item {
     property bool stale: false
     readonly property string orderKey: Network.networks.map(e => e.name + (e.connected ? "+" : "-")).join("\n")
     onOrderKeyChanged: resort()
+    // The service replaced the array (entries came or went, maybe with the
+    // same names): re-sort too, so `ordered` never keeps a destroyed entry.
+    Connections {
+        target: Network
+        function onNetworksChanged(): void {
+            root.resort();
+        }
+    }
 
     // Nothing to list: no wired device with a cable and no Wi-Fi device.
     readonly property bool nothing: Network.wiredEntries.length === 0 && !Network.hasWifi
@@ -171,6 +179,8 @@ Item {
         IconButton {
             id: wifiButton
             visible: Network.hasWifi
+            // A hardware switch has Wi-Fi off: nothing to do from here.
+            enabled: !Network.wifiHardwareOff
             icon: Network.wifiEnabled ? Theme.popout.wifi : Theme.icons.wifiOff
             checked: Network.wifiEnabled
             tooltip: Network.wifiEnabled ? "Turn Wi-Fi off" : "Turn Wi-Fi on"
@@ -345,7 +355,7 @@ Item {
                         }
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: "Turn it on to see networks"
+                            text: Network.wifiHardwareOff ? "Turned off by a hardware switch" : "Turn it on to see networks"
                             color: Theme.muted
                             font.family: Theme.font.ui
                             font.pixelSize: Theme.font.secondary
@@ -468,12 +478,18 @@ Item {
                                     event.accepted = true;
                                     root.closeField();
                                 }
+                                // Enter connects, and only that: if the network
+                                // no longer needs a password (connected or
+                                // saved meanwhile) it just closes the field,
+                                // so a submit can never disconnect.
                                 onAccepted: {
                                     if (text === "")
                                         return;
                                     const password = text;
+                                    const e = net.modelData;
                                     root.closeField();
-                                    Network.activate(net.modelData, password);
+                                    if (e.needsPassword && !e.connected)
+                                        Network.activate(e, password);
                                 }
                             }
                         }
@@ -532,6 +548,8 @@ Item {
         enabled: root.live && Panels.debugEnabled
 
         function password(text: string): string {
+            if (!Network.fake)
+                return "refused: not in fake mode";
             const f = root.activeField;
             if (!f)
                 return "no field";

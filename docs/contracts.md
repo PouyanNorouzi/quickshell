@@ -49,7 +49,7 @@ Every surface is declared in `Overlay.qml`. Modules only supply content.
 | control center | `controlcenter/ControlCenter` | top-right corner (merges into the right edge) | `Panels.current === "controlcenter"` on this screen | grow |
 | calendar | `calendar/Calendar` | top, centred | `"calendar"` | grow |
 | launcher | `launcher/Launcher` | bottom, centred | `"launcher"` | grow |
-| mixer, Wi-Fi, media card, tray menu | `popouts/{Mixer,WifiList,MediaCard,TrayMenu}` | top, centred on `Panels.anchorX` | `"mixer"`, `"wifi"`, `"media"`, `"tray"` | grow |
+| mixer, media card, tray menu | `popouts/{Mixer,MediaCard,TrayMenu}` | top, centred on `Panels.anchorX` | `"mixer"`, `"media"`, `"tray"` | grow |
 | toasts | `notifications/Toasts` | right edge, bottom end | module's `wantShown`, focused screen only | slide (Theme.anim.toast) |
 | OSD | `osd/Osd` | left edge, vertically centred | module's `wantShown`, focused screen only | slide (Theme.anim.osdSlide) |
 
@@ -71,7 +71,7 @@ Item {
     implicitWidth: ...                     // full open size; the host
     implicitHeight: ...                    // animates towards it
     // optional:
-    property bool needsKeyboard: true      // overlay takes keyboard focus (launcher; Wi-Fi password)
+    property bool needsKeyboard: true      // overlay takes keyboard focus (launcher; the Network page's password field, through the control center)
     readonly property bool wantShown: ...  // toasts and OSD only: host shows the surface while true
 }
 ```
@@ -118,16 +118,17 @@ Item {
 ## Panels (`services/Panels.qml`)
 
 Properties (read-only for UI): `current` (panel name or ""), `screen`,
-`anchorX`, `byKeyboard`, `section` ("", "notifications", "bluetooth" or
-"power"),
+`anchorX`, `byKeyboard`, `section` ("", "notifications", "bluetooth",
+"network" or "power"),
 `payload` (e.g. the SystemTrayItem of the open tray menu), `anyOpen`,
 `altHeld` (Alt held while a panel has keyboard focus; set by the host,
 for Keycap hints).
 Dev: `debugEnabled` (QS_DEBUG=1), `debugEdges`, `demo`.
 
-Panel names: `controlcenter`, `calendar`, `launcher`, `mixer`, `wifi`,
-`media`, `tray`. (`power` was a panel until 2026-12-16; it is now the
-control center's power page.)
+Panel names: `controlcenter`, `calendar`, `launcher`, `mixer`, `media`,
+`tray`. (`power` was a panel until 2026-12-16; it is now the control
+center's power page. `wifi`, the Wi-Fi list popout, was removed on
+2026-12-16; it is now the control center's Network page.)
 
 Functions:
 - `isOpen(name, screen): bool`
@@ -142,6 +143,11 @@ Functions:
   there).
 - `togglePopout(name, screen, item, payload)`: from a bar module; the
   popout centres under `item`.
+- `toggleSection(name, screen, section)` (2026-12-16): from a bar module
+  (mouse). Closes if `name` is open on `screen` and `section` is the
+  current section; otherwise opens it there with that section (an open
+  control center swaps to the page). The network icon uses
+  `toggleSection("controlcenter", root.screen, "network")`.
 - `toggleFromKeyboard(name, section)`, `openFromKeyboard(name, section)`:
   on `Screens.focused`, with keyboard focus.
 
@@ -157,7 +163,7 @@ IPC (`qs ipc call <target> <fn>`):
 | `launcher`, `controlcenter`, `calendar` | `toggle`, `open`, `close` |
 | `power` | `toggle` (closes only if the control center is already on the power page on the focused screen, else opens it there or swaps an open one to the page), `open`, `close` (closes only while on the power page) |
 | `notifications` | `toggle` (closes only if already at notifications), `open`, `close` |
-| `controlcenter` (extra) | `bluetooth` (opens the control center on its Bluetooth page, with keyboard focus) |
+| `controlcenter` (extra) | `bluetooth`, `network` (open the control center on that page, with keyboard focus) |
 | `brightness` | `up`, `down` (step the focused monitor by `Theme.bar.brightnessStep`) |
 | `dnd` | `toggle`, `enable`, `disable` (call Notifs) |
 | `debug` (dev, only with `QS_DEBUG=1`) | `edges <list>` (`top,corner,right,bottom,left`, `all`, `none`), `demo <bool>` (show toast + OSD stubs), `click <panel> <x>` (open like a mouse click at x on the first shell screen), `state` (JSON) |
@@ -222,19 +228,44 @@ member; this is the summary.
   changes when a poll sees them; not for the first known value). It reads
   NightLight's status poll (`NightLight.status`) instead of polling
   `focus-display` itself.
-- **Network**: `connected`, `wired`, `hasWifi`, `wifiEnabled`,
-  `wifiConnected`, `ssid`, `strength`, `networks` (`[{ name, strength,
-  secured, connected, known, network }]`), `scanning`; `setWifiEnabled`,
-  `toggleWifi`, `scan`, `stopScan`, `connectTo(entry, password)`,
-  `disconnectWifi`. Scanning runs from `scan()` until `stopScan()`: the
-  Wi-Fi list calls `scan()` when it opens and `stopScan()` when it closes.
-  Hide every Wi-Fi control while `hasWifi` is false.
+- **Network** (reworked 2026-12-16 for the Network page): `connected`,
+  `wired`, `hasWifi`, `wifiEnabled`, `wifiConnected`, `ssid`, `strength`,
+  `scanning`; `setWifiEnabled`, `toggleWifi`, `scan`, `stopScan`
+  (scanning runs from `scan()` until `stopScan()`: the Network page calls
+  them on show / hide). Hide the Wi-Fi parts while `hasWifi` is false.
+  - `wiredEntries`: one entry per wired device **with a link** (cable
+    plugged in); unplugged devices are left out. Entry `{ device, name
+    (the connection's name, else the device name), connected, linkSpeed
+    (Mb/s, 0 if unknown), status, busy, failed }`. `wiredName`: the
+    tile's sublabel (the connected wired entry's name, else "").
+  - `networks`: Wi-Fi entries, connected first, then by strength, kept
+    stable while the page's password field is open (the page re-sorts).
+    Entry `{ network, name, strength (0-100), secured, known, connected,
+    needsPassword (secured, not known, not connected), status, busy,
+    failed }`.
+  - `status` is the row's status line (design: Network page), including
+    "Connecting…", "Disconnecting…" and the failure texts; `busy` while
+    an operation runs, `failed` for `Theme.btErrorShowMs` after one fails
+    (Wi-Fi: `connectionFailed`; both: the state going back).
+  - `activate(entry, password)`: a Wi-Fi row's action (connected →
+    disconnect; else connect, with the password for a new secured
+    network). `activateWired(entry)`: connect or disconnect the wired
+    connection. `forget(entry)`: forget a saved Wi-Fi network.
+    `openSettings()`: starts `nm-connection-editor` detached. Busy
+    entries ignore actions. Pages never call the Networking objects
+    directly.
+  - Dev: with `QS_DEBUG=1` and `QS_NET_FAKE=1` (forced by `tools/lib.sh`
+    `safe_env`) everything comes from fake devices and **no
+    NetworkManager call is made**. `svc-network` gains `fakeWifi <bool>`
+    (a Wi-Fi device exists), `fakeCable <bool>` (the wired link),
+    `fakeWifiEnabled <bool>`, `fakeFail <bool>` (the next operation
+    fails) for tests.
 - **Bluetooth**: `available`, `enabled`, `connectedCount`,
   `connectedName`; `setEnabled`, `toggle`. Device page (2026-12-16):
   `connected`, `paired` (paired, not connected), `discovered` (unpaired
   with a real name) — arrays of entries sorted by name, rebuilt when
   devices come and go; `scanning`; `scan()` / `stopScan()` (the page
-  calls them on show / hide, like the Wi-Fi list); `activate(entry)`
+  calls them on show / hide, like the Network page); `activate(entry)`
   (connect, disconnect, or pair + trust + connect, by section);
   `connectDevice(entry)`, `disconnectDevice(entry)`,
   `pairAndConnect(entry)`, `forget(entry)`; `openSettings()` (starts
@@ -452,8 +483,8 @@ n-th tray item on the first shell screen.
 - A selection that becomes hidden or disabled moves to a usable item
   (same entry by `navKey`, else the same position). The first and last
   items scroll the list fully to its top / bottom.
-- Wi-Fi: while the password field is open the list ignores every key
-  (Esc closes the field). Tray: held ←/→/Backspace never drill in or out.
+- Network page: while the password field is open the page ignores every
+  key (Esc closes the field). Tray: held ←/→/Backspace never drill in or out.
 - Power menu: an armed row says `Theme.keyNav.confirmByKey` when armed by
   Enter/Space and `confirmByClick` when armed by a click.
 
@@ -512,6 +543,40 @@ n-th tray item on the first shell screen.
 - The Available section shows while searching even with no devices (so
   "Searching" is visible); "No devices found" shows under it only when all
   three lists are empty.
+
+## Network page (2026-12-16)
+
+Design: Control center (Network tile), Network page, Keyboard, System
+integration → Network. It replaces the `wifi` popout
+(`modules/popouts/WifiList.qml`, removed) and nm-applet's tray menu.
+
+- `modules/controlcenter/NetworkPage.qml`: the page, built like
+  `BluetoothPage.qml` (which stays as it is): header, a scrolling body
+  with the Ethernet and Wi-Fi sections (`DeviceSection`), the Wi-Fi off
+  card, the "No network connections" line, the footer row. It takes the
+  inline password field and the order-keeping re-sort from the old
+  `WifiList.qml`. `Network.scan()` on creation, `stopScan()` on
+  destruction. `needsKeyboard` is true while the password field is open.
+  KeyNav items, in order: back, the Wi-Fi button (if any), the rows
+  (`navKey`: wired = the device name, Wi-Fi = the network name), the
+  settings row.
+- `ControlCenter.qml`: `page` gains `"network"` (same mechanism as
+  "bluetooth": Loader, fade, click guard, `Panels.section`,
+  `clearSection()` on going back). Shift+W opens it; back selects the
+  network tile. On the page W toggles Wi-Fi (with a Wi-Fi device). It
+  exposes `needsKeyboard` (the page's), which the overlay reads.
+- `Toggles.qml`: the Wi-Fi tile becomes the split network tile, first in
+  the grid, always visible. `navItems` lists `networkTile.expandItem` right
+  after it; `Toggles.networkExpanded` is the signal for the control
+  center, `Toggles.networkItem` the tile. Its main part toggles Wi-Fi with
+  a Wi-Fi device, else emits `networkExpanded` like the `›` part.
+- `modules/bar/NetworkIcon.qml`: always interactive;
+  `Panels.toggleSection("controlcenter", root.screen, "network")`.
+- `modules/frame/Overlay.qml`: the `wifi` AttachedPanel is gone.
+- Theme: `trayHiddenIds` becomes `["blueman", "nm-applet"]` (the one edit
+  to an existing token, approved 2026-12-16). New tokens are appended as
+  plain properties; the page reuses the `bt*` metrics where the look is
+  the same.
 
 ## Power page (2026-12-16)
 

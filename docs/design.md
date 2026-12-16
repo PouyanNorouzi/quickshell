@@ -82,9 +82,12 @@ out of its edge.
 | Notification toasts | right side, lower half | right frame edge, sliding left |
 | OSD (volume, brightness, mic) | left side, vertically centred | left frame edge, sliding right |
 | Power page | a page inside the control center (decided 2026-12-16) | bar, top-right corner (it is the control center) |
+| Network page | a page inside the control center (decided 2026-12-16) | bar, top-right corner (it is the control center) |
 
 Popouts for single modules open under that module. These are the volume
-mixer, the Wi-Fi list, the tray menu and the media card. They attach to the
+mixer, the tray menu and the media card. (The Wi-Fi list popout was
+removed on 2026-12-16: networks live on the control center's
+[Network page](#network-page).) They attach to the
 bar with fillets, the same way the calendar does.
 
 ### Monitors
@@ -195,7 +198,10 @@ Sizes:
     app, and mute.
   - When muted, the icon turns `warning`.
 - **Network:** an icon (Wi-Fi strength, wired or disconnected).
-  - Click opens the Wi-Fi list.
+  - Click opens the control center on the [Network page](#network-page)
+    (or swaps an open control center to it); if the control center is
+    already on that page on this monitor, the click closes it (decided
+    2026-12-16). Always clickable, also on a PC without Wi-Fi.
   - When disconnected, the icon turns `warning`.
 - **Tray:** system tray icons. Left-click activates the app, right-click
   opens its menu as an attached popout.
@@ -238,7 +244,7 @@ A single click never shuts down, reboots or suspends.
 Then, from top to bottom:
 
 1. **Toggles**, in a 2-column grid of tiles:
-   - Wi-Fi
+   - Network (Ethernet or Wi-Fi)
    - Bluetooth
    - Do not disturb
    - Night light (through `focus-display`, see [Night light](#night-light))
@@ -250,6 +256,17 @@ Then, from top to bottom:
    - The Bluetooth tile is split (decided 2026-12-16): the main part
      turns Bluetooth on and off, a `›` part at its right end (behind a
      faint divider) opens the [Bluetooth page](#bluetooth-page).
+   - The Network tile (decided 2026-12-16, replaces the Wi-Fi tile; first
+     in the grid, always shown) is split the same way; its `›` opens the
+     [Network page](#network-page).
+     - Without a Wi-Fi device (this PC): label "Ethernet", sublabel the
+       wired connection's name ("Wired connection 1") or "Not
+       connected"; the wired glyph, or the disconnected glyph in
+       `warning`; accent fill while wired is connected. Both parts open
+       the page (there is nothing to toggle).
+     - With a Wi-Fi device: label "Wi-Fi", sublabel the SSID (or "Off"
+       while Wi-Fi is off); the Wi-Fi strength glyph or Wi-Fi off; accent
+       fill while Wi-Fi is on. The main part turns Wi-Fi on and off.
 2. **Sliders:** volume, microphone, DP-1 brightness, HDMI-A-1 brightness.
    Each shows its value. A brightness slider is disabled while
    `focus-display` can't report that monitor's brightness (see
@@ -270,8 +287,8 @@ on open (`Theme.contentFade`). Going back shows the control center at the
 top again.
 
 - **Header:** a round `‹` back button, the title "Bluetooth", and at the
-  right a round on/off button (accent fill while on), the same look as the
-  Wi-Fi list's radio button. No Windows-style switch.
+  right a round on/off button (accent fill while on), the round
+  `IconButton` look. No Windows-style switch.
 - **Sections**, each with a small uppercase muted label (like the
   popouts' section labels), rows in the `ListRow` look (50 px, a 26 px
   icon box, name, one status line):
@@ -311,6 +328,60 @@ top again.
 - **Pairing prompts** (PIN, passkey) come from blueman-applet, which stays
   running as the BlueZ agent. Its own tray icon is turned off (decided
   2026-12-16; see [Bluetooth](#bluetooth)).
+
+#### Network page
+
+Decided 2026-12-16, after the mockup "Network menu in the control center"
+(canvas artifact, approved by the user). It replaces the Wi-Fi list
+popout and nm-applet's menu. Same frame as the Bluetooth page: the page
+replaces the control center's content in place, the panel shape resizes,
+the content fades, going back shows the control center at the top.
+
+- **Header:** a round `‹` back button, the title "Network", and at the
+  right a round Wi-Fi on/off button (accent fill while on). The Wi-Fi
+  button exists only while a Wi-Fi device exists.
+- **Sections**, labelled like the Bluetooth page's, rows in the `ListRow`
+  look:
+  1. **Ethernet:** one row per wired device **with a cable plugged in**
+     (decided by the user: an unplugged port is not shown at all). Title:
+     the connection's name ("Wired connection 1"; the device name if it
+     has none). Status: "Connected · 1 Gb/s" (link speed), "Not
+     connected", "Connecting…", "Disconnecting…". Accent fill while
+     connected. A section with no rows is not shown.
+  2. **Wi-Fi** (only with a Wi-Fi device): the label has the muted
+     "Searching" with a pulsing dot while scanning. The connected network
+     first (accent fill), then by signal strength. Each row: the strength
+     glyph, the name, and a status line: "Connected · Secured",
+     "Saved · Secured", "Saved", "Secured" or "Open". Hidden networks
+     (no name) are not listed. With nothing found: "No networks found".
+- **Actions:**
+  - **Ethernet acts only through its button** (decided 2026-12-16): on
+    hover or keyboard selection the row shows "Disconnect" / "Connect"
+    as a small outline button; a click on the row itself does nothing, so
+    a stray click can't cut the wired network. Enter/Space on a selected
+    Ethernet row runs the button.
+  - Wi-Fi rows act on a click, like Bluetooth rows: a connected network
+    disconnects; a saved or open network connects; a new secured network
+    opens an inline password field under its row (Enter connects, Esc
+    closes the field; while it is open the page takes the keyboard and
+    rows keep their order). On hover or selection a Wi-Fi row shows its
+    action button, and saved networks also a forget (trash) icon button.
+  - Busy: "Connecting…" / "Disconnecting…" with a small spinner in place
+    of the buttons. Failure: "Couldn't connect. Try again" (or "Couldn't
+    disconnect. Try again") in `warning`, for a few seconds (on an accent
+    row in `textOnAccent`).
+- **Scanning** for Wi-Fi runs only while the page is shown.
+- **Wi-Fi off:** the Wi-Fi section's rows are replaced by a card "Wi-Fi
+  is off" / "Turn it on to see networks"; the header button turns it on.
+  The Ethernet section stays.
+- **Nothing to list** (no wired device with a cable, no Wi-Fi device):
+  one muted line, "No network connections".
+- **Footer:** under a separator, a "More network settings" row with an
+  open-external icon. It starts `nm-connection-editor` and closes the
+  control center.
+- **Password prompts** for VPNs and enterprise Wi-Fi come from nm-applet,
+  which stays running as NetworkManager's secret agent; its tray icon is
+  hidden (see [Network](#network)).
 
 Removed from Waybar on purpose:
 - The CPU and RAM readouts in the utilities drawer. They are out of scope.
@@ -489,7 +560,8 @@ change all these keys make.
 - Enter or Space toggles or activates the selection.
 - ←/→ move a selected slider by 5 %. Shift+←/→ move it by 1 %.
 - Esc closes the panel. Clicking outside it also closes it.
-- **Letter shortcuts** in the control center: W Wi-Fi, B Bluetooth,
+- **Letter shortcuts** in the control center: W the network tile (does
+  what a click on its main part does), B Bluetooth,
   D do-not-disturb, N night light, K keep awake, M mute mic, L lock. Each letter acts
   straight away, except N while night light follows the calendar (see
   [Night light](#night-light)).
@@ -502,6 +574,15 @@ change all these keys make.
   Backspace or `‹` goes back to the control center (the Bluetooth tile
   selected). Esc closes the panel, as everywhere. B still toggles
   Bluetooth on the page too.
+- **Network page** (decided 2026-12-16): Shift+W in the control center
+  opens it; the network tile's `›` part is its own selection stop. On the
+  page: arrows and Tab move over the back button, the Wi-Fi button, the
+  rows and the settings row; Enter/Space runs a row's action (on an
+  Ethernet row: its Connect / Disconnect button); Delete forgets a saved
+  Wi-Fi network; Backspace or `‹` goes back (the network tile selected).
+  W toggles Wi-Fi on the page (with a Wi-Fi device); other letters do
+  nothing there. Esc closes the panel; while the password field is open,
+  Esc closes only the field.
 - **Power page** (decided 2026-12-16): Shift+L in the control center or
   Super+Esc opens it. The Lock and Power › buttons come first in the
   selection order (↑ from the first tile reaches them); opening the
@@ -540,7 +621,7 @@ change all these keys make.
 | Tray | `Quickshell.Services.SystemTray` |
 | Notifications | `Quickshell.Services.Notifications` (`NotificationServer`) |
 | DDC brightness | `focus-display status --json` (the `brightness` field) and `focus-display brightness OUTPUT PERCENT` (see [Brightness](#brightness)) |
-| Network | `Quickshell.Networking` (built into 0.3.2). Every Wi-Fi control (the tile, the Wi-Fi list and the Wi-Fi state of the network icon) is hidden while no Wi-Fi device exists. This PC is wired only today. |
+| Network | `Quickshell.Networking` (built into 0.3.2). The Network tile and page always exist; their Wi-Fi parts (the Wi-Fi button and section, the tile's Wi-Fi state, the icon's Wi-Fi state) only while a Wi-Fi device exists. This PC is wired only today. See [Network](#network). |
 | Bluetooth | `Quickshell.Bluetooth` (0.3.2 has it). Pairing agent: blueman-applet (see [Bluetooth](#bluetooth)) |
 | Night light | `focus-display status --json` and `focus-display night-light on\|off\|toggle` (see [Night light](#night-light)). The shell never calls `hyprctl hyprsunset` |
 | Keep awake | an idle inhibitor (`Quickshell.Wayland` `IdleInhibitor`) |
@@ -558,6 +639,20 @@ change all these keys make.
   hides items whose id is in `Theme.trayHiddenIds` (blueman) (decided
   2026-12-16).
 - "More Bluetooth settings" starts `blueman-manager`.
+
+### Network
+
+- The shell reads and drives NetworkManager through
+  `Quickshell.Networking`: Wi-Fi on/off, scanning, connect (with a
+  password for a new network), disconnect, forget, and connect /
+  disconnect of the wired connection.
+- `nm-applet` stays running (it starts from
+  `/etc/xdg/autostart/nm-applet.desktop`) as NetworkManager's secret
+  agent for VPN and enterprise Wi-Fi prompts. Its tray icon is hidden by
+  the bar: `nm-applet` is in `Theme.trayHiddenIds` (decided 2026-12-16).
+  With blueman's and nm-applet's icons hidden, this PC's tray is empty
+  and takes no space.
+- "More network settings" starts `nm-connection-editor`.
 
 ### Brightness
 
@@ -749,7 +844,8 @@ Quickshell 0.3.2 docs.
   click too, so pass-through isn't reliably possible.
 - **Rendering:** one overlay window per screen draws the frame and all
   panels as one shape (see [Rendering](#rendering-decided-2026-12-13)).
-- **Network and Wi-Fi:** `Quickshell.Networking` instead of `nmcli`. Wi-Fi
-  is built but hidden while there is no Wi-Fi device.
+- **Network and Wi-Fi:** `Quickshell.Networking` instead of `nmcli`. The
+  Wi-Fi parts are built but hidden while there is no Wi-Fi device; the
+  Network page and tile always show (decided 2026-12-16).
 - `focus-display status --json` may print extra fields (for example
   `ddc_unavailable`). The shell ignores fields it doesn't use.

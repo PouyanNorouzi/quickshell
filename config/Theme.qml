@@ -354,6 +354,9 @@ Singleton {
         readonly property int defer: 0
     }
 
+    // New tokens must be plain properties on Theme. A new inline component
+    // (component Foo: QtObject {...}) fails the live shell's hot reload with
+    // "Foo is not a type" until qs restarts (seen 2026-12-15).
     // Appended for the notification sound
     readonly property string soundFile: "/usr/share/sounds/ocean/stereo/message-new-email.oga"
     // Minimum gap between two sounds (ms).

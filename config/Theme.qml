@@ -363,4 +363,11 @@ Singleton {
     readonly property int soundMinGap: 1000
     // Appended 2026-12-15: the bar's control-center button (Symbols Nerd Font).
     readonly property string iconControlCenter: "\u{F062E}" // md-tune
+    // Appended 2026-12-16 (Bluetooth service). How long a failed connect/pair
+    // shows its error status (ms).
+    readonly property int btErrorShowMs: 4000
+    // A connect/pair that shows no result after this long counts as failed (ms).
+    readonly property int btOpTimeoutMs: 30000
+    // Fake Bluetooth mode (QS_BT_FAKE): how long a simulated action stays busy (ms).
+    readonly property int btFakeStepMs: 1200
 }

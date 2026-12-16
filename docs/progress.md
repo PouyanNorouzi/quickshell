@@ -920,3 +920,8 @@ Live check left (DP-1, needs the user): click Lock and Power ›, a real
 double-click on Power › (second click swallowed), click-to-arm on Reboot /
 Shut down, real Super+Esc, real Alt keycap, one real lock, the look on
 DP-1 and HDMI-A-1.
+
+Live check (2026-12-16, after the C2 merge a54fc72): the user tried the
+Lock and Power › buttons, click-to-arm, the double-click on Power ›,
+Super+Esc, the Alt keycap and the look on DP-1 and HDMI-A-1, and reported
+everything good. The power page work is done.

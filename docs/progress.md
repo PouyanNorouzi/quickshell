@@ -836,3 +836,34 @@ with the newest selected.
 
 Live check left: clicking the button on DP-1 (opens/closes the CC at the
 top), and the look on the real DP-1 and HDMI-A-1 bars.
+
+### Bluetooth device page (2026-12-16)
+
+User request: a Windows-style Bluetooth menu in the control center. Design
+first: a canvas mockup (artifact "Bluetooth menu in the control center"),
+approved by the user, written into design.md (Control center → Bluetooth
+page, Keyboard, System integration → Bluetooth). User decisions: page swap
+inside the CC; blueman-applet stays the pairing agent but its tray icon goes
+(blueman `StatusIcon` plugin off, outside the repo, needs the user's OK);
+a "More Bluetooth settings" row starts `blueman-manager`.
+
+Built in two steps: `services/Bluetooth.qml` (device lists `connected`,
+`paired`, `discovered` — `available` stays the adapter bool; actions,
+per-address busy/failure state, fake mode `QS_BT_FAKE=1`), then the UI
+(split `Tile`, `BluetoothPage`, `DeviceSection`, `PillButton`,
+`GhostButton`, `Spinner`, ListRow `extras`, `Panels.clearSection()` and
+IPC `controlcenter bluetooth`). A reviewer found a PowerRow regression
+(ListRow default alias), full list rebuilds, and four BlueZ edge cases
+(auto-connect after pair, failed disconnect, pair reply race, scan stop
+race); all fixed. Lint clean, headless fake-mode snaps of every state.
+
+Incidents: a reviewer drove the power menu of a headless test shell
+without dry run, which locked and suspended the PC twice (12:11–12:13); a
+test shell also turned the real night light on (turned off again). Fix on
+main (e6ed86d): tools/lib.sh `safe_env` forces dry runs, a fake
+focus-display and fake Bluetooth for every test shell unless
+`QS_REAL_SIDE_EFFECTS=1`.
+
+Live checks left: hover and clicks on the split tile and rows, real
+scan/connect/disconnect/pair (incl. blueman PIN dialogs), the stopScan
+race, a real failed disconnect, `blueman-manager` launching, the DP-1 look.

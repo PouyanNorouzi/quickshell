@@ -515,7 +515,8 @@ n-th tray item on the first shell screen.
 
 ## Power page (2026-12-16)
 
-Design: Control center (the Lock tile) and Power page. It replaces the
+Design: Control center (session buttons) and Power page. Option C2
+(2026-12-16) replaced the first build, C3 (a split Lock tile), the same day. It replaces the
 `power` panel (`modules/power/PowerMenu.qml`, centred under the bar) and
 the bar's `PowerButton`.
 
@@ -530,33 +531,34 @@ the bar's `PowerButton`.
 - `ControlCenter.qml`: `page` is `""`, `"bluetooth"` or `"power"`;
   `Panels.section === "power"` opens on (or swaps to) the power page, the
   same way as "bluetooth", including `Panels.clearSection()` on going back.
-  Shift+L opens the page. Backspace or `‹` goes back (the Lock tile
-  selected if a key was used or the panel was opened by keyboard). On the
+  Shift+L opens the page. Backspace or `‹` goes back (the Power ›
+  button selected if a key was used or the panel was opened by keyboard). On the
   page letters do nothing. Opened by keyboard on the page, Lock (row 0) is
   selected. KeyNav items on the page: back, then the rows.
   While open, the control center keeps `Panels.section` naming the shown
-  page: a page opened from inside (a tile's `›`, Shift+B / Shift+L) calls
+  page: a page opened from inside (a `›`, the Power › button, Shift+B / Shift+L) calls
   `Panels.setSection(name)` (ignored by its own section handler), so the
   `power` toggle also closes a page opened that way. Shift+B / Shift+L act
   only in the main view (on a page they do nothing). The page is set from
   `Panels.section` once on creation, then only by `showPage()` (no binding,
   so a later section change always selects the page's start).
-- `Toggles.qml`: a split Lock tile, always last: icon
-  `Theme.powerIcons.lock`, label "Lock", shortcut `L`, never `checked`.
-  `activated` (click, Enter/Space on the tile, the L key) runs
-  `Session.run("lock")` and `Panels.close()`. Its `›` part opens the page:
-  `Toggles.lockExpanded` (signal) and `Toggles.lockItem` (the tile), with
-  `lockTile.expandItem` listed right after the tile in `navItems`.
-- `components/Tile.qml` (optional, old tiles unchanged): `property string
-  expandIcon` shows that glyph before the `›` in the split part (the Lock
-  tile passes `Theme.icons.power`, the bar's old power glyph); the split
-  part widens to fit it (`Theme.tileSplitIconExtra`, glyph gap
-  `Theme.tileSplitIconGap`, both appended).
+- Session buttons (C2): a right-aligned row at the top of the main view,
+  above `Toggles`, in `ControlCenter.qml` (or a small
+  `modules/controlcenter/SessionButtons.qml` it owns): an `IconButton`
+  Lock (`Theme.powerIcons.lock`, tooltip "Lock") that runs
+  `Session.run("lock")` then `Panels.close()`, and a Power › button
+  (`Theme.icons.power`, "Power", `Theme.icons.chevronRight`, same height
+  as `IconButton`) that opens the power page. Both are KeyNav items, first
+  in the main view's order (before the tiles); a keyboard open still
+  selects the first tile. The L key runs the Lock button; Alt shows an
+  `L` keycap on it. `Toggles.qml` has no Lock tile; `Tile.expandIcon` is
+  removed (`Theme.tileSplitIconExtra` / `tileSplitIconGap` stay, unused:
+  Theme is append-only).
 - Click guard (review fix): after every page swap (to a page or back),
   `ControlCenter.qml` swallows mouse presses, clicks, double-clicks and
   wheel over its content for `Qt.styleHints.mouseDoubleClickInterval` (at
   least `Theme.contentFade`), so the second click of a double-click on a
-  tile's `›` or on `‹` can't land on the new page (e.g. Suspend). Keys are
+  tile's `›`, the Power › button or `‹` can't land on the new page. Keys are
   not affected; opening directly on a page starts no guard. `clickGuard`
   is in `svc-power state`.
 - `services/Panels.qml`: the `power` IPC target maps to the control center

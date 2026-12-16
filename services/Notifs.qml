@@ -331,7 +331,7 @@ Singleton {
 
     // Play the notification sound for a truly new arrival (never for a
     // replacement or a rebuilt history). Silent under DND (critical excepted),
-    // with the `suppress-sound` hint, within Theme.sound.minGap ms of the
+    // with the `suppress-sound` hint, within Theme.soundMinGap ms of the
     // last one, or while the player still runs. A missing file or player just
     // fails quietly.
     function _playSound(entry): void {
@@ -342,7 +342,7 @@ Singleton {
         if (s === true || (typeof s === "number" && s !== 0))
             return;
         const now = Date.now();
-        if (player.running || now - _lastSound < Theme.sound.minGap)
+        if (player.running || now - _lastSound < Theme.soundMinGap)
             return;
         _lastSound = now;
         player.running = true;
@@ -352,7 +352,7 @@ Singleton {
 
     Process {
         id: player
-        command: ["pw-play", Theme.sound.file]
+        command: ["pw-play", Theme.soundFile]
     }
 
     // The server updated an existing notification in place (a replacement:

@@ -925,3 +925,72 @@ Live check (2026-12-16, after the C2 merge a54fc72): the user tried the
 Lock and Power › buttons, click-to-arm, the double-click on Power ›,
 Super+Esc, the Alt keycap and the look on DP-1 and HDMI-A-1, and reported
 everything good. The power page work is done.
+
+### Network page in the control center (2026-12-16)
+
+User request: a Wi-Fi menu in the control center like the Bluetooth page
+instead of outside it, and no nm-applet tray icon. This PC has no Wi-Fi
+hardware (only `eno1`), so every Wi-Fi control was hidden and nm-applet
+was the only network menu. User decisions:
+- a **Network page**: Ethernet always, Wi-Fi only with a device, "More
+  network settings" → `nm-connection-editor`;
+- nm-applet: **hide the icon only** (`Theme.trayHiddenIds` gains
+  `nm-applet`); it keeps running as NM's secret agent; no autostart change;
+- mockup first (canvas "Network menu in the control center",
+  https://claude.ai/artifact/15EpzEVVfxtEWWX1VE2MfR).
+
+On the mockup the user added one rule: an Ethernet port with no cable is
+not shown at all. The other proposals were not objected to and were taken
+as approved:
+- the Ethernet row acts only through its Connect/Disconnect button;
+- on a PC without Wi-Fi both parts of the tile open the page;
+- the bar's network icon opens the page.
+
+The `wifi` popout (`WifiList.qml`) is removed. design.md and contracts.md
+were written first (1521485). `tools/lib.sh` `safe_env` now forces
+`QS_NET_FAKE=1` (001d6f9): a test shell's Ethernet Disconnect would cut
+the user's real network.
+
+Built by one qs-builder:
+- c4d98ef: service and fake mode;
+- 30dcdf7: the UI — `NetworkPage.qml`, the split network tile,
+  `Panels.toggleSection`, IPC `controlcenter network`, Shift+W,
+  `Tile.iconWarning`.
+
+The qs-reviewer found no high-severity bugs. The fix round (ee06bbd):
+- password field only for PSK/SAE/WEP (EAP connects plainly so nm-applet
+  prompts; OWE counts as open);
+- connected beats an old failure;
+- only this shell's attempts mark a row failed;
+- re-sort by entry identity;
+- submitting the field never disconnects;
+- dev IPC actions limited to fake mode;
+- hardware switch shown as off;
+- W counts as a key;
+- Wi-Fi tile "Not connected".
+
+A read-only probe (a windowless qs reading `Quickshell.Networking`) showed
+the real wired `network.name` is the interface (`eno1`). The connection
+name is `network.nmSettings[0].id` ("Wired connection 1"). NMSettings is
+missing from the installed qmltypes but readable untyped. The 0.3.2
+source says the wired network exists while `hasLink`, so Connect works
+after a Disconnect. The fake wired device now mimics this.
+
+Tested headless in fake mode: lint clean, no warnings; snaps of every
+state compared with the mockup; key and IPC paths. Merged 2026-12-16
+(1044721); the live shell reloaded cleanly.
+
+Live check left (DP-1, needs the user):
+- the real Ethernet row reads "Wired connection 1 · Connected · 1 Gb/s";
+- clicks on both parts of the tile;
+- the network icon opens, swaps and closes;
+- hovering the Ethernet row shows Disconnect, and a row click does
+  nothing;
+- a double-click on `›` is swallowed;
+- "More network settings" opens nm-connection-editor;
+- no nm-applet icon (the tray is empty, so it takes no space);
+- the look on DP-1 and HDMI-A-1.
+
+Real Ethernet Disconnect/Connect only if the user wants it (it cuts the
+network). Never exercised (no Wi-Fi hardware): every real Wi-Fi path, EAP
+prompting through nm-applet, the hardware switch.

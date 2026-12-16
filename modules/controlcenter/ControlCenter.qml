@@ -6,27 +6,29 @@ import qs.config
 import qs.services
 import qs.components
 
-// The control center (design: Control center): toggles, sliders, focus
-// card, media card and the notification history, top to bottom. It grows
+// The control center (design: Control center): the session buttons (Lock,
+// Power ›), toggles, sliders, focus card, media card and the notification
+// history, top to bottom. It grows
 // from the top-right corner, Theme.size.controlCenterWidth wide; the height
 // is the content's, up to maxHeight, and the content scrolls beyond that.
 // On open it scrolls to Panels.section ("notifications", or "" for the
 // top).
 //
-// Keyboard (design: Keyboard): KeyNav moves the selection over the tiles,
-// the enabled sliders, the media buttons, "Clear all" and each notification
+// Keyboard (design: Keyboard): KeyNav moves the selection over the session
+// buttons, the tiles, the enabled sliders, the media buttons, "Clear all" and each notification
 // (Enter runs its default action, Delete dismisses it). The letters W B D N
-// K M L act on their tile at once, also with Alt held (the hints show then).
-// Opened by keyboard, the first tile is selected (the first notification
+// K M act on their tile and L on the Lock button at once, also with Alt held
+// (the hints show then). Opened by keyboard, the first tile is selected (the first notification
 // for the "notifications" section); opened by mouse, nothing is until the
 // first key.
 //
 // Pages (design: Control center, Bluetooth page; Power page): `page` is ""
 // (the control center), "bluetooth" or "power". A page replaces the content
-// in place, fading in as on open; the size follows the shown page. A split
-// tile's `›` part, Shift+B / Shift+L and Panels.section "bluetooth" /
-// "power" open them; the ‹ button or Backspace go back (the page's tile is
-// selected again after a keyboard use); Esc closes the panel (on the power
+// in place, fading in as on open; the size follows the shown page. The
+// Bluetooth tile's `›` part, the Power › button, Shift+B / Shift+L and
+// Panels.section "bluetooth" / "power" open them; the ‹ button or Backspace
+// go back (the page's tile or button is selected again after a keyboard
+// use); Esc closes the panel (on the power
 // page it first disarms an armed row). On the Bluetooth page B still toggles
 // Bluetooth; other letters do nothing on a page. Panels.section follows the
 // shown page (also when opened from inside), so the `power` IPC toggle knows
@@ -67,7 +69,7 @@ Item {
     }
 
     // Swap to a page ("" = back to the control center). `keyboard`: the
-    // selection moves to the page's start (back: the page's tile).
+    // selection moves to the page's start (back: the page's tile or button).
     function showPage(name: string, keyboard: bool): void {
         if (root.page === name)
             return;
@@ -84,7 +86,7 @@ Item {
         if (!keyboard)
             return;
         if (name === "")
-            nav.later(() => nav.select(from === "power" ? toggles.lockItem : toggles.bluetoothItem));
+            nav.later(() => nav.select(from === "power" ? sessionButtons.powerItem : toggles.bluetoothItem));
         else
             nav.later(root.selectPageStart);
     }
@@ -125,7 +127,17 @@ Item {
                 nav.select(row);
             return;
         }
-        nav.selectFirst();
+        root.selectFirstTile();
+    }
+
+    // The first usable tile (the session buttons above come first in the
+    // KeyNav order, but a keyboard open starts on the tiles).
+    function selectFirstTile(): void {
+        const tile = Array.from(toggles.navItems).find(t => nav.usable(t)) ?? null;
+        if (tile)
+            nav.select(tile);
+        else
+            nav.selectFirst();
     }
 
     // Letter shortcuts: plain or with Alt (the hints show while Alt is
@@ -150,6 +162,12 @@ Item {
             if (btKey && !autoRepeat && Bluetooth.available)
                 Bluetooth.toggle();
             return btKey;
+        }
+        // L runs the Lock button.
+        if (key === Qt.Key_L) {
+            if (!autoRepeat)
+                sessionButtons.lock();
+            return true;
         }
         const tile = toggles.tileFor(String.fromCharCode(key));
         if (!tile)
@@ -181,7 +199,7 @@ Item {
         id: nav
         flick: root.page === "" ? flick : root.pageFlick
         live: Panels.isOpen("controlcenter", root.screen)
-        collect: () => root.page === "" ? [].concat(toggles.navItems, sliders.navItems, mediaPlayer.visible ? mediaPlayer.navItems : [], notifications.navItems()) : root.pageNavItems()
+        collect: () => root.page === "" ? [].concat(sessionButtons.navItems, toggles.navItems, sliders.navItems, mediaPlayer.visible ? mediaPlayer.navItems : [], notifications.navItems()) : root.pageNavItems()
         onKeyFed: (key, modifiers) => root.onKey(key, modifiers, false)
     }
 
@@ -213,7 +231,7 @@ Item {
 
     // After a page swap the new content sits where the old one was, at
     // once: the second click of a double-click (or a quick second click)
-    // would land on it (e.g. on Suspend under the Lock tile's `›`). For a
+    // would land on it (e.g. on a power row under the Power › button). For a
     // double-click interval, or the fade if longer, mouse presses over the
     // content are swallowed. Keys are not affected.
     readonly property bool clickGuard: guardTimer.running
@@ -304,11 +322,15 @@ Item {
                 width: root.width - 2 * root.pad
                 spacing: Theme.controlCenter.sectionGap
 
+                SessionButtons {
+                    id: sessionButtons
+                    width: column.width
+                    onPowerRequested: root.showPage("power", Panels.byKeyboard || nav.current !== null)
+                }
                 Toggles {
                     id: toggles
                     width: column.width
                     onBluetoothExpanded: root.showPage("bluetooth", Panels.byKeyboard || nav.current !== null)
-                    onLockExpanded: root.showPage("power", Panels.byKeyboard || nav.current !== null)
                 }
                 Sliders {
                     id: sliders

@@ -424,4 +424,11 @@ Singleton {
     // part and the gap between the glyph and the `›` (px).
     readonly property int tileSplitIconExtra: 20
     readonly property int tileSplitIconGap: 2
+
+    // Appended 2026-12-16 (power page, C2 session buttons). An IconButton
+    // with text (the Power › button): side padding and the gap between its
+    // glyphs and text (px). tileSplitIconExtra / tileSplitIconGap above are
+    // unused since the Lock tile went away (C3 -> C2).
+    readonly property int iconButtonPadX: 12
+    readonly property int iconButtonGap: 6
 }

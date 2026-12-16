@@ -901,3 +901,22 @@ Live check left (DP-1, needs the user): real clicks on both halves of the
 Lock tile, click-to-arm on Reboot/Shut down, a real double/triple-click on
 the Lock and Bluetooth `›` and on `‹` (must be swallowed), a real
 Super+Esc, one real lock, and the look of the tile and page.
+
+### Power page: C2 instead of C3 (2026-12-16)
+
+Right after the C3 merge the user said they had meant **C2**. design.md and
+contracts.md now describe C2 (662cfad): no Lock tile; a right-aligned row
+above the tiles with a round Lock `IconButton` (L, `L` keycap while Alt is
+held) and a Power › pill that opens the same power page. A keyboard open
+still selects the first tile; ↑ reaches the row; going back from the page
+selects Power ›. Built by one qs-builder (9bac30e): `SessionButtons.qml`,
+`IconButton` gains optional `text` / `trailingIcon`, `Tile.qml` back to its
+pre-C3 form, `Theme.iconButtonPadX` / `iconButtonGap` appended (the C3
+`tileSplitIcon*` tokens stay, unused). Power page, click guard, Super+Esc
+and Shift+L unchanged. Headless tests passed (dry-run Session), lint clean,
+no warnings.
+
+Live check left (DP-1, needs the user): click Lock and Power ›, a real
+double-click on Power › (second click swallowed), click-to-arm on Reboot /
+Shut down, real Super+Esc, real Alt keycap, one real lock, the look on
+DP-1 and HDMI-A-1.

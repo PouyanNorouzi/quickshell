@@ -209,7 +209,8 @@ Sizes:
     is set with the control center sliders and the brightness keys, and
     the OSD shows changes.
 - No power button (removed 2026-12-16): the power actions moved into the
-  control center (the Lock tile and the [power page](#power-page)). The
+  control center (its Lock and Power buttons and the
+  [power page](#power-page)). The
   old menu opened at the centre of the bar, far from the icon in the
   corner.
 
@@ -221,7 +222,20 @@ Super+A opens the control center on this monitor.
 
 ### Control center
 
-It grows from the top-right corner, 380 px wide. From top to bottom:
+It grows from the top-right corner, 380 px wide.
+
+At the very top, above the toggles, a short right-aligned row of
+**session buttons** (decided 2026-12-16, option C2 of the canvas "Power
+menu placement"; it replaced C3, a split Lock tile, the same day), in the
+look of the pages' round header buttons:
+- a round **Lock** icon button: locks the screen at once and closes the
+  panel;
+- a **Power ›** button (power icon, "Power", `›`): opens the
+  [power page](#power-page).
+
+A single click never shuts down, reboots or suspends.
+
+Then, from top to bottom:
 
 1. **Toggles**, in a 2-column grid of tiles:
    - Wi-Fi
@@ -230,19 +244,12 @@ It grows from the top-right corner, 380 px wide. From top to bottom:
    - Night light (through `focus-display`, see [Night light](#night-light))
    - Keep awake (idle inhibitor)
    - Mute mic
-   - Lock (always the last tile)
 
    A tile that is on uses the accent fill. Each tile has a letter shortcut
    (see [Keyboard](#keyboard)).
    - The Bluetooth tile is split (decided 2026-12-16): the main part
      turns Bluetooth on and off, a `›` part at its right end (behind a
      faint divider) opens the [Bluetooth page](#bluetooth-page).
-   - The Lock tile is split the same way (decided 2026-12-16, option C3
-     of the canvas "Power menu placement"): the main part (lock icon,
-     "Lock") locks the screen at once and closes the panel; the right part
-     shows the power icon and `›` and opens the [power page](#power-page).
-     It is an action, so it is never lit. A single click never shuts down,
-     reboots or suspends.
 2. **Sliders:** volume, microphone, DP-1 brightness, HDMI-A-1 brightness.
    Each shows its value. A brightness slider is disabled while
    `focus-display` can't report that monitor's brightness (see
@@ -403,7 +410,7 @@ minimal month grid with today highlighted.
 
 ### Power page
 
-Decided 2026-12-16 (option C3 of the canvas "Power menu placement",
+Decided 2026-12-16 (option C2 of the canvas "Power menu placement",
 approved by the user). It replaces the separate power menu that dropped
 from the centre of the bar.
 
@@ -428,7 +435,7 @@ top again.
   (or "Click again to confirm"); the second press on the same row runs
   them. Moving to another row or Esc disarms.
 - Running an action closes the panel.
-- Opened from the Lock tile's `›` part, Shift+L in the control center, or
+- Opened from the control center's Power › button, Shift+L, or
   Super+Esc (see [Keyboard](#keyboard)).
 
 ## Focus
@@ -496,14 +503,16 @@ change all these keys make.
   selected). Esc closes the panel, as everywhere. B still toggles
   Bluetooth on the page too.
 - **Power page** (decided 2026-12-16): Shift+L in the control center or
-  Super+Esc opens it; the Lock tile's power `›` part is its own selection
-  stop (→ from the tile). Super+Esc closes the control center if it is
+  Super+Esc opens it. The Lock and Power › buttons come first in the
+  selection order (↑ from the first tile reaches them); opening the
+  control center by keyboard still selects the first tile. Super+Esc closes the control center if it is
   already on the power page on that monitor, and otherwise opens it there
   (or swaps an open control center to the page), with Lock selected. On
   the page: ↑/↓ and Tab move over the back button and the rows; Enter or
   Space runs a row (a held key never runs or arms: auto-repeat is
   ignored); Esc disarms an armed row, else closes the panel; Backspace or
-  `‹` goes back (the Lock tile selected). Other letters do nothing there.
+  `‹` goes back (the Power › button selected). Other letters do nothing
+  there. While Alt is held, the Lock button shows an `L` keycap.
 - Only one panel is open at a time. Opening another closes the first.
 
 ## Behaviour and motion

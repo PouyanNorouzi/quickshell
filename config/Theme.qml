@@ -353,4 +353,12 @@ Singleton {
         // Delay of KeyNav.later(): 0 = the next turn of the event loop (ms).
         readonly property int defer: 0
     }
+
+    // Appended for the notification sound
+    readonly property SoundTokens sound: SoundTokens {}
+    component SoundTokens: QtObject {
+        readonly property string file: "/usr/share/sounds/ocean/stereo/message-new-email.oga"
+        // Minimum gap between two sounds (ms).
+        readonly property int minGap: 1000
+    }
 }

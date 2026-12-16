@@ -416,8 +416,9 @@ Singleton {
     readonly property int spinnerSweepAngle: 90
 
     // Appended 2026-12-16 (tray-hide). Tray items with these StatusNotifier ids
-    // are hidden in the bar (blueman's tray icon; its plugin can't be disabled).
-    readonly property var trayHiddenIds: ["blueman"]
+    // are hidden in the bar (blueman's tray icon; its plugin can't be disabled;
+    // nm-applet's, which stays running as NetworkManager's secret agent).
+    readonly property var trayHiddenIds: ["blueman", "nm-applet"]
 
     // Appended 2026-12-16 (power page). A split tile with an `expandIcon`
     // (the Lock tile's power glyph before the `›`): extra width of its split

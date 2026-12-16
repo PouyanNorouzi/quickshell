@@ -22,17 +22,21 @@ import qs.components
 // for the "notifications" section); opened by mouse, nothing is until the
 // first key.
 //
-// Pages (design: Control center, Bluetooth page; Power page): `page` is ""
-// (the control center), "bluetooth" or "power". A page replaces the content
-// in place, fading in as on open; the size follows the shown page. The
-// Bluetooth tile's `›` part, the Power › button, Shift+B / Shift+L and
-// Panels.section "bluetooth" / "power" open them; the ‹ button or Backspace
-// go back (the page's tile or button is selected again after a keyboard
-// use); Esc closes the panel (on the power
-// page it first disarms an armed row). On the Bluetooth page B still toggles
-// Bluetooth; other letters do nothing on a page. Panels.section follows the
-// shown page (also when opened from inside), so the `power` IPC toggle knows
-// whether the power page is shown.
+// Pages (design: Control center, Bluetooth page; Network page; Power page):
+// `page` is "" (the control center), "bluetooth", "network" or "power". A
+// page replaces the content in place, fading in as on open; the size follows
+// the shown page. The Bluetooth and network tiles' `›` parts (the network
+// tile's main part too without Wi-Fi), the Power › button, Shift+B /
+// Shift+W / Shift+L and Panels.section "bluetooth" / "network" / "power"
+// open them; the ‹ button or Backspace go back (the page's tile or button is
+// selected again after a keyboard use); Esc closes the panel (on the power
+// page it first disarms an armed row; on the Network page it first closes
+// the password field). On the Bluetooth page B still toggles Bluetooth, on
+// the Network page W toggles Wi-Fi; other letters do nothing on a page.
+// Panels.section follows the shown page (also when opened from inside), so
+// the `power` IPC toggle and the network icon know which page is shown.
+// While the Network page's password field is open, `needsKeyboard` asks
+// the host for the keyboard and every key goes to the field.
 Item {
     id: root
 
@@ -45,13 +49,13 @@ Item {
 
     readonly property int pad: Theme.controlCenter.padding
 
-    // What is shown: "" (the control center), "bluetooth" or "power". Set
-    // from Panels.section on creation, then only by showPage().
+    // What is shown: "" (the control center), "bluetooth", "network" or
+    // "power". Set from Panels.section on creation, then only by showPage().
     property string page: ""
 
     // The page a Panels.section asks for ("" for none).
     function pageFor(section: string): string {
-        return section === "bluetooth" || section === "power" ? section : "";
+        return section === "bluetooth" || section === "network" || section === "power" ? section : "";
     }
 
     // Scroll so that the section starts at the top of the view (clamped).
@@ -76,6 +80,8 @@ Item {
         const from = root.page;
         nav.select(null);
         root.page = name;
+        // The keys come here again (a page's text field may have had them).
+        root.forceActiveFocus();
         // Panels.section names the shown page, also when it was opened from
         // inside (tile, Shift+letter).
         if (name !== "" && Panels.section !== name) {
@@ -86,7 +92,7 @@ Item {
         if (!keyboard)
             return;
         if (name === "")
-            nav.later(() => nav.select(from === "power" ? sessionButtons.powerItem : toggles.bluetoothItem));
+            nav.later(() => nav.select(from === "power" ? sessionButtons.powerItem : from === "network" ? toggles.networkItem : toggles.bluetoothItem));
         else
             nav.later(root.selectPageStart);
     }
@@ -144,11 +150,17 @@ Item {
     // held). Returns true when the key was a shortcut (held keys repeat
     // nothing).
     function shortcut(key: int, modifiers: int, autoRepeat: bool): bool {
-        // Shift+B opens the Bluetooth page, Shift+L the power page (from
-        // the control center itself; on a page they do nothing).
-        if ((key === Qt.Key_B || key === Qt.Key_L) && modifiers === Qt.ShiftModifier) {
+        // Shift+B opens the Bluetooth page, Shift+W the Network page,
+        // Shift+L the power page (from the control center itself; on a page
+        // they do nothing).
+        const pageKeys = {
+            [Qt.Key_B]: "bluetooth",
+            [Qt.Key_W]: "network",
+            [Qt.Key_L]: "power"
+        };
+        if (pageKeys[key] !== undefined && modifiers === Qt.ShiftModifier) {
             if (!autoRepeat && root.page === "")
-                root.showPage(key === Qt.Key_B ? "bluetooth" : "power", true);
+                root.showPage(pageKeys[key], true);
             return true;
         }
         if ((modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.ShiftModifier)) !== 0)
@@ -156,12 +168,16 @@ Item {
         if (key < Qt.Key_A || key > Qt.Key_Z)
             return false;
         // On a page the tiles are not shown: on the Bluetooth page B toggles
-        // Bluetooth itself; other letters do nothing.
+        // Bluetooth itself, on the Network page W toggles Wi-Fi (with a Wi-Fi
+        // device); other letters do nothing.
         if (root.page !== "") {
             const btKey = root.page === "bluetooth" && key === Qt.Key_B;
             if (btKey && !autoRepeat && Bluetooth.available)
                 Bluetooth.toggle();
-            return btKey;
+            const wifiKey = root.page === "network" && key === Qt.Key_W;
+            if (wifiKey && !autoRepeat && Network.hasWifi)
+                Network.toggleWifi();
+            return btKey || wifiKey;
         }
         // L runs the Lock button.
         if (key === Qt.Key_L) {
@@ -178,6 +194,11 @@ Item {
     }
 
     function onKey(key: int, modifiers: int, autoRepeat: bool): bool {
+        // The Network page's password field is open: keys it did not use
+        // stop here (Esc closes only the field).
+        const net = pageLoader.item as NetworkPage;
+        if (net && net.needsKeyboard)
+            return net.fieldKey(key);
         if (key === Qt.Key_Backspace && root.page !== "") {
             if (!autoRepeat)
                 root.goBack();
@@ -208,13 +229,20 @@ Item {
         const bt = pageLoader.item as BluetoothPage;
         if (bt)
             return bt.navItems();
+        const net = pageLoader.item as NetworkPage;
+        if (net)
+            return net.navItems();
         const power = pageLoader.item as PowerPage;
         return power ? power.navItems() : [];
     }
 
     // The page's scrolling part (null while it is not shown, or for a page
     // that does not scroll).
-    readonly property Flickable pageFlick: (pageLoader.item as BluetoothPage)?.flick ?? null
+    readonly property Flickable pageFlick: (pageLoader.item as BluetoothPage)?.flick ?? (pageLoader.item as NetworkPage)?.flick ?? null
+
+    // The Network page's password field is open: the host gives this panel
+    // the keyboard (Overlay reads it).
+    readonly property bool needsKeyboard: (pageLoader.item as NetworkPage)?.needsKeyboard ?? false
 
     implicitWidth: Theme.size.controlCenterWidth
     implicitHeight: Math.min(root.maxHeight, root.page === "" ? column.implicitHeight + 2 * root.pad : pageLoader.implicitHeight)
@@ -330,6 +358,7 @@ Item {
                 Toggles {
                     id: toggles
                     width: column.width
+                    onNetworkExpanded: root.showPage("network", Panels.byKeyboard || nav.current !== null)
                     onBluetoothExpanded: root.showPage("bluetooth", Panels.byKeyboard || nav.current !== null)
                 }
                 Sliders {
@@ -351,17 +380,26 @@ Item {
             }
         }
 
-        // A page exists only while it is shown (the Bluetooth page searches
-        // for devices only then).
+        // A page exists only while it is shown (the Bluetooth and Network
+        // pages search only then).
         Loader {
             id: pageLoader
             anchors.fill: parent
-            sourceComponent: root.page === "bluetooth" ? btPage : root.page === "power" ? powerPage : null
+            sourceComponent: root.page === "bluetooth" ? btPage : root.page === "network" ? netPage : root.page === "power" ? powerPage : null
         }
         Component {
             id: btPage
             BluetoothPage {
                 onBackRequested: root.goBack()
+            }
+        }
+        Component {
+            id: netPage
+            NetworkPage {
+                live: nav.live
+                clickGuard: root.clickGuard
+                onBackRequested: root.goBack()
+                onKeysReturned: root.forceActiveFocus()
             }
         }
         Component {

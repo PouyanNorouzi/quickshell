@@ -11,8 +11,9 @@ import qs.config
 // IpcHandlers for the global keybinds (`qs ipc call <target> <fn>`).
 //
 // Panel names: "controlcenter", "calendar", "launcher" (panels) and
-// "mixer", "wifi", "media", "tray" (popouts under a bar module). The power
-// actions are a page of the control center (section "power").
+// "mixer", "media", "tray" (popouts under a bar module). The power actions,
+// Bluetooth and network are pages of the control center (sections "power",
+// "bluetooth", "network").
 //
 // UI reads the properties; only call the functions to change them.
 Singleton {
@@ -27,7 +28,8 @@ Singleton {
     // Opened from a keybind (IPC): the panel takes keyboard focus.
     property bool byKeyboard: false
     // Where the control center should open: "" (the top), "notifications"
-    // (scrolled to the list), "bluetooth" or "power" (on that page). While
+    // (scrolled to the list), "bluetooth", "network" or "power" (on that
+    // page). While
     // it is open, the control center keeps this naming its shown page.
     property string section: ""
     // Extra data for the open panel, e.g. the SystemTrayItem whose menu the
@@ -83,8 +85,8 @@ Singleton {
     function clearSection(): void {
         section = "";
     }
-    // The control center shows the page `name` ("bluetooth", "power"),
-    // opened from inside it (a tile's `›`, Shift+letter).
+    // The control center shows the page `name` ("bluetooth", "network",
+    // "power"), opened from inside it (a tile's `›`, Shift+letter).
     function setSection(name: string): void {
         section = name;
     }
@@ -96,6 +98,18 @@ Singleton {
             close();
         else
             open(name, screen, o);
+    }
+
+    // From a bar module click (mouse): closes `name` if it is open on
+    // `screen` showing `section`, else opens it there with that section (an
+    // open control center swaps to that page).
+    function toggleSection(name: string, screen: ShellScreen, section: string): void {
+        if (isOpen(name, screen) && root.section === section)
+            close();
+        else
+            open(name, screen, {
+                section: section
+            });
     }
 
     // From a bar module click: popout centred under `item` on `screen`.
@@ -164,6 +178,10 @@ Singleton {
         // Opens the control center on its Bluetooth page.
         function bluetooth(): void {
             root.openFromKeyboard("controlcenter", "bluetooth");
+        }
+        // Opens the control center on its Network page.
+        function network(): void {
+            root.openFromKeyboard("controlcenter", "network");
         }
         function close(): void {
             if (root.current === "controlcenter")
@@ -266,7 +284,9 @@ Singleton {
     // Dev only (QS_DEBUG=1). `qs ipc call debug edges top,corner` shows test surfaces;
     // `debug edges all`, `debug edges none`; `debug demo true` shows the
     // toast and OSD stubs; `debug click mixer 1800` opens a popout as if
-    // clicked at x=1800 on the first shell screen; `debug state` prints state.
+    // clicked at x=1800 on the first shell screen; `debug clickSection
+    // controlcenter network` clicks like the network icon; `debug state`
+    // prints state.
     IpcHandler {
         target: "debug"
         enabled: root.debugEnabled
@@ -289,6 +309,12 @@ Singleton {
                 x: x,
                 payload: name === "tray" ? x : null
             });
+        }
+        // Like a bar module's click that opens a control center page (the
+        // network icon: `clickSection controlcenter network`), on the first
+        // shell screen.
+        function clickSection(name: string, section: string): void {
+            root.toggleSection(name, Screens.list[0] ?? null, section);
         }
         // Opens the menu of the n-th tray item like a right-click would,
         // centred at x=2200.

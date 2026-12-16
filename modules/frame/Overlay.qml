@@ -42,7 +42,7 @@ PanelWindow {
 
     readonly property bool panelHere: Panels.anyOpen && Panels.screen === screen
     readonly property bool isFocusedScreen: Screens.focused === screen
-    readonly property list<AttachedPanel> panels: [controlCenter, calendar, launcher, mixer, wifi, media, tray]
+    readonly property list<AttachedPanel> panels: [controlCenter, calendar, launcher, mixer, media, tray]
     readonly property bool needsKeyboard: panels.some(p => p.open && p.module?.needsKeyboard === true)
 
     anchors.top: true
@@ -194,21 +194,6 @@ PanelWindow {
                     screen: root.screen
                     maxWidth: mixer.maxWidth
                     maxHeight: mixer.maxHeight
-                }
-            }
-        }
-        AttachedPanel {
-            id: wifi
-            edge: "top"
-            align: "anchor"
-            anchorPos: Panels.anchorX
-            barHeight: root.barHeight
-            open: Panels.isOpen("wifi", root.screen)
-            content: Component {
-                WifiList {
-                    screen: root.screen
-                    maxWidth: wifi.maxWidth
-                    maxHeight: wifi.maxHeight
                 }
             }
         }

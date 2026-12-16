@@ -45,6 +45,10 @@ qs ipc --pid PID call svc-network activateWired eno1     # the Ethernet row's bu
 qs ipc --pid PID call svc-network forget HomeNet-5G      # forget a saved network (fake mode only)
 qs ipc --pid PID call svc-network settings               # "More network settings" (fake: only logs)
 ```
+While the Network page is shown: `svc-netpage password <text>` fills the open password field and submits it
+like Enter, `svc-netpage esc` acts like Esc in the field, `svc-netpage state` (pendingName, needsKeyboard,
+fieldFocus, clickGuard, row order). `debug clickSection controlcenter network` clicks like the bar's network
+icon (on the first shell screen).
 
 ## run.sh
 `tools/run.sh tools/fixtures [--headless main|compact|both] [--real] [--seconds N] [--keep]`

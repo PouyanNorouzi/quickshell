@@ -24,6 +24,9 @@ Item {
     // The control center is open here (false from the start of its close
     // animation): an armed row is forgotten then.
     property bool live: false
+    // The control center swallows clicks right after a page swap (dev IPC
+    // state shows it).
+    property bool clickGuard: false
 
     // The back button was used (the control center swaps back).
     signal backRequested
@@ -162,7 +165,8 @@ Item {
                 current: i,
                 currentId: i >= 0 ? root.actions[i].id : "",
                 armed: root.armedId,
-                armedByClick: root.armedByClick
+                armedByClick: root.armedByClick,
+                clickGuard: root.clickGuard
             });
         }
 

@@ -201,8 +201,31 @@ Item {
     implicitWidth: Theme.size.controlCenterWidth
     implicitHeight: Math.min(root.maxHeight, root.page === "" ? column.implicitHeight + 2 * root.pad : pageLoader.implicitHeight)
 
-    // The content fades in again after a page swap, as on open.
-    onPageChanged: fade.restart()
+    // The content fades in again after a page swap, as on open (not on the
+    // first assignment in onCompleted: the panel fades its content in then).
+    property bool created: false
+    onPageChanged: {
+        if (!root.created)
+            return;
+        fade.restart();
+        root.guardClicks();
+    }
+
+    // After a page swap the new content sits where the old one was, at
+    // once: the second click of a double-click (or a quick second click)
+    // would land on it (e.g. on Suspend under the Lock tile's `›`). For a
+    // double-click interval, or the fade if longer, mouse presses over the
+    // content are swallowed. Keys are not affected.
+    readonly property bool clickGuard: guardTimer.running
+    function guardClicks(): void {
+        guardTimer.restart();
+    }
+    // Qt.styleHints untyped (qmllint types it as a plain QObject).
+    readonly property var styleHints: Qt.styleHints
+    Timer {
+        id: guardTimer
+        interval: Math.max(root.styleHints.mouseDoubleClickInterval, Theme.contentFade)
+    }
     NumberAnimation {
         id: fade
         target: stage
@@ -215,6 +238,7 @@ Item {
 
     Component.onCompleted: {
         root.page = root.pageFor(Panels.section);
+        root.created = true;
         Notifs.markAllRead();
         // After the first layout pass, so the sections have their positions.
         nav.later(() => {
@@ -322,6 +346,7 @@ Item {
             id: powerPage
             PowerPage {
                 live: nav.live
+                clickGuard: root.clickGuard
                 onBackRequested: root.goBack()
                 // A click moves a keyboard selection to the clicked row.
                 onSelectRequested: item => {
@@ -331,5 +356,15 @@ Item {
                 onKeyFed: key => root.onKey(key, Qt.NoModifier, false)
             }
         }
+    }
+
+    // The click guard (see guardClicks): over the whole content, above the
+    // pages, only while the guard runs.
+    MouseArea {
+        anchors.fill: parent
+        enabled: root.clickGuard
+        acceptedButtons: Qt.AllButtons
+        preventStealing: true
+        onWheel: wheel => wheel.accepted = true
     }
 }

@@ -22,8 +22,8 @@ and focus where they are (Hyprland warps the cursor on removal; the script undoe
 removes only those.
 
 ## Safe defaults (every test shell)
-`run.sh` and `snap.sh` start qs through `safe_env` (lib.sh): `QS_DEBUG=1`, `QS_SESSION_DRYRUN=1` (power menu
-only logs), `QS_APPS_DRYRUN=1` (launcher only logs), `QS_BT_FAKE=1` (fake Bluetooth devices) and
+`run.sh` and `snap.sh` start qs through `safe_env` (lib.sh): `QS_DEBUG=1`, `QS_SESSION_DRYRUN=1` (power page
+and Lock tile only log), `QS_APPS_DRYRUN=1` (launcher only logs), `QS_BT_FAKE=1` (fake Bluetooth devices) and
 `QS_FOCUS_DISPLAY=tools/fake-focus-display` (night light and DDC brightness kept in
 `$XDG_RUNTIME_DIR/qs-fake-focus-display.state`, never the real ones). Headless monitors do not isolate commands:
 without these a test really locked and suspended the PC and turned the real night light on (2026-12-16).

@@ -325,7 +325,34 @@ Singleton {
             dismiss(_history[_history.length - 1]);
         _changed();
         _showToast(e);
+        _playSound(e);
         received(e);
+    }
+
+    // Play the notification sound for a truly new arrival (never for a
+    // replacement or a rebuilt history). Silent under DND (critical excepted),
+    // with the `suppress-sound` hint, within Theme.sound.minGap ms of the
+    // last one, or while the player still runs. A missing file or player just
+    // fails quietly.
+    function _playSound(entry): void {
+        if (persist.dnd && !_isCritical(entry))
+            return;
+        const h = entry.notification ? entry.notification.hints : null;
+        const s = h ? h["suppress-sound"] : undefined;
+        if (s === true || (typeof s === "number" && s !== 0))
+            return;
+        const now = Date.now();
+        if (player.running || now - _lastSound < Theme.sound.minGap)
+            return;
+        _lastSound = now;
+        player.running = true;
+    }
+
+    property real _lastSound: 0
+
+    Process {
+        id: player
+        command: ["pw-play", Theme.sound.file]
     }
 
     // The server updated an existing notification in place (a replacement:
@@ -402,8 +429,8 @@ Singleton {
         bodyHyperlinksSupported: false
         bodyImagesSupported: false
         inlineReplySupported: false
-        // The `value` hint shows as a progress bar.
-        extraHints: ["value"]
+        // The `value` hint shows as a progress bar; `suppress-sound` mutes the sound.
+        extraHints: ["value", "suppress-sound"]
 
         onNotification: n => root._arrived(n)
     }

@@ -262,6 +262,16 @@ The shell is the notification server: it replaces dunst.
   (game, video). The frame is hidden there, so a toast is drawn as a
   standalone rounded card at the same place. Do not disturb is the way to
   silence them; there is no separate setting.
+- **Sound** (decided 2026-12-15): a new notification plays
+  `/usr/share/sounds/ocean/stereo/message-new-email.oga` (Ocean theme,
+  `ocean-sound-theme`) with `pw-play`, the same sound for every urgency.
+  - Do not disturb: silent, except critical notifications.
+  - Silent when the sender sets the `suppress-sound` hint.
+  - Silent for replacements (`replaces_id`, e.g. progress updates) and for
+    the history rebuilt after a reload.
+  - Bursts play once: at most one sound per second.
+  - A missing file or a failed `pw-play` stays silent; no error toast.
+  - No separate sound setting; Do not disturb is the way to silence it.
 - **History:** kept in memory for the session. It is listed in the control
   center and keeps its contents across a Quickshell reload
   (`keepOnReload`). Do not save it to disk.

@@ -119,7 +119,7 @@ Item {
 ## Panels (`services/Panels.qml`)
 
 Properties (read-only for UI): `current` (panel name or ""), `screen`,
-`anchorX`, `byKeyboard`, `section` ("" or "notifications"),
+`anchorX`, `byKeyboard`, `section` ("", "notifications" or "bluetooth"),
 `payload` (e.g. the SystemTrayItem of the open tray menu), `anyOpen`,
 `altHeld` (Alt held while a panel has keyboard focus; set by the host,
 for Keycap hints).
@@ -155,6 +155,7 @@ IPC (`qs ipc call <target> <fn>`):
 |---|---|
 | `launcher`, `controlcenter`, `calendar`, `power` | `toggle`, `open`, `close` |
 | `notifications` | `toggle` (closes only if already at notifications), `open`, `close` |
+| `controlcenter` (extra) | `bluetooth` (opens the control center on its Bluetooth page, with keyboard focus) |
 | `brightness` | `up`, `down` (step the focused monitor by `Theme.bar.brightnessStep`) |
 | `dnd` | `toggle`, `enable`, `disable` (call Notifs) |
 | `debug` (dev, only with `QS_DEBUG=1`) | `edges <list>` (`top,corner,right,bottom,left`, `all`, `none`), `demo <bool>` (show toast + OSD stubs), `click <panel> <x>` (open like a mouse click at x on the first shell screen), `state` (JSON) |
@@ -227,7 +228,22 @@ member; this is the summary.
   Wi-Fi list calls `scan()` when it opens and `stopScan()` when it closes.
   Hide every Wi-Fi control while `hasWifi` is false.
 - **Bluetooth**: `available`, `enabled`, `connectedCount`,
-  `connectedName`; `setEnabled`, `toggle`.
+  `connectedName`; `setEnabled`, `toggle`. Device page (2026-12-16):
+  `connected`, `paired` (paired, not connected), `available` (unpaired
+  with a real name) — arrays of entries sorted by name, rebuilt when
+  devices come and go; `scanning`; `scan()` / `stopScan()` (the page
+  calls them on show / hide, like the Wi-Fi list); `activate(entry)`
+  (connect, disconnect, or pair + trust + connect, by section);
+  `connectDevice(entry)`, `disconnectDevice(entry)`,
+  `pairAndConnect(entry)`, `forget(entry)`; `openSettings()` (starts
+  `blueman-manager` detached). Entry = `{ device, address, name, kind
+  (headset/gamepad/keyboard/mouse/phone/speaker/other), status (the
+  status line text), busy, failed, battery (-1 if none) }`; `busy` while
+  connecting/disconnecting/pairing, `failed` for
+  `Theme.btErrorShowMs` after a failed attempt. Pages never call
+  the device objects directly. Dev: with `QS_DEBUG=1` and
+  `QS_BT_FAKE=1` the lists come from fake devices (no adapter calls), and
+  `svc-bluetooth` gains `fake <bool>` helpers for tests.
 - **NightLight**: `available`, `state` (`off` / `manual` / `wind_down` /
   `bedtime`), `phase`, `temperature`, `active`, `readOnly`, `hint`,
   `busy`; `setOn(bool)` (no-op while `readOnly`, unavailable or busy).
@@ -437,3 +453,16 @@ n-th tray item on the first shell screen.
   (Esc closes the field). Tray: held ←/→/Backspace never drill in or out.
 - Power menu: an armed row says `Theme.keyNav.confirmByKey` when armed by
   Enter/Space and `confirmByClick` when armed by a click.
+
+## Bluetooth page (2026-12-16)
+
+- `modules/controlcenter/BluetoothPage.qml`: the page (design: Control
+  center, Bluetooth page). `ControlCenter.qml` holds a `page` property
+  (`""` or `"bluetooth"`) and swaps its content; its implicit size follows
+  the shown page. `Panels.section === "bluetooth"` opens on the page.
+  Leaving the page selects the Bluetooth tile when opened by keyboard.
+- `components/Tile.qml`: optional split. `property bool split` shows the
+  `›` part; `signal expanded` fires on a click on it. The `›` part is a
+  separate KeyNav item (`Tile.expandItem`) with `keyActivate()`.
+- Theme (appended, plain properties): device icons, the forget and
+  open-external glyphs, the split width, `btErrorShowMs` (no new inline components: they break hot reload).

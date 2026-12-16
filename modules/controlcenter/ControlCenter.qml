@@ -8,8 +8,8 @@ import qs.components
 // card, media card and the notification history, top to bottom. It grows
 // from the top-right corner, Theme.size.controlCenterWidth wide; the height
 // is the content's, up to maxHeight, and the content scrolls beyond that.
-// On open it scrolls to Panels.section ("notifications", "brightness", or
-// "" for the top).
+// On open it scrolls to Panels.section ("notifications", or "" for the
+// top).
 //
 // Keyboard (design: Keyboard): KeyNav moves the selection over the tiles,
 // the enabled sliders, the media buttons, "Clear all" and each notification
@@ -35,8 +35,6 @@ Item {
         let target = 0;
         if (Panels.section === "notifications")
             target = notifications.mapToItem(column, 0, 0).y;
-        else if (Panels.section === "brightness")
-            target = sliders.brightnessFirst.mapToItem(column, 0, 0).y;
         target = Math.max(0, Math.min(target, flick.contentHeight - flick.height));
         if (animated) {
             scroll.to = target;
@@ -54,11 +52,6 @@ Item {
             const row = notifications.firstRow();
             if (row && nav.usable(row))
                 nav.select(row);
-            return;
-        } else if (Panels.section === "brightness") {
-            // The first enabled brightness slider; none: nothing (the view
-            // stays at the brightness section).
-            nav.select(sliders.brightnessSliders.find(s => nav.usable(s)) ?? null);
             return;
         }
         nav.selectFirst();

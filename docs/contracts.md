@@ -119,7 +119,7 @@ Item {
 ## Panels (`services/Panels.qml`)
 
 Properties (read-only for UI): `current` (panel name or ""), `screen`,
-`anchorX`, `byKeyboard`, `section` ("", "notifications", "brightness"),
+`anchorX`, `byKeyboard`, `section` ("" or "notifications"),
 `payload` (e.g. the SystemTrayItem of the open tray menu), `anyOpen`,
 `altHeld` (Alt held while a panel has keyboard focus; set by the host,
 for Keycap hints).
@@ -133,8 +133,9 @@ Functions:
 - `open(name, screen, opts)`, `toggle(name, screen, opts)`, `close()`;
   `opts = { keyboard, x, section, payload }`. Opening another panel closes
   the open one. `toggle` closes if that panel (same payload) is open on
-  that screen. It ignores `section` on purpose: Super+A or a bell click
-  closes the control center whatever section it shows. Only the
+  that screen. It ignores `section` on purpose: Super+A or the bar's
+  control center button closes the control center whatever section it
+  shows. Only the
   `notifications` IPC target compares the section (it scrolls an open
   control center to the notifications, and closes it only if already
   there).
@@ -146,7 +147,7 @@ Functions:
 Bar widgets: mouse = the widget's own `screen`. Examples:
 `Panels.toggle("calendar", root.screen, {})`,
 `Panels.togglePopout("mixer", root.screen, root, null)`,
-`Panels.toggle("controlcenter", root.screen, { section: "notifications" })`.
+`Panels.toggle("controlcenter", root.screen, {})`.
 
 IPC (`qs ipc call <target> <fn>`):
 
@@ -283,12 +284,13 @@ member; this is the summary.
   them to the bar strip (40 / 34 px).
 - Full bar: left `Workspaces`, `WindowTitle`; centre `Clock`,
   `FocusStatus`; right `Privacy`, `MediaTitle`, `Volume`,
-  `BrightnessIcon`, `NetworkIcon`, `Tray`, `NotifBell`, `PowerButton`.
-  Compact: `Workspaces`; `Clock`, `FocusStatus`; `BrightnessIcon`.
-- Every widget: `required property ShellScreen screen`. `Workspaces`,
-  `WindowTitle` and `BrightnessIcon` also `required property string
-  monitor` (the role); `WindowTitle` takes `maxWidth` from `Bar.qml` so the
-  left group never reaches the centre group.
+  `NetworkIcon`, `Tray`, `ControlCenterButton`, `PowerButton`.
+  Compact: `Workspaces`; `Clock`, `FocusStatus`; no right group
+  (2026-12-15).
+- Every widget: `required property ShellScreen screen`. `Workspaces`
+  and `WindowTitle` also `required property string monitor` (the role);
+  `WindowTitle` takes `maxWidth` from `Bar.qml` so the left group never
+  reaches the centre group.
 - Shared helpers (wave 3): `BarPill` is the clickable bar item (pill of
   `Theme.bar.itemHeight`, `itemPadX` padding, `Theme.panel` hover):
   `interactive`, `buttons`, `contentSpacing`, `stepWheel`; signals
@@ -416,9 +418,8 @@ n-th tray item on the first shell screen.
   closes in the host).
 - Start: opened by keyboard (`Panels.byKeyboard`) the control center
   selects its first tile, or the newest notification for the
-  `notifications` section (nothing if the list is empty), or the DP-1
-  slider for `brightness`; opened by mouse (all popouts) nothing is
-  selected until the first key, which selects the first item (↑ and
+  `notifications` section (nothing if the list is empty); opened by
+  mouse (all popouts) nothing is selected until the first key, which selects the first item (↑ and
   Shift+Tab: the last). `KeyNav.afterShown(fn)` runs `fn` once the
   growing surface is visible (hidden items can't be selected).
 - Additions: `Slider.activated` (Enter/Space; the control center mutes

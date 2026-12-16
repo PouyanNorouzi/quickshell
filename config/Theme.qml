@@ -361,4 +361,6 @@ Singleton {
     readonly property string soundFile: "/usr/share/sounds/ocean/stereo/message-new-email.oga"
     // Minimum gap between two sounds (ms).
     readonly property int soundMinGap: 1000
+    // Appended 2026-12-15: the bar's control-center button (Symbols Nerd Font).
+    readonly property string iconControlCenter: "\u{F062E}" // md-tune
 }

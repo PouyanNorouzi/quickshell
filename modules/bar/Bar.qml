@@ -59,17 +59,13 @@ Item {
         Volume {
             screen: root.screen
         }
-        BrightnessIcon {
-            screen: root.screen
-            monitor: root.role
-        }
         NetworkIcon {
             screen: root.screen
         }
         Tray {
             screen: root.screen
         }
-        NotifBell {
+        ControlCenterButton {
             screen: root.screen
         }
         PowerButton {

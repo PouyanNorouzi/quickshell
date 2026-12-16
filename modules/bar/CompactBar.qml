@@ -2,8 +2,9 @@ import QtQuick
 import Quickshell
 import qs.config
 
-// The compact bar (HDMI-A-1): workspaces, clock with focus status, and DDC
-// brightness for this monitor.
+// The compact bar (HDMI-A-1): workspaces and the clock with focus status.
+// No right group: Super+A opens the control center here (decision
+// 2026-12-15).
 Item {
     id: root
 
@@ -32,18 +33,6 @@ Item {
         }
         FocusStatus {
             screen: root.screen
-        }
-    }
-
-    Row {
-        anchors.right: parent.right
-        anchors.rightMargin: Theme.size.frame + Theme.size.padding
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: Theme.bar.itemGap
-
-        BrightnessIcon {
-            screen: root.screen
-            monitor: root.role
         }
     }
 }

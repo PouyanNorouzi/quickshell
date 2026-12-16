@@ -25,8 +25,8 @@ Singleton {
     property real anchorX: 0
     // Opened from a keybind (IPC): the panel takes keyboard focus.
     property bool byKeyboard: false
-    // Where the control center should scroll to on open: "", "notifications"
-    // or "brightness".
+    // Where the control center should scroll to on open: "" or
+    // "notifications".
     property string section: ""
     // Extra data for the open panel, e.g. the SystemTrayItem whose menu the
     // "tray" popout shows.

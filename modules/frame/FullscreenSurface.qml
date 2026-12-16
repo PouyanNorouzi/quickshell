@@ -43,7 +43,7 @@ PanelWindow {
     anchors.right: edge === "right"
     // A fraction of the screen: room for the card and the host's distance
     // rules (AttachedPanel.maxWidth), nothing else.
-    implicitWidth: Math.round(info.width / Theme.fullscreenHost.stripDivisor)
+    implicitWidth: Math.round((info ? info.width : 0) / Theme.fullscreenHost.stripDivisor)
     exclusionMode: ExclusionMode.Ignore
     color: Theme.transparent
     visible: active && attached.shown
@@ -59,7 +59,7 @@ PanelWindow {
     // Own size, so the layout does not depend on the window being mapped.
     Item {
         width: root.implicitWidth
-        height: root.info.height
+        height: root.info ? root.info.height : 0
 
         AttachedPanel {
             id: attached

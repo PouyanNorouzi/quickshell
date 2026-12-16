@@ -167,7 +167,7 @@ all" ...` (the tools pass the environment through). Off by default.
 
 ## Screens (`services/Screens.qml`)
 
-- `list`: screens that get a shell (honours `QS_SCREENS`).
+- `list`: screens that get a shell (honours `QS_SCREENS`; with it unset, `QS-TEST-*` headless monitors are left out).
 - `focused`: shell screen of Hyprland's focused monitor (by name, then by
   role, else the first).
 - Dev: env `QS_FAKE_FULLSCREEN=<screen names>` (read once) makes

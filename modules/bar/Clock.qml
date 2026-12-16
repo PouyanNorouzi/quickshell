@@ -3,8 +3,8 @@ import Quickshell
 import qs.config
 import qs.services
 
-// HH:MM in the mono font, then the date ("Sat 5 Dec") in muted. Click
-// toggles the calendar on this screen.
+// 12-hour time ("5:07 PM") in the mono font, then the date ("Sat 5 Dec") in
+// muted. Click toggles the calendar on this screen.
 BarPill {
     id: root
 
@@ -22,7 +22,7 @@ BarPill {
 
     Text {
         anchors.verticalCenter: parent.verticalCenter
-        text: Qt.formatTime(clock.date, "HH:mm")
+        text: Qt.formatTime(clock.date, "h:mm AP")
         color: Theme.text
         font.family: Theme.font.mono
         font.pixelSize: Theme.font.bar

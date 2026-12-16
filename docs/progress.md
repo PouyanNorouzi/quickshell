@@ -801,3 +801,11 @@ Live problems on merge, both worth knowing:
   only worktrees or clones, never `tools/run.sh .` on the main checkout.
   The user restarted the shell (`qs kill && qs -d`, 17:43); it loaded
   cleanly. The restart cleared the notification history and DND.
+
+### 12-hour time (2026-12-15)
+
+The user asked for 12-hour time and picked `5:07 PM` (Qt `h:mm AP`) for the
+bar clock and the toast timestamps. Changed `modules/bar/Clock.qml`,
+`modules/notifications/Toasts.qml` and the Clock line in docs/design.md.
+Lint clean; headless snaps show `6:28 PM  Tue 15 Dec` centred on the main
+and compact bars, and a private-bus toast showing `6:28 PM`.

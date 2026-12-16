@@ -265,7 +265,7 @@ Item {
                                 font.pixelSize: Theme.font.body
                             }
                             Text {
-                                text: del.entry ? Qt.formatTime(del.entry.time, "HH:mm") : ""
+                                text: del.entry ? Qt.formatTime(del.entry.time, "h:mm AP") : ""
                                 color: Theme.muted
                                 font.family: Theme.font.mono
                                 font.weight: Theme.font.semibold

@@ -31,6 +31,21 @@ without these a test really locked and suspended the PC and turned the real nigh
 `QS_DEBUG=0` or a real `focus-display` path is refused. `QS_REAL_SIDE_EFFECTS=1` turns all of it off: only with
 the user's go-ahead for that test. Still real: volume and mic (Pipewire) and the keep-awake inhibitor.
 
+Fake network (`svc-network`, QS_DEBUG only). Fake mode starts like this PC: a wired `eno1` / "Wired
+connection 1" at 1000 Mb/s, connected, and no Wi-Fi device. Fake operations show their busy state and
+resolve after `Theme.btFakeStepMs`. Check `svc-network state` reports `"fake":true` before any action.
+```
+qs ipc --pid PID call svc-network state                  # JSON: fake, wiredEntries, networks, ...
+qs ipc --pid PID call svc-network fakeWifi true          # a fake Wi-Fi device with 5 networks (1 hidden)
+qs ipc --pid PID call svc-network fakeCable false        # pull the cable: no Ethernet row
+qs ipc --pid PID call svc-network fakeWifiEnabled false  # Wi-Fi radio off
+qs ipc --pid PID call svc-network fakeFail true          # the next operation fails
+qs ipc --pid PID call svc-network activate HomeNet-5G "" # a Wi-Fi row's action (fake mode only)
+qs ipc --pid PID call svc-network activateWired eno1     # the Ethernet row's button (fake mode only)
+qs ipc --pid PID call svc-network forget HomeNet-5G      # forget a saved network (fake mode only)
+qs ipc --pid PID call svc-network settings               # "More network settings" (fake: only logs)
+```
+
 ## run.sh
 `tools/run.sh tools/fixtures [--headless main|compact|both] [--real] [--seconds N] [--keep]`
 Starts `qs -p <tree>` (QS_SCREENS / QS_SCREEN_ROLES set), waits N s (3), prints only WARN/ERROR/ReferenceError/

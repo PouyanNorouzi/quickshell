@@ -3,7 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Runs the power actions (the control center's power page and Lock tile);
+// Runs the power actions (the control center's power page and Lock button);
 // the UI never runs commands itself. Commands from design.md, Power page.
 Singleton {
     id: root

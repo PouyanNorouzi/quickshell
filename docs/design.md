@@ -180,7 +180,7 @@ Sizes:
   - Click to switch. Scroll does nothing (same as the current Waybar).
 - **Window title:** the active window's title in `muted`, cut off with an
   ellipsis at about 40 characters. Show the app icon if one is available.
-- **Clock:** `HH:MM` in the mono font, then the date `Sat 5 Dec` in `muted`.
+- **Clock:** `h:MM AM/PM` (12-hour, e.g. `5:07 PM`) in the mono font, then the date `Sat 5 Dec` in `muted`.
   Click to open the calendar.
 - **Focus status:** next to the clock (see [Focus](#focus)).
 - **Privacy:** a dot that appears only when the mic or screen capture is in

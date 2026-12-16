@@ -119,7 +119,7 @@ Item {
 ## Panels (`services/Panels.qml`)
 
 Properties (read-only for UI): `current` (panel name or ""), `screen`,
-`anchorX`, `byKeyboard`, `section` ("" or "notifications"),
+`anchorX`, `byKeyboard`, `section` ("", "notifications" or "bluetooth"),
 `payload` (e.g. the SystemTrayItem of the open tray menu), `anyOpen`,
 `altHeld` (Alt held while a panel has keyboard focus; set by the host,
 for Keycap hints).
@@ -155,6 +155,7 @@ IPC (`qs ipc call <target> <fn>`):
 |---|---|
 | `launcher`, `controlcenter`, `calendar`, `power` | `toggle`, `open`, `close` |
 | `notifications` | `toggle` (closes only if already at notifications), `open`, `close` |
+| `controlcenter` (extra) | `bluetooth` (opens the control center on its Bluetooth page, with keyboard focus) |
 | `brightness` | `up`, `down` (step the focused monitor by `Theme.bar.brightnessStep`) |
 | `dnd` | `toggle`, `enable`, `disable` (call Notifs) |
 | `debug` (dev, only with `QS_DEBUG=1`) | `edges <list>` (`top,corner,right,bottom,left`, `all`, `none`), `demo <bool>` (show toast + OSD stubs), `click <panel> <x>` (open like a mouse click at x on the first shell screen), `state` (JSON) |
@@ -227,7 +228,22 @@ member; this is the summary.
   Wi-Fi list calls `scan()` when it opens and `stopScan()` when it closes.
   Hide every Wi-Fi control while `hasWifi` is false.
 - **Bluetooth**: `available`, `enabled`, `connectedCount`,
-  `connectedName`; `setEnabled`, `toggle`.
+  `connectedName`; `setEnabled`, `toggle`. Device page (2026-12-16):
+  `connected`, `paired` (paired, not connected), `discovered` (unpaired
+  with a real name) — arrays of entries sorted by name, rebuilt when
+  devices come and go; `scanning`; `scan()` / `stopScan()` (the page
+  calls them on show / hide, like the Wi-Fi list); `activate(entry)`
+  (connect, disconnect, or pair + trust + connect, by section);
+  `connectDevice(entry)`, `disconnectDevice(entry)`,
+  `pairAndConnect(entry)`, `forget(entry)`; `openSettings()` (starts
+  `blueman-manager` detached). Entry = `{ device, address, name, kind
+  (headset/gamepad/keyboard/mouse/phone/speaker/other), status (the
+  status line text), busy, failed, battery (-1 if none) }`; `busy` while
+  connecting/disconnecting/pairing, `failed` for
+  `Theme.btErrorShowMs` after a failed attempt. Pages never call
+  the device objects directly. Dev: with `QS_DEBUG=1` and
+  `QS_BT_FAKE=1` the lists come from fake devices (no adapter calls), and
+  `svc-bluetooth` gains `fake <bool>` helpers for tests.
 - **NightLight**: `available`, `state` (`off` / `manual` / `wind_down` /
   `bedtime`), `phase`, `temperature`, `active`, `readOnly`, `hint`,
   `busy`; `setOn(bool)` (no-op while `readOnly`, unavailable or busy).
@@ -437,3 +453,59 @@ n-th tray item on the first shell screen.
   (Esc closes the field). Tray: held ←/→/Backspace never drill in or out.
 - Power menu: an armed row says `Theme.keyNav.confirmByKey` when armed by
   Enter/Space and `confirmByClick` when armed by a click.
+
+## Bluetooth page (2026-12-16)
+
+- `modules/controlcenter/BluetoothPage.qml`: the page (design: Control
+  center, Bluetooth page). `ControlCenter.qml` holds `page` (`""` or
+  `"bluetooth"`), shows the page in a Loader (it exists only while shown:
+  `Bluetooth.scan()` on creation, `stopScan()` on destruction), fades the
+  content on a swap (`Theme.contentFade`), and its implicit size follows the
+  shown page. `Panels.section === "bluetooth"` opens on the page (a later
+  change of `section` swaps while open: to "bluetooth" opens the page, to
+  anything else goes back). `controlcenter bluetooth` (IPC) = open with
+  keyboard on the page. Going back calls `Panels.clearSection()` (sets
+  `section` to "", the control center ignores that one change), so asking
+  for the page again works.
+- Keys: Shift+B opens the page; Backspace or the ‹ button goes back (the
+  Bluetooth tile is selected if a key was used or the panel was opened by
+  keyboard); B toggles Bluetooth on the page, other letters do nothing
+  there; Enter/Space = a row's action (`Bluetooth.activate`), Delete =
+  forget (paired and connected rows). KeyNav items on the page, in order:
+  back, on/off, the rows (`navKey` = address), the settings row.
+- `components/Tile.qml`: optional split. `property bool split` shows the
+  `›` part (`Theme.tileSplitWidth`, faint divider); `signal expanded`
+  fires on a click on it or Enter on `Tile.expandItem`, a separate KeyNav
+  item (`selected` outline, `keyActivate()`). `Toggles.navItems` lists
+  `bluetoothTile.expandItem` right after the tile, `Toggles.bluetoothExpanded`
+  is the signal for the control center, `Toggles.bluetoothItem` the tile.
+- `components/ListRow.qml` additions (all optional, old rows unchanged):
+  `extras` (a named list, not the default property: `extras: [PillButton
+  {...}]`) puts items at the right end, `extrasWidth` reserves their width
+  (0 = none), `hovered`, `dismissOnDelete` (Delete emits `dismissRequested`
+  without a dismiss button), `subtitleWarning`.
+- `modules/controlcenter/DeviceSection.qml`: a Column with `rowRep`, one
+  section of the page.
+- Bluetooth service (fix round): `connected` / `paired` / `discovered` are
+  reassigned only when their content (address, name, kind, status, busy,
+  failed, battery) changes, so rows are not rebuilt on unrelated changes;
+  they and `connectedCount` / `connectedName` are empty while `!enabled`.
+  Entry `status` may be "Couldn't disconnect. Try again" (failed
+  disconnect, found by the state going back to Connected); a pair that
+  ends without `paired` is re-checked after `Theme.btPairRecheckMs`; a pair
+  or connect on an already connected device just ends; `scanWanted` and a
+  pending stop make `stopScan()` win over a late discovery start. Dev:
+  `svc-bluetooth fakeAdapter <bool>` (no adapter), `scanWanted` in `state`.
+- New components: `PillButton` (outline text button, `accentRow` for an
+  accent row), `GhostButton` (fill-less round icon button), `Spinner`.
+- Theme (appended, plain properties): `iconBt*` device glyphs, `iconForget`,
+  `iconOpenExternal`, `tileSplitWidth`, `tileSplitInset`,
+  `tileDividerOnAccent`, `pillHeight`, `pillPadding`, `pillOutlineOnAccent`,
+  `btPulseDot`, `btPulseMinOpacity`, `btPulseMs`, `spinnerSize`,
+  `spinnerStroke`, `spinnerMs`, `spinnerStartAngle`, `spinnerSweepAngle`,
+  `btPairRecheckMs`, `btRowActionsWidth`, `btOffCardHeight`, `btFooterRowHeight`,
+  `btFooterGap`; `btErrorShowMs` from the service (no new inline
+  components: they break hot reload).
+- The Available section shows while searching even with no devices (so
+  "Searching" is visible); "No devices found" shows under it only when all
+  three lists are empty.

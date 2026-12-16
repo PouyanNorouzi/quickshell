@@ -25,8 +25,8 @@ Singleton {
     property real anchorX: 0
     // Opened from a keybind (IPC): the panel takes keyboard focus.
     property bool byKeyboard: false
-    // Where the control center should scroll to on open: "" or
-    // "notifications".
+    // Where the control center should open: "" (the top), "notifications"
+    // (scrolled to the list) or "bluetooth" (on its Bluetooth page).
     property string section: ""
     // Extra data for the open panel, e.g. the SystemTrayItem whose menu the
     // "tray" popout shows.
@@ -74,6 +74,12 @@ Singleton {
 
     function close(): void {
         current = "";
+    }
+
+    // Forget where the control center was asked to open (e.g. after the
+    // Bluetooth page was left), so asking again changes `section`.
+    function clearSection(): void {
+        section = "";
     }
 
     // Closes the panel if it is open on `screen` (same payload), else opens it.
@@ -147,6 +153,10 @@ Singleton {
         }
         function open(): void {
             root.openFromKeyboard("controlcenter", "");
+        }
+        // Opens the control center on its Bluetooth page.
+        function bluetooth(): void {
+            root.openFromKeyboard("controlcenter", "bluetooth");
         }
         function close(): void {
             if (root.current === "controlcenter")

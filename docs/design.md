@@ -230,6 +230,9 @@ It grows from the top-right corner, 380 px wide. From top to bottom:
 
    A tile that is on uses the accent fill. Each tile has a letter shortcut
    (see [Keyboard](#keyboard)).
+   - The Bluetooth tile is split (decided 2026-12-16): the main part
+     turns Bluetooth on and off, a `›` part at its right end (behind a
+     faint divider) opens the [Bluetooth page](#bluetooth-page).
 2. **Sliders:** volume, microphone, DP-1 brightness, HDMI-A-1 brightness.
    Each shows its value. A brightness slider is disabled while
    `focus-display` can't report that monitor's brightness (see
@@ -239,6 +242,58 @@ It grows from the top-right corner, 380 px wide. From top to bottom:
    play/pause/previous/next. Hidden when there is no player.
 5. **Notifications:** a "Clear all" button, then the history, newest first.
    Each item can be dismissed. Clicking an item runs its default action.
+
+#### Bluetooth page
+
+Decided 2026-12-16, after the mockup "Bluetooth menu in the control
+center" (canvas artifact, approved by the user). Windows 11 style: the
+page **replaces the control center's content in place** (page swap, not an
+inline list). The panel shape resizes to the page; the content fades as
+on open (`Theme.contentFade`). Going back shows the control center at the
+top again.
+
+- **Header:** a round `‹` back button, the title "Bluetooth", and at the
+  right a round on/off button (accent fill while on), the same look as the
+  Wi-Fi list's radio button. No Windows-style switch.
+- **Sections**, each with a small uppercase muted label (like the
+  popouts' section labels), rows in the `ListRow` look (50 px, a 26 px
+  icon box, name, one status line):
+  1. **Connected:** connected devices, accent fill. Status:
+     "Connected", plus " · battery N %" when the device reports one.
+  2. **Paired:** paired devices that are not connected. Status "Paired".
+  3. **Available:** unpaired devices found by scanning. Status
+     "Not paired". The label has a muted "Searching" with a pulsing dot
+     while the adapter is discovering. Devices without a real name (only
+     an address) are hidden.
+  A section with no devices is not shown. If all are empty and Bluetooth
+  is on: a muted "No devices found" line under Available.
+- **Device icons** by the BlueZ icon name: headset/headphones, gamepad,
+  keyboard, mouse, phone, speaker, else the Bluetooth glyph.
+- **Actions:**
+  - Click on a connected row: disconnect. On a paired row: connect. On an
+    available row: pair, trust, then connect.
+  - On hover or keyboard selection a row shows its action as a small
+    outline button ("Disconnect" / "Connect"; on the accent row the
+    outline is in `textOnAccent`). Paired and connected rows also show a
+    forget (trash) icon button.
+  - Busy: "Connecting…", "Disconnecting…" or "Pairing…" with a small
+    spinner in place of the buttons.
+  - Failure: the status line says "Couldn't connect. Try again" (or
+    "Couldn't pair. Try again", "Couldn't disconnect. Try again") in
+    `warning`, for a few seconds (on an accent row it stays in
+    `textOnAccent`).
+- **Scanning** runs only while the page is shown, and stops when it is
+  left or the panel closes.
+- **Bluetooth off:** the sections are replaced by a card "Bluetooth is
+  off" / "Turn it on to see your devices"; the header button turns it on.
+  With no Bluetooth adapter the card says "No Bluetooth adapter" (muted)
+  and the header button is disabled.
+- **Footer:** under a separator, a "More Bluetooth settings" row with an
+  open-external icon. It starts `blueman-manager` and closes the control
+  center.
+- **Pairing prompts** (PIN, passkey) come from blueman-applet, which stays
+  running as the BlueZ agent. Its own tray icon is turned off (decided
+  2026-12-16; see [Bluetooth](#bluetooth)).
 
 Removed from Waybar on purpose:
 - The CPU and RAM readouts in the utilities drawer. They are out of scope.
@@ -409,6 +464,14 @@ change all these keys make.
   straight away, except N while night light follows the calendar (see
   [Night light](#night-light)).
   - Key hints (small keycaps on the tiles) appear **only while Alt is held**.
+- **Bluetooth page** (decided 2026-12-16): Shift+B in the control center
+  opens it; the tile's `›` part is its own selection stop (→ from the
+  tile), Enter on it opens the page. On the page: arrows and Tab move over
+  the back button, the on/off button, the rows and the settings row;
+  Enter/Space runs a row's action; Delete forgets a paired device;
+  Backspace or `‹` goes back to the control center (the Bluetooth tile
+  selected). Esc closes the panel, as everywhere. B still toggles
+  Bluetooth on the page too.
 - Only one panel is open at a time. Opening another closes the first.
 
 ## Behaviour and motion
@@ -437,10 +500,22 @@ change all these keys make.
 | Notifications | `Quickshell.Services.Notifications` (`NotificationServer`) |
 | DDC brightness | `focus-display status --json` (the `brightness` field) and `focus-display brightness OUTPUT PERCENT` (see [Brightness](#brightness)) |
 | Network | `Quickshell.Networking` (built into 0.3.2). Every Wi-Fi control (the tile, the Wi-Fi list and the Wi-Fi state of the network icon) is hidden while no Wi-Fi device exists. This PC is wired only today. |
-| Bluetooth | `Quickshell.Bluetooth` (0.3.2 has it) |
+| Bluetooth | `Quickshell.Bluetooth` (0.3.2 has it). Pairing agent: blueman-applet (see [Bluetooth](#bluetooth)) |
 | Night light | `focus-display status --json` and `focus-display night-light on\|off\|toggle` (see [Night light](#night-light)). The shell never calls `hyprctl hyprsunset` |
 | Keep awake | an idle inhibitor (`Quickshell.Wayland` `IdleInhibitor`) |
 | Focus | `focus status --json` |
+
+### Bluetooth
+
+- The shell reads and drives BlueZ through `Quickshell.Bluetooth`: power,
+  discovery, connect, disconnect, pair, trust, forget.
+- 0.3.2 has no pairing-agent API, so `blueman-applet` stays running as the
+  agent and shows PIN/passkey prompts in its own dialogs (decided
+  2026-12-16).
+- blueman's tray icon is turned off, preferably in blueman itself (its
+  `StatusIcon` plugin, through `org.blueman.general plugin-list`), which
+  is outside this repo and needs the user's go-ahead.
+- "More Bluetooth settings" starts `blueman-manager`.
 
 ### Brightness
 

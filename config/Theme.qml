@@ -363,4 +363,55 @@ Singleton {
     readonly property int soundMinGap: 1000
     // Appended 2026-12-15: the bar's control-center button (Symbols Nerd Font).
     readonly property string iconControlCenter: "\u{F062E}" // md-tune
+    // Appended 2026-12-16 (Bluetooth service). How long a failed connect/pair
+    // shows its error status (ms).
+    readonly property int btErrorShowMs: 4000
+    // A connect/pair that shows no result after this long counts as failed (ms).
+    readonly property int btOpTimeoutMs: 30000
+    // Fake Bluetooth mode (QS_BT_FAKE): how long a simulated action stays busy (ms).
+    readonly property int btFakeStepMs: 1200
+
+    // Appended 2026-12-16 (Bluetooth page). Glyphs are Symbols Nerd Font
+    // md-* codepoints, each rendered from the installed font and checked.
+    readonly property string iconBtHeadset: "\u{F02CB}" // md-headphones
+    readonly property string iconBtGamepad: "\u{F0297}" // md-gamepad_variant
+    readonly property string iconBtKeyboard: "\u{F030C}" // md-keyboard
+    readonly property string iconBtMouse: "\u{F037D}" // md-mouse
+    readonly property string iconBtPhone: "\u{F011C}" // md-cellphone
+    readonly property string iconBtSpeaker: "\u{F04C3}" // md-speaker
+    // Forget a device (trash can) and "open in another window".
+    readonly property string iconForget: "\u{F09E7}" // md-delete_outline
+    readonly property string iconOpenExternal: "\u{F03CC}" // md-open_in_new
+    // Split tile: width of the `›` part at the tile's right end (px), the
+    // gap above and below its divider (px), and the divider on an accent tile.
+    readonly property int tileSplitWidth: 36
+    readonly property int tileSplitInset: 12
+    readonly property color tileDividerOnAccent: Qt.rgba(0.094, 0.094, 0.114, 0.28)
+    // Outline buttons in device rows: height (px), side padding (px), and the
+    // outline on an accent row.
+    readonly property int pillHeight: 28
+    readonly property int pillPadding: 12
+    readonly property color pillOutlineOnAccent: Qt.rgba(0.094, 0.094, 0.114, 0.45)
+    // "Searching" pulse: dot size (px), lowest opacity, one way (ms).
+    readonly property int btPulseDot: 5
+    readonly property real btPulseMinOpacity: 0.25
+    readonly property int btPulseMs: 900
+    // Busy spinner: size, line width (px), one turn (ms).
+    readonly property int spinnerSize: 16
+    readonly property int spinnerStroke: 2
+    readonly property int spinnerMs: 1000
+    // Bluetooth page: the "Bluetooth is off" card height, the settings row
+    // height and the gap between its separator and the row (px).
+    readonly property int btOffCardHeight: 96
+    readonly property int btFooterRowHeight: 36
+    readonly property int btFooterGap: 6
+
+    // Appended 2026-12-16 (Bluetooth fix round). After a pairing ends without
+    // `paired`, wait this long for `paired` before calling it failed (ms).
+    readonly property int btPairRecheckMs: 1500
+    // Reserved width of the action buttons at the right of a device row (px).
+    readonly property int btRowActionsWidth: 128
+    // Spinner arc: where it starts and how far it reaches (degrees).
+    readonly property int spinnerStartAngle: -90
+    readonly property int spinnerSweepAngle: 90
 }

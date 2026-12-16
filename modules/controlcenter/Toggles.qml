@@ -11,10 +11,15 @@ Grid {
     readonly property real tileWidth: (width - spacing) / 2
     // The tiles in reading order, for the control center's KeyNav.
     // A split tile's `›` part is its own stop, right after the tile.
-    readonly property list<Item> navItems: [wifiTile, bluetoothTile, bluetoothTile.expandItem, dndTile, nightTile, awakeTile, micTile]
-    // The Bluetooth tile, to select it again when coming back from its page.
+    readonly property list<Item> navItems: [networkTile, networkTile.expandItem, bluetoothTile, bluetoothTile.expandItem, dndTile, nightTile, awakeTile, micTile]
+    // The network and Bluetooth tiles, to select them again when coming back
+    // from their pages.
+    readonly property Item networkItem: networkTile
     readonly property Item bluetoothItem: bluetoothTile
 
+    // The network tile asks for the Network page (its `›` part; without a
+    // Wi-Fi device also its main part).
+    signal networkExpanded
     // The `›` part of the Bluetooth tile was used: open the Bluetooth page.
     signal bluetoothExpanded
 
@@ -26,18 +31,30 @@ Grid {
     columns: 2
     spacing: Theme.size.spacing
 
-    // Hidden entirely on a machine without a Wi-Fi device.
+    // The network tile (design: Control center, Network tile). With a Wi-Fi
+    // device it is the Wi-Fi switch; without one (this PC) it shows the wired
+    // connection and both parts open the Network page.
     Tile {
-        id: wifiTile
-        visible: Network.hasWifi
+        id: networkTile
         width: root.tileWidth
-        icon: Network.wifiEnabled ? Theme.icons.wifiStrength[Network.wifiConnected ? Math.max(1, Math.min(4, Math.round(Network.strength / 25))) : 0] : Theme.icons.wifiOff
-        label: "Wi-Fi"
-        sublabel: Network.wifiEnabled && Network.wifiConnected ? Network.ssid : ""
-        checked: Network.wifiEnabled
+        icon: Network.hasWifi ? (Network.wifiEnabled ? Theme.icons.wifiStrength[Network.wifiConnected ? Math.max(1, Math.min(4, Math.round(Network.strength / 25))) : 0] : Theme.icons.wifiOff) : (Network.wired ? Theme.icons.wired : Theme.icons.disconnected)
+        iconWarning: !Network.hasWifi && !Network.wired
+        label: Network.hasWifi ? "Wi-Fi" : "Ethernet"
+        sublabel: Network.hasWifi ? (Network.wifiEnabled ? (Network.ssid !== "" ? Network.ssid : "Not connected") : "Off") : (Network.wiredName !== "" ? Network.wiredName : "Not connected")
+        checked: Network.hasWifi ? Network.wifiEnabled : Network.wired
+        // A hardware switch has Wi-Fi off: the main part can't turn it on
+        // (the `›` part still opens the page).
+        readOnly: Network.hasWifi && Network.wifiHardwareOff
+        split: true
         shortcut: "W"
         showHint: Panels.altHeld
-        onActivated: Network.toggleWifi()
+        onActivated: {
+            if (Network.hasWifi)
+                Network.toggleWifi();
+            else
+                root.networkExpanded();
+        }
+        onExpanded: root.networkExpanded()
     }
     Tile {
         id: bluetoothTile

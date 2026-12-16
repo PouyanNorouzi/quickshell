@@ -166,7 +166,7 @@ IPC (`qs ipc call <target> <fn>`):
 | `controlcenter` (extra) | `bluetooth`, `network` (open the control center on that page, with keyboard focus) |
 | `brightness` | `up`, `down` (step the focused monitor by `Theme.bar.brightnessStep`) |
 | `dnd` | `toggle`, `enable`, `disable` (call Notifs) |
-| `debug` (dev, only with `QS_DEBUG=1`) | `edges <list>` (`top,corner,right,bottom,left`, `all`, `none`), `demo <bool>` (show toast + OSD stubs), `click <panel> <x>` (open like a mouse click at x on the first shell screen), `state` (JSON) |
+| `debug` (dev, only with `QS_DEBUG=1`) | `edges <list>` (`top,corner,right,bottom,left`, `all`, `none`), `demo <bool>` (show toast + OSD stubs), `click <panel> <x>` (open like a mouse click at x on the first shell screen), `clickSection <panel> <section>` (like a bar module's `toggleSection` click on the first shell screen, e.g. `clickSection controlcenter network` = the network icon), `state` (JSON) |
 
 Debug mode: the `debug` IPC target and the five test surfaces
 (`modules/frame/DebugSurfaces.qml`) exist only when the shell runs with
@@ -229,24 +229,43 @@ member; this is the summary.
   NightLight's status poll (`NightLight.status`) instead of polling
   `focus-display` itself.
 - **Network** (reworked 2026-12-16 for the Network page): `connected`,
-  `wired`, `hasWifi`, `wifiEnabled`, `wifiConnected`, `ssid`, `strength`,
-  `scanning`; `setWifiEnabled`, `toggleWifi`, `scan`, `stopScan`
+  `wired`, `hasWifi`, `wifiEnabled`, `wifiHardwareOff`, `wifiConnected`,
+  `ssid`, `strength`, `scanning`; `setWifiEnabled`, `toggleWifi`, `scan`,
+  `stopScan`
   (scanning runs from `scan()` until `stopScan()`: the Network page calls
   them on show / hide). Hide the Wi-Fi parts while `hasWifi` is false.
   - `wiredEntries`: one entry per wired device **with a link** (cable
-    plugged in); unplugged devices are left out. Entry `{ device, name
-    (the connection's name, else the device name), connected, linkSpeed
-    (Mb/s, 0 if unknown), status, busy, failed }`. `wiredName`: the
+    plugged in); unplugged devices are left out. Entry `{ device, name,
+    connected, linkSpeed (Mb/s, 0 if unknown), hasProfile, status, busy,
+    failed }`. `name` is the connection profile's name, read as
+    `WiredDevice.network.nmSettings[0].id` ("Wired connection 1";
+    `nmSettings` is untyped, not in the qmltypes; `network.name` is only
+    the interface name), else the device name. `hasProfile`: `network` is
+    not null and `nmSettings` is not empty (without one there is nothing
+    to connect, and the row shows no Connect button). `WiredDevice.network`
+    exists while `hasLink` and stays after a disconnect. `wiredName`: the
     tile's sublabel (the connected wired entry's name, else "").
   - `networks`: Wi-Fi entries, connected first, then by strength, kept
     stable while the page's password field is open (the page re-sorts).
     Entry `{ network, name, strength (0-100), secured, known, connected,
-    needsPassword (secured, not known, not connected), status, busy,
-    failed }`.
+    needsPassword, status, busy, failed }`. `secured`: anything but Open
+    and Owe. `needsPassword`: a pre-shared or WEP key type (Wpa2Psk,
+    WpaPsk, Sae, StaticWep), not known, not connected; only these get the
+    page's password field. Enterprise types (EAP, Leap, DynamicWep,
+    Wpa3SuiteB192) and unknown ones connect with a plain `connect()` and
+    nm-applet, NetworkManager's secret agent, asks for credentials.
   - `status` is the row's status line (design: Network page), including
     "Connecting…", "Disconnecting…" and the failure texts; `busy` while
-    an operation runs, `failed` for `Theme.btErrorShowMs` after one fails
-    (Wi-Fi: `connectionFailed`; both: the state going back).
+    an operation runs, `failed` for `Theme.btErrorShowMs` after one this
+    shell started fails (Wi-Fi: `connectionFailed`; both: the state going
+    back; a `connectionFailed` with no operation of ours is ignored). An
+    entry that connects after a failed connect (or disconnects after a
+    failed disconnect) drops the failure at once.
+  - `wifiHardwareOff`: a hardware switch (`Networking.wifiHardwareEnabled`
+    false) has Wi-Fi off; `wifiEnabled` is false then and
+    `setWifiEnabled` does nothing. The tile's main part is read-only, the
+    page's Wi-Fi button disabled, the off card says "Turned off by a
+    hardware switch".
   - `activate(entry, password)`: a Wi-Fi row's action (connected →
     disconnect; else connect, with the password for a new secured
     network). `activateWired(entry)`: connect or disconnect the wired
@@ -256,10 +275,17 @@ member; this is the summary.
     directly.
   - Dev: with `QS_DEBUG=1` and `QS_NET_FAKE=1` (forced by `tools/lib.sh`
     `safe_env`) everything comes from fake devices and **no
-    NetworkManager call is made**. `svc-network` gains `fakeWifi <bool>`
-    (a Wi-Fi device exists), `fakeCable <bool>` (the wired link),
-    `fakeWifiEnabled <bool>`, `fakeFail <bool>` (the next operation
-    fails) for tests.
+    NetworkManager call is made**. The fake wired device mimics the real
+    one (its network is named "eno1", the name comes through a fake
+    `nmSettings`). `svc-network` gains `fakeWifi <bool>` (a Wi-Fi device
+    exists; fake networks include an EAP one), `fakeCable <bool>` (the
+    wired link), `fakeWifiEnabled <bool>`, `fakeWifiHardwareOff <bool>`,
+    `fakeFail <bool>` (the next operation fails), `fakeExternal <name>
+    <bool>` (NetworkManager (dis)connects a network by itself),
+    `fakeFailSignal <name>` (a `connectionFailed` nobody asked for), and
+    the action helpers `activate <name> <password>`, `activateWired
+    <device>`, `forget <name>`, `settings`, which refuse outside fake
+    mode.
 - **Bluetooth**: `available`, `enabled`, `connectedCount`,
   `connectedName`; `setEnabled`, `toggle`. Device page (2026-12-16):
   `connected`, `paired` (paired, not connected), `discovered` (unpaired
@@ -559,24 +585,40 @@ integration → Network. It replaces the `wifi` popout
   destruction. `needsKeyboard` is true while the password field is open.
   KeyNav items, in order: back, the Wi-Fi button (if any), the rows
   (`navKey`: wired = the device name, Wi-Fi = the network name), the
-  settings row.
+  settings row. The Ethernet row's KeyNav item is a wrapper around its
+  `ListRow` (a row click does nothing; Enter/Space runs its button).
+  Submitting the password field only connects, and only while the entry
+  still `needsPassword`; otherwise it just closes the field. The page
+  re-sorts on every replacement of `Network.networks` (and on a
+  (dis)connect), so it never shows a destroyed entry.
+  Dev (`QS_DEBUG=1`, fake mode only): `svc-netpage password <text>` fills
+  the open field and submits it like Enter, `svc-netpage esc` acts like
+  Esc in the field, `svc-netpage state` (pendingName, needsKeyboard,
+  fieldFocus, clickGuard, row order).
 - `ControlCenter.qml`: `page` gains `"network"` (same mechanism as
   "bluetooth": Loader, fade, click guard, `Panels.section`,
   `clearSection()` on going back). Shift+W opens it; back selects the
-  network tile. On the page W toggles Wi-Fi (with a Wi-Fi device). It
-  exposes `needsKeyboard` (the page's), which the overlay reads.
+  network tile. Without a Wi-Fi device W opens the page too, as a
+  keyboard action. On the page W toggles Wi-Fi (with a Wi-Fi device). It
+  exposes `needsKeyboard` (the page's), which the overlay reads; while it
+  is true, keys the field does not use stop in the control center.
 - `Toggles.qml`: the Wi-Fi tile becomes the split network tile, first in
   the grid, always visible. `navItems` lists `networkTile.expandItem` right
   after it; `Toggles.networkExpanded` is the signal for the control
   center, `Toggles.networkItem` the tile. Its main part toggles Wi-Fi with
   a Wi-Fi device, else emits `networkExpanded` like the `›` part.
+  Sublabel with Wi-Fi: the SSID, "Not connected" (on, no network), "Off".
+- `components/Tile.qml`: optional `property bool iconWarning` draws the
+  glyph in `Theme.warning` while the tile is enabled and not lit (the
+  network tile's disconnected glyph). Default false: no change.
+- `services/Panels.qml`: `toggleSection(name, screen, section)` (see
+  Panels) and the dev `debug clickSection`.
 - `modules/bar/NetworkIcon.qml`: always interactive;
   `Panels.toggleSection("controlcenter", root.screen, "network")`.
 - `modules/frame/Overlay.qml`: the `wifi` AttachedPanel is gone.
 - Theme: `trayHiddenIds` becomes `["blueman", "nm-applet"]` (the one edit
-  to an existing token, approved 2026-12-16). New tokens are appended as
-  plain properties; the page reuses the `bt*` metrics where the look is
-  the same.
+  to an existing token, approved 2026-12-16). No new tokens: the page
+  reuses the `bt*` metrics and `popout.fieldHeight`.
 
 ## Power page (2026-12-16)
 

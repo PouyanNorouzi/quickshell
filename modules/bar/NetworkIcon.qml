@@ -4,8 +4,9 @@ import qs.config
 import qs.services
 
 // Network icon: disconnected (warning), wired, or Wi-Fi strength. Wi-Fi
-// states never show on a machine without a Wi-Fi device, and then the icon
-// has no click and no hover fill.
+// states never show on a machine without a Wi-Fi device. A click opens the
+// control center on the Network page (or swaps an open one to it); a click
+// while that page is shown on this screen closes it.
 BarPill {
     id: root
 
@@ -22,9 +23,8 @@ BarPill {
         return Theme.icons.disconnected;
     }
 
-    interactive: Network.hasWifi
     buttons: Qt.LeftButton
-    onClicked: Panels.togglePopout("wifi", root.screen, root, null)
+    onClicked: Panels.toggleSection("controlcenter", root.screen, "network")
 
     Text {
         anchors.verticalCenter: parent.verticalCenter

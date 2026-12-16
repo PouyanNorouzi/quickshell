@@ -26,6 +26,9 @@ Item {
     property bool selected: false
     // Shows the `›` part at the right end.
     property bool split: false
+    // The glyph in Theme.warning (while not lit and enabled), e.g. the
+    // network tile's disconnected glyph.
+    property bool iconWarning: false
 
     // Click or Enter/Space; not emitted while disabled or readOnly.
     signal activated
@@ -116,7 +119,7 @@ Item {
         width: Theme.font.iconSize
         horizontalAlignment: Text.AlignHCenter
         text: root.icon
-        color: root.fg
+        color: root.iconWarning && root.enabled && !root.lit ? Theme.warning : root.fg
         font.family: Theme.font.icon
         font.pixelSize: Theme.font.iconSize
     }

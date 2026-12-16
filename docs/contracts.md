@@ -552,6 +552,13 @@ the bar's `PowerButton`.
   tile passes `Theme.icons.power`, the bar's old power glyph); the split
   part widens to fit it (`Theme.tileSplitIconExtra`, glyph gap
   `Theme.tileSplitIconGap`, both appended).
+- Click guard (review fix): after every page swap (to a page or back),
+  `ControlCenter.qml` swallows mouse presses, clicks, double-clicks and
+  wheel over its content for `Qt.styleHints.mouseDoubleClickInterval` (at
+  least `Theme.contentFade`), so the second click of a double-click on a
+  tile's `›` or on `‹` can't land on the new page (e.g. Suspend). Keys are
+  not affected; opening directly on a page starts no guard. `clickGuard`
+  is in `svc-power state`.
 - `services/Panels.qml`: the `power` IPC target maps to the control center
   with section "power" (see the IPC table). The `power` panel name is gone.
   New `setSection(name)` (used by the control center only, see above).

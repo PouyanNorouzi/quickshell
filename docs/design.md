@@ -75,13 +75,13 @@ out of its edge.
 |---|---|---|
 | Workspaces, window title | bar, left | — |
 | Clock, focus status | bar, centre | — |
-| Privacy, media, volume, network, tray, control center button, power | bar, right (DP-1 only) | — |
+| Privacy, media, volume, network, tray, control center button | bar, right (DP-1 only) | — |
 | Calendar popup | under the clock | bar, centre |
 | Control center | under the right end of the bar | bar, top-right corner. Its right side merges with the right frame edge |
 | Launcher | bottom centre | bottom frame edge, rising upward |
 | Notification toasts | right side, lower half | right frame edge, sliding left |
 | OSD (volume, brightness, mic) | left side, vertically centred | left frame edge, sliding right |
-| Power menu | centre of the bar, below it | bar, centre |
+| Power page | a page inside the control center (decided 2026-12-16) | bar, top-right corner (it is the control center) |
 
 Popouts for single modules open under that module. These are the volume
 mixer, the Wi-Fi list, the tray menu and the media card. They attach to the
@@ -200,7 +200,7 @@ Sizes:
 - **Tray:** system tray icons. Left-click activates the app, right-click
   opens its menu as an attached popout.
 - **Control center:** a tune icon (md-tune) with the unread notification
-  count beside it, just before Power.
+  count beside it, the last item on the right.
   - Click toggles the control center, opened at the top.
   - When do-not-disturb is on, it shows a crossed-out bell instead of the
     tune icon.
@@ -208,7 +208,10 @@ Sizes:
     which both opened the control center. Brightness has no bar icon; it
     is set with the control center sliders and the brightness keys, and
     the OSD shows changes.
-- **Power:** an icon. Click opens the power menu.
+- No power button (removed 2026-12-16): the power actions moved into the
+  control center (the Lock tile and the [power page](#power-page)). The
+  old menu opened at the centre of the bar, far from the icon in the
+  corner.
 
 ### Bar (HDMI-A-1, compact)
 
@@ -227,12 +230,19 @@ It grows from the top-right corner, 380 px wide. From top to bottom:
    - Night light (through `focus-display`, see [Night light](#night-light))
    - Keep awake (idle inhibitor)
    - Mute mic
+   - Lock (always the last tile)
 
    A tile that is on uses the accent fill. Each tile has a letter shortcut
    (see [Keyboard](#keyboard)).
    - The Bluetooth tile is split (decided 2026-12-16): the main part
      turns Bluetooth on and off, a `›` part at its right end (behind a
      faint divider) opens the [Bluetooth page](#bluetooth-page).
+   - The Lock tile is split the same way (decided 2026-12-16, option C3
+     of the canvas "Power menu placement"): the main part (lock icon,
+     "Lock") locks the screen at once and closes the panel; the right part
+     shows the power icon and `›` and opens the [power page](#power-page).
+     It is an action, so it is never lit. A single click never shuts down,
+     reboots or suspends.
 2. **Sliders:** volume, microphone, DP-1 brightness, HDMI-A-1 brightness.
    Each shows its value. A brightness slider is disabled while
    `focus-display` can't report that monitor's brightness (see
@@ -391,9 +401,19 @@ What is decided so far:
 Until the design exists, clicking the clock or pressing Super+D opens a
 minimal month grid with today highlighted.
 
-### Power menu
+### Power page
 
-It drops from the centre of the bar and lists:
+Decided 2026-12-16 (option C3 of the canvas "Power menu placement",
+approved by the user). It replaces the separate power menu that dropped
+from the centre of the bar.
+
+A page of the control center, shown the same way as the
+[Bluetooth page](#bluetooth-page): it replaces the content in place, the
+panel shape resizes to it, and going back shows the control center at the
+top again.
+
+- **Header:** a round `‹` back button and the title "Power".
+- **Rows**, in the `ListRow` look, each with its icon:
 
 | Item | Runs |
 |---|---|
@@ -403,10 +423,13 @@ It drops from the centre of the bar and lists:
 | Reboot | `hyprshutdown -t 'Restarting...' --post-cmd 'systemctl reboot'` |
 | Shut down | `hyprshutdown --post-cmd 'systemctl poweroff'` |
 
-The commands are the ones in the current `PowerMenu.qml` and Waybar config.
-- Use ↑/↓ to move and Enter to run.
-- Reboot and Shut down ask for a second Enter, labelled "Press Enter again
-  to confirm".
+- Lock, Log out and Suspend run on one click or Enter. Reboot and Shut
+  down arm first: an `alert` outline and "Press Enter again to confirm"
+  (or "Click again to confirm"); the second press on the same row runs
+  them. Moving to another row or Esc disarms.
+- Running an action closes the panel.
+- Opened from the Lock tile's `›` part, Shift+L in the control center, or
+  Super+Esc (see [Keyboard](#keyboard)).
 
 ## Focus
 
@@ -443,7 +466,7 @@ Global binds go in `hyprland.lua` and call the shell over IPC
 | Super+A | Toggle control center | |
 | Super+D | Toggle calendar | |
 | Super+N | Open control center at notifications | |
-| Super+Esc | Toggle power menu | |
+| Super+Esc | Toggle the control center on its power page | same `power` IPC target, so the bind is unchanged |
 | Super+Shift+N | Toggle do-not-disturb | the only global quick action |
 
 These keys are free in the current config, except Super+R, which is
@@ -460,7 +483,7 @@ change all these keys make.
 - ←/→ move a selected slider by 5 %. Shift+←/→ move it by 1 %.
 - Esc closes the panel. Clicking outside it also closes it.
 - **Letter shortcuts** in the control center: W Wi-Fi, B Bluetooth,
-  D do-not-disturb, N night light, K keep awake, M mute mic. Each letter acts
+  D do-not-disturb, N night light, K keep awake, M mute mic, L lock. Each letter acts
   straight away, except N while night light follows the calendar (see
   [Night light](#night-light)).
   - Key hints (small keycaps on the tiles) appear **only while Alt is held**.
@@ -472,6 +495,15 @@ change all these keys make.
   Backspace or `‹` goes back to the control center (the Bluetooth tile
   selected). Esc closes the panel, as everywhere. B still toggles
   Bluetooth on the page too.
+- **Power page** (decided 2026-12-16): Shift+L in the control center or
+  Super+Esc opens it; the Lock tile's power `›` part is its own selection
+  stop (→ from the tile). Super+Esc closes the control center if it is
+  already on the power page on that monitor, and otherwise opens it there
+  (or swaps an open control center to the page), with Lock selected. On
+  the page: ↑/↓ and Tab move over the back button and the rows; Enter or
+  Space runs a row (a held key never runs or arms: auto-repeat is
+  ignored); Esc disarms an armed row, else closes the panel; Backspace or
+  `‹` goes back (the Lock tile selected). Other letters do nothing there.
 - Only one panel is open at a time. Opening another closes the first.
 
 ## Behaviour and motion

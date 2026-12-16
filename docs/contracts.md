@@ -48,13 +48,12 @@ Every surface is declared in `Overlay.qml`. Modules only supply content.
 |---|---|---|---|---|
 | control center | `controlcenter/ControlCenter` | top-right corner (merges into the right edge) | `Panels.current === "controlcenter"` on this screen | grow |
 | calendar | `calendar/Calendar` | top, centred | `"calendar"` | grow |
-| power menu | `power/PowerMenu` | top, centred | `"power"` | grow |
 | launcher | `launcher/Launcher` | bottom, centred | `"launcher"` | grow |
 | mixer, Wi-Fi, media card, tray menu | `popouts/{Mixer,WifiList,MediaCard,TrayMenu}` | top, centred on `Panels.anchorX` | `"mixer"`, `"wifi"`, `"media"`, `"tray"` | grow |
 | toasts | `notifications/Toasts` | right edge, bottom end | module's `wantShown`, focused screen only | slide (Theme.anim.toast) |
 | OSD | `osd/Osd` | left edge, vertically centred | module's `wantShown`, focused screen only | slide (Theme.anim.osdSlide) |
 
-- One panel at a time (control center, calendar, power, launcher, popouts).
+- One panel at a time (control center, calendar, launcher, popouts).
   Toasts and the OSD coexist with it.
 - Placement: a surface keeps `innerRadius + fillet` (40 px) away from the
   frame's inner corners, so popouts near the screen edge are clamped
@@ -119,14 +118,16 @@ Item {
 ## Panels (`services/Panels.qml`)
 
 Properties (read-only for UI): `current` (panel name or ""), `screen`,
-`anchorX`, `byKeyboard`, `section` ("", "notifications" or "bluetooth"),
+`anchorX`, `byKeyboard`, `section` ("", "notifications", "bluetooth" or
+"power"),
 `payload` (e.g. the SystemTrayItem of the open tray menu), `anyOpen`,
 `altHeld` (Alt held while a panel has keyboard focus; set by the host,
 for Keycap hints).
 Dev: `debugEnabled` (QS_DEBUG=1), `debugEdges`, `demo`.
 
-Panel names: `controlcenter`, `calendar`, `power`, `launcher`, `mixer`,
-`wifi`, `media`, `tray`.
+Panel names: `controlcenter`, `calendar`, `launcher`, `mixer`, `wifi`,
+`media`, `tray`. (`power` was a panel until 2026-12-16; it is now the
+control center's power page.)
 
 Functions:
 - `isOpen(name, screen): bool`
@@ -153,7 +154,8 @@ IPC (`qs ipc call <target> <fn>`):
 
 | Target | Functions |
 |---|---|
-| `launcher`, `controlcenter`, `calendar`, `power` | `toggle`, `open`, `close` |
+| `launcher`, `controlcenter`, `calendar` | `toggle`, `open`, `close` |
+| `power` | `toggle` (closes only if the control center is already on the power page on the focused screen, else opens it there or swaps an open one to the page), `open`, `close` (closes only while on the power page) |
 | `notifications` | `toggle` (closes only if already at notifications), `open`, `close` |
 | `controlcenter` (extra) | `bluetooth` (opens the control center on its Bluetooth page, with keyboard focus) |
 | `brightness` | `up`, `down` (step the focused monitor by `Theme.bar.brightnessStep`) |
@@ -300,7 +302,8 @@ member; this is the summary.
   them to the bar strip (40 / 34 px).
 - Full bar: left `Workspaces`, `WindowTitle`; centre `Clock`,
   `FocusStatus`; right `Privacy`, `MediaTitle`, `Volume`,
-  `NetworkIcon`, `Tray`, `ControlCenterButton`, `PowerButton`.
+  `NetworkIcon`, `Tray`, `ControlCenterButton` (no `PowerButton` since
+  2026-12-16).
   Compact: `Workspaces`; `Clock`, `FocusStatus`; no right group
   (2026-12-15).
 - Every widget: `required property ShellScreen screen`. `Workspaces`
@@ -509,3 +512,45 @@ n-th tray item on the first shell screen.
 - The Available section shows while searching even with no devices (so
   "Searching" is visible); "No devices found" shows under it only when all
   three lists are empty.
+
+## Power page (2026-12-16)
+
+Design: Control center (the Lock tile) and Power page. It replaces the
+`power` panel (`modules/power/PowerMenu.qml`, centred under the bar) and
+the bar's `PowerButton`.
+
+- `modules/controlcenter/PowerPage.qml`: the page. It keeps the old menu's
+  behaviour (Session.actions in order; confirm rows arm on the first
+  Enter/Space/click and run on the second on the same row; moving or Esc
+  disarms, Esc accepted only then; auto-repeat never arms or runs; the
+  armed hint is `Theme.keyNav.confirmByKey` / `confirmByClick`; running
+  calls `Session.run(id)` then `Panels.close()`). Rows reuse `PowerRow`
+  (moved next to the page). Header like the Bluetooth page: a `‹` back
+  button and the title "Power". Its width is the control center's.
+- `ControlCenter.qml`: `page` is `""`, `"bluetooth"` or `"power"`;
+  `Panels.section === "power"` opens on (or swaps to) the power page, the
+  same way as "bluetooth", including `Panels.clearSection()` on going back.
+  Shift+L opens the page. Backspace or `‹` goes back (the Lock tile
+  selected if a key was used or the panel was opened by keyboard). On the
+  page letters do nothing. Opened by keyboard on the page, Lock (row 0) is
+  selected. KeyNav items on the page: back, then the rows.
+- `Toggles.qml`: a split Lock tile, always last: icon
+  `Theme.powerIcons.lock`, label "Lock", shortcut `L`, never `checked`.
+  `activated` (click, Enter/Space on the tile, the L key) runs
+  `Session.run("lock")` and `Panels.close()`. Its `›` part opens the page:
+  `Toggles.lockExpanded` (signal) and `Toggles.lockItem` (the tile), with
+  `lockTile.expandItem` listed right after the tile in `navItems`.
+- `components/Tile.qml` (optional, old tiles unchanged): `property string
+  expandIcon` shows that glyph before the `›` in the split part (the Lock
+  tile passes `Theme.icons.power`, the bar's old power glyph); the split
+  part widens to fit it.
+- `services/Panels.qml`: the `power` IPC target maps to the control center
+  with section "power" (see the IPC table). The `power` panel name is gone.
+- Removed: `modules/bar/PowerButton.qml`, the power surface in
+  `Overlay.qml`, `modules/power/` (the page and row live in
+  `modules/controlcenter/`). `Theme.surface.powerMenuWidth` stays
+  (Theme is append-only) but is unused.
+- Dev IPC (QS_DEBUG=1): `svc-power` (`key <up|down|enter|esc>`, `state`,
+  `click <index>`) exists while the page is shown. Test shells run
+  Session actions for real unless `QS_DEBUG=1 QS_SESSION_DRYRUN=1`
+  (tools/lib.sh forces both).

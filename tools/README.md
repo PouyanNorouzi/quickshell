@@ -23,7 +23,8 @@ removes only those.
 
 ## Safe defaults (every test shell)
 `run.sh` and `snap.sh` start qs through `safe_env` (lib.sh): `QS_DEBUG=1`, `QS_SESSION_DRYRUN=1` (power page
-and Lock button only log), `QS_APPS_DRYRUN=1` (launcher only logs), `QS_BT_FAKE=1` (fake Bluetooth devices) and
+and Lock button only log), `QS_APPS_DRYRUN=1` (launcher only logs), `QS_BT_FAKE=1` (fake Bluetooth devices), `QS_NET_FAKE=1`
+(fake wired and Wi-Fi devices: no NetworkManager calls, so a test can't disconnect the real network) and
 `QS_FOCUS_DISPLAY=tools/fake-focus-display` (night light and DDC brightness kept in
 `$XDG_RUNTIME_DIR/qs-fake-focus-display.state`, never the real ones). Headless monitors do not isolate commands:
 without these a test really locked and suspended the PC and turned the real night light on (2026-12-16).
